@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>회의 참석자 QR 출석확인 및 전자서명부</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Noto Sans KR"', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Noto Sans KR', sans-serif; -webkit-tap-highlight-color: transparent; }
+    @media (max-width: 768px) { input, select, textarea { font-size: 16px !important; } }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+    }
+    .scan-laser { animation: scanMove 2.2s ease-in-out infinite; }
+    @keyframes scanMove {
+      0%, 100% { top: 12%; }
+      50% { top: 84%; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 font-black flex items-center justify-center shrink-0">QR</div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-lg font-extrabold tracking-tight truncate">회의 참석자 QR 출석확인 &amp; 여비 전자서명부</h1>
+          <p class="text-[11px] text-slate-400 truncate">태블릿 카메라 자동 인식 · 5초 스캔 복귀 · 대리참석 · 여비 자동정산</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <span id="sheet-sync-pill" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>로컬 저장 모드
+        </span>
+        <button type="button" onclick="openSheetSyncModal()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition">
+          <i data-lucide="sheet" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">스프레드시트 연동</span>
+        </button>
+        <button type="button" onclick="openCsvConfigModal()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+          <span>서명부·여비 CSV</span>
+        </button>
+        <button type="button" onclick="window.print()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl transition">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">인쇄</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 회의 선택 및 개설/수정 바 -->
+    <div class="bg-slate-950/90 border-t border-slate-800">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+          <span class="text-slate-400 font-bold shrink-0">대상 회의:</span>
+          <select id="meeting-select" onchange="switchMeeting(this.value)"
+            class="flex-1 max-w-md px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-white font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </select>
+          <button type="button" onclick="openNewMeetingModal()"
+            class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shrink-0 transition">+ 새 회의</button>
+          <button type="button" onclick="openEditMeetingModal()"
+            class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold shrink-0 transition">회의정보 수정</button>
+          <button type="button" onclick="syncQrStateFromServer(true)"
+            class="px-2.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold shrink-0 transition">동기화</button>
+        </div>
+        <div id="meeting-summary-chips" class="flex items-center gap-2 font-bold"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 실시간 성원보고 현황 패널 -->
+  <section id="quorum-report-banner" class="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-4 no-print"></section>
+
+  <!-- 메인 탭 전환 바 -->
+  <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 p-1.5 shadow-xs grid grid-cols-3 gap-1.5">
+      <button type="button" onclick="switchTab('scan')" id="tab-btn-scan"
+        class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 text-white flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="scan-qr-code" class="w-4 h-4"></i><span>1. QR 출석 스캔</span>
+      </button>
+      <button type="button" onclick="switchTab('roster')" id="tab-btn-roster"
+        class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="qr-code" class="w-4 h-4"></i><span>2. 간부 명단 · QR · 여비</span>
+      </button>
+      <button type="button" onclick="switchTab('signbook')" id="tab-btn-signbook"
+        class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="clipboard-check" class="w-4 h-4"></i><span>3. 출석·여비 서명부</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6">
+
+    <!-- ==================== [탭 1] QR 출석 스캔 ==================== -->
+    <section id="panel-scan" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="camera" class="w-4 h-4 text-emerald-400"></i>
+            <h2 class="text-sm sm:text-base font-extrabold">태블릿 카메라 QR 인식</h2>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <select id="camera-device-select" onchange="handleCameraDeviceChange(this.value)"
+              class="max-w-[140px] sm:max-w-[180px] px-2 py-1.5 text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700 rounded-xl">
+              <option value="environment">후면 카메라</option>
+              <option value="user">전면 카메라</option>
+            </select>
+            <button type="button" onclick="toggleFrontRearCamera()"
+              class="px-2.5 py-1.5 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 rounded-xl transition">전/후면 전환</button>
+            <button type="button" onclick="startCamera()"
+              class="px-3 py-1.5 text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition">카메라 켜기</button>
+            <button type="button" onclick="stopCamera()"
+              class="px-3 py-1.5 text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl transition">끄기</button>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-4">
+          <div class="relative rounded-2xl bg-slate-950 overflow-hidden aspect-[4/3] sm:aspect-video flex items-center justify-center border border-slate-800">
+            <video id="qr-video" playsinline muted class="w-full h-full object-cover hidden"></video>
+            <canvas id="qr-canvas" class="hidden"></canvas>
+
+            <div id="camera-placeholder" class="text-center p-6 space-y-3">
+              <div class="w-14 h-14 rounded-2xl bg-slate-800 text-emerald-400 flex items-center justify-center mx-auto">
+                <i data-lucide="qr-code" class="w-8 h-8"></i>
+              </div>
+              <p class="text-sm font-bold text-white">카메라를 켜고 참석자 QR코드를 비춰주세요</p>
+              <p class="text-xs text-slate-400 max-w-md mx-auto">
+                등록된 간부 QR이 인식되면 <strong>‘참석확인되었습니다’</strong> 팝업이 뜬 뒤 <strong>약 5초 후</strong> 자동으로 다음 참석자 스캔을 준비합니다.
+              </p>
+              <button type="button" onclick="startCamera()"
+                class="px-4 py-2 text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-xl transition">지금 카메라 시작</button>
+            </div>
+
+            <div id="scan-overlay" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center">
+              <div class="w-52 h-52 sm:w-60 sm:h-60 border-2 border-emerald-400/90 rounded-3xl relative shadow-[0_0_0_9999px_rgba(2,6,23,0.45)]">
+                <div class="scan-laser absolute inset-x-3 h-0.5 bg-emerald-400 shadow-[0_0_10px_#34d399]"></div>
+              </div>
+            </div>
+
+            <div id="confirm-popup-overlay" class="hidden absolute inset-0 z-20 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+              <div class="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-4 border-emerald-500 space-y-3">
+                <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+                  <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+                </div>
+                <p id="popup-status-title" class="text-xl font-black text-emerald-700">참석확인되었습니다</p>
+                <div id="popup-member-info" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-0.5"></div>
+                <p class="text-xs font-bold text-slate-500">
+                  <span id="popup-countdown" class="text-emerald-700 font-black text-sm">5</span>초 후 다음 참석자 확인을 위해 카메라가 다시 실행됩니다.
+                </p>
+                <button type="button" onclick="resumeScanImmediately()"
+                  class="w-full py-2 text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition">바로 다음 참석자 스캔</button>
+              </div>
+            </div>
+          </div>
+
+          <p id="camera-status-msg" class="text-xs text-slate-500">상태: 카메라 대기 중 (HTTPS 환경에서 태블릿 카메라가 정상 작동합니다)</p>
+
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-700">QR 코드 값 직접 입력 / 빠른 테스트</span>
+              <span class="text-[11px] text-slate-400">카메라 미연결 PC 테스트용</span>
+            </div>
+            <div class="flex gap-2">
+              <input type="text" id="manual-qr-input" placeholder="예: MEM-001 또는 사번 입력"
+                class="flex-1 px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="button" onclick="handleManualQrCheck()"
+                class="px-4 py-2 text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white rounded-xl shrink-0 transition">출석 처리</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 우측: 대리참석 예외 등록 & 최근 출석 -->
+      <div class="lg:col-span-5 space-y-5">
+        <div class="bg-white rounded-2xl border border-amber-200 shadow-xs overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 bg-amber-500 text-slate-950 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="user-check" class="w-4 h-4"></i>
+              <h3 class="text-sm font-black">대리참석 예외 등록</h3>
+            </div>
+            <span class="text-[11px] font-bold bg-amber-200/80 px-2 py-0.5 rounded-full">별도 관리</span>
+          </div>
+
+          <form id="proxy-form" onsubmit="handleProxySubmit(event)" class="p-4 sm:p-5 space-y-3 text-xs sm:text-sm">
+            <p class="text-xs text-slate-600 leading-relaxed">
+              원래 참석 대상 간부를 대신해 참석한 경우, <strong>원래 참석자</strong>와 <strong>실제 참석 대리인</strong>을 구분해 서명부에 별도로 기록합니다.
+            </p>
+            <div>
+              <label for="proxy-original-member" class="block text-xs font-bold text-slate-700 mb-1">원래 회의 참석 대상자 <span class="text-rose-500">*</span></label>
+              <select id="proxy-original-member" required class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white"></select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="proxy-name" class="block text-xs font-bold text-slate-700 mb-1">대리 참석자 성명 <span class="text-rose-500">*</span></label>
+                <input type="text" id="proxy-name" required placeholder="예: 김대리" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl" />
+              </div>
+              <div>
+                <label for="proxy-role-branch" class="block text-xs font-bold text-slate-700 mb-1">대리인 직책 · 소속</label>
+                <input type="text" id="proxy-role-branch" placeholder="예: 부지부장 / 천안지부" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl" />
+              </div>
+            </div>
+            <div>
+              <label for="proxy-reason" class="block text-xs font-bold text-slate-700 mb-1">대리참석 사유</label>
+              <input type="text" id="proxy-reason" placeholder="예: 본부 타 일정으로 지부 부지부장 대참" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl" />
+            </div>
+            <button type="submit" class="w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs sm:text-sm rounded-xl transition">대리참석으로 서명부 기록</button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900">방금 확인된 출석</h3>
+            <button type="button" onclick="switchTab('signbook')" class="text-xs font-bold text-emerald-700 hover:underline">전체 서명부 보기 →</button>
+          </div>
+          <div id="recent-attendance-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== [탭 2] 간부 명단 & QR · 여비 설정 ==================== -->
+    <section id="panel-roster" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- 명단 추가 폼 -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">참석 간부 등록</h2>
+            <button type="button" onclick="importSheetRosterToLocal()"
+              class="px-2.5 py-1 text-[11px] font-extrabold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg transition">
+              시트 명단·여비 가져오기
+            </button>
+          </div>
+          <form id="roster-add-form" onsubmit="handleAddRosterMember(event)" class="space-y-3 text-xs sm:text-sm">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="rm-name" class="block text-xs font-bold text-slate-700 mb-1">성명 <span class="text-rose-500">*</span></label>
+                <input type="text" id="rm-name" required placeholder="홍길동" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+              </div>
+              <div>
+                <label for="rm-empno" class="block text-xs font-bold text-slate-700 mb-1">사번</label>
+                <input type="text" id="rm-empno" placeholder="202101" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="rm-role" class="block text-xs font-bold text-slate-700 mb-1">직책 <span class="text-rose-500">*</span></label>
+                <input type="text" id="rm-role" required placeholder="지부장" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+              </div>
+              <div>
+                <label for="rm-branch" class="block text-xs font-bold text-slate-700 mb-1">소속 지부</label>
+                <input type="text" id="rm-branch" placeholder="천안지부" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+              </div>
+            </div>
+            <div>
+              <label for="rm-has-vote" class="block text-xs font-bold text-slate-700 mb-1">의결권 여부 (운영위원회 기준)</label>
+              <select id="rm-has-vote" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
+                <option value="true">의결권 있음 (의결재적 포함)</option>
+                <option value="false">의결권 없음 (재적만 포함)</option>
+              </select>
+            </div>
+
+            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+              <p class="text-[11px] font-extrabold text-emerald-900">여비 산정 기준 (자차 왕복거리×계수×180원 / 시트 확정액)</p>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label for="rm-distance" class="block text-[11px] font-bold text-slate-700 mb-0.5">왕복거리(km)</label>
+                  <input type="number" step="0.1" min="0" id="rm-distance" value="0" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
+                </div>
+                <div>
+                  <label for="rm-coeff" class="block text-[11px] font-bold text-slate-700 mb-0.5">적용계수</label>
+                  <input type="number" step="0.01" min="0" id="rm-coeff" value="1" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
+                </div>
+                <div>
+                  <label for="rm-fixed-allowance" class="block text-[11px] font-bold text-slate-700 mb-0.5">확정여비(원)</label>
+                  <input type="number" step="10" min="0" id="rm-fixed-allowance" placeholder="비우면 자동" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs sm:text-sm rounded-xl transition">명단에 추가 및 QR 생성</button>
+          </form>
+        </div>
+
+        <!-- 간부별 QR코드 카드 목록 -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">간부별 전용 QR코드 &amp; 여비 기준 목록</h2>
+              <p class="text-xs text-slate-500">각 카드의 <strong>여비수정</strong> 버튼으로 개인별 왕복거리·계수·확정여비를 즉시 편집할 수 있습니다.</p>
+            </div>
+            <input type="text" id="roster-search-input" oninput="renderRosterQrCards()" placeholder="이름·직책·소속 검색"
+              class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl" />
+          </div>
+          <div id="roster-qr-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== [탭 3] 출석·여비 서명부 ==================== -->
+    <section id="panel-signbook" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">회의 참석 및 여비 정산 서명부</h2>
+          <p id="signbook-meeting-subtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <select id="travel-mode-select" onchange="handleTravelModeChange(this.value)"
+            class="px-2.5 py-1.5 text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-900 rounded-lg">
+            <option value="auto">여비방식 ① 자차 자동계산 (왕복km×계수×180원)</option>
+            <option value="sheet">여비방식 ② 시트 확정여비 우선 적용</option>
+          </select>
+          <button type="button" onclick="setSignbookFilter('all')" id="sb-filter-all" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-white">전체</button>
+          <button type="button" onclick="setSignbookFilter('qr')" id="sb-filter-qr" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-100 text-emerald-900">본인 QR</button>
+          <button type="button" onclick="setSignbookFilter('proxy')" id="sb-filter-proxy" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-100 text-amber-900">대리참석</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50 text-slate-700">
+              <th class="py-2.5 px-3 font-extrabold">연번</th>
+              <th class="py-2.5 px-3 font-extrabold">구분</th>
+              <th class="py-2.5 px-3 font-extrabold">성명</th>
+              <th class="py-2.5 px-3 font-extrabold">직책 · 소속</th>
+              <th class="py-2.5 px-3 font-extrabold">여비 산정 내역</th>
+              <th class="py-2.5 px-3 font-extrabold">대리참석 상세</th>
+              <th class="py-2.5 px-3 font-extrabold">확인 시각</th>
+              <th class="py-2.5 px-3 font-extrabold text-right no-print">관리</th>
+            </tr>
+          </thead>
+          <tbody id="signbook-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- 새 회의 개설 / 회의정보 수정 모달 -->
+  <div id="meeting-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="meeting-modal-title" class="text-base font-extrabold text-slate-900">새 회의 등록</h3>
+        <button type="button" onclick="closeMeetingModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="meeting-form" onsubmit="handleSaveMeeting(event)" class="space-y-3 text-sm">
+        <input type="hidden" id="nm-edit-id" value="" />
+        <div>
+          <label for="nm-title" class="block text-xs font-bold text-slate-700 mb-1">회의명 <span class="text-rose-500">*</span></label>
+          <input type="text" id="nm-title" required placeholder="예: 2026년 12월 본부 운영위원회" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+        </div>
+        <div>
+          <label for="nm-type" class="block text-xs font-bold text-slate-700 mb-1">회의 종류 <span class="text-rose-500">*</span></label>
+          <select id="nm-type" required onchange="toggleCustomMeetingType()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold">
+            <option value="steering">운영위원회 (재적 과반수 성립 · 재적/의결재적 구분)</option>
+            <option value="executive">상무집행위원회 (의결 절차 없음)</option>
+            <option value="assembly">대의원대회 (전체 의결권 · 재적 과반수)</option>
+            <option value="officers">임원단회의 (참석 현황 보고)</option>
+            <option value="regional">권역장회의 (참석 현황 보고)</option>
+            <option value="custom">직접입력</option>
+          </select>
+        </div>
+        <div id="nm-custom-type-wrap" class="hidden">
+          <label for="nm-custom-type" class="block text-xs font-bold text-slate-700 mb-1">회의 종류 직접입력 <span class="text-rose-500">*</span></label>
+          <input type="text" id="nm-custom-type" placeholder="예: 지부장 간담회, 특별위원회" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+        </div>
+        <div>
+          <label for="nm-location" class="block text-xs font-bold text-slate-700 mb-1">회의 장소 <span class="text-rose-500">*</span></label>
+          <input type="text" id="nm-location" required placeholder="예: 대전충남본부 대회의실 / 천안지부 회의실" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+        </div>
+        <div>
+          <label for="nm-date" class="block text-xs font-bold text-slate-700 mb-1">회의 일자 <span class="text-rose-500">*</span></label>
+          <input type="date" id="nm-date" required class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeMeetingModal()" class="px-4 py-2 text-xs font-bold bg-slate-100 rounded-xl">취소</button>
+          <button type="submit" class="px-4 py-2 text-xs font-extrabold bg-blue-600 text-white rounded-xl">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 개인별 여비 기준 편집 모달 -->
+  <div id="travel-edit-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">개인별 여비 기준 수정</h3>
+        <button type="button" onclick="closeTravelEditModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p id="te-member-label" class="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-2 rounded-xl"></p>
+      <form onsubmit="handleSaveTravelEdit(event)" class="space-y-3 text-xs sm:text-sm">
+        <input type="hidden" id="te-member-id" />
+        <div>
+          <label for="te-distance" class="block text-xs font-bold text-slate-700 mb-1">왕복 최단거리 (km)</label>
+          <input type="number" step="0.1" min="0" id="te-distance" required class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+        </div>
+        <div>
+          <label for="te-coeff" class="block text-xs font-bold text-slate-700 mb-1">적용계수 (기본 1.0)</label>
+          <input type="number" step="0.01" min="0" id="te-coeff" required class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+        </div>
+        <div>
+          <label for="te-fixed" class="block text-xs font-bold text-slate-700 mb-1">시트 확정여비 (원 · 비워두면 자동공식 적용)</label>
+          <input type="number" step="10" min="0" id="te-fixed" placeholder="예: 25000" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeTravelEditModal()" class="px-4 py-2 text-xs font-bold bg-slate-100 rounded-xl">취소</button>
+          <button type="submit" class="px-4 py-2 text-xs font-extrabold bg-emerald-600 text-white rounded-xl">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CSV 출력 열 선택 · 순서 · 여비 산정 설정 모달 -->
+  <div id="csv-config-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-4 text-xs sm:text-sm max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">서명부 · 여비 정산 CSV 내보내기 설정</h3>
+        <button type="button" onclick="closeCsvConfigModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="sm:col-span-3">
+          <label for="csv-travel-mode" class="block text-xs font-bold text-slate-700 mb-1">여비 산정 방식</label>
+          <select id="csv-travel-mode" class="w-full px-3 py-2 text-xs font-bold border border-slate-300 rounded-xl bg-white">
+            <option value="auto">방식 ① 자차 자동계산 (왕복거리 × 적용계수 × 180원)</option>
+            <option value="sheet">방식 ② 스프레드시트 확정여비 우선 적용 (미입력 시 자동계산)</option>
+          </select>
+        </div>
+        <div>
+          <label for="csv-unit-price" class="block text-[11px] font-bold text-slate-700 mb-1">km당 단가(원)</label>
+          <input type="number" id="csv-unit-price" value="180" min="0" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="csv-round-unit" class="block text-[11px] font-bold text-slate-700 mb-1">끝자리 처리</label>
+          <select id="csv-round-unit" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+            <option value="10-round">10원 단위 반올림</option>
+            <option value="10-floor">10원 미만 절사</option>
+            <option value="1-round">1원 단위 반올림</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <p class="text-xs font-extrabold text-slate-800">CSV 포함 열 선택 및 순서 조정 (▲/▼)</p>
+        <div id="csv-columns-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeCsvConfigModal()" class="px-4 py-2 text-xs font-bold bg-slate-100 rounded-xl">닫기</button>
+        <button type="button" onclick="exportAttendanceCSV()" class="px-4 py-2 text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl">설정대로 CSV 다운로드</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 구글 스프레드시트 연동 모달 -->
+  <div id="sheet-sync-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-4 text-xs sm:text-sm">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">구글 스프레드시트 서명부·여비 연동</h3>
+        <button type="button" onclick="closeSheetSyncModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 leading-relaxed space-y-1">
+        <p class="font-bold">PC와 태블릿 동기화 및 시트 확정여비 연동</p>
+        <p>배포한 <strong>Google Apps Script 웹 앱(/exec)</strong> 주소를 저장하면 PC·태블릿 간 재적 명단과 출석 기록이 일치하며, <code>사번_직책_명부</code> 시트의 개인별 거리·계수·확정여비도 불러올 수 있습니다.</p>
+      </div>
+      <div>
+        <label for="sheet-webapp-url-input" class="block text-xs font-bold text-slate-700 mb-1">Google Apps Script 웹 앱 URL</label>
+        <input type="url" id="sheet-webapp-url-input" placeholder="https://script.google.com/macros/s/.../exec"
+          class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-xl" />
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="syncQrStateFromServer(true)" class="px-3 py-2 text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl">서버에서 불러오기</button>
+          <button type="button" onclick="pushLocalStateToServer(true)" class="px-3 py-2 text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-xl">현재 기기 명단 덮어쓰기 전송</button>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeSheetSyncModal()" class="px-4 py-2 text-xs font-bold bg-slate-100 text-slate-700 rounded-xl">취소</button>
+          <button type="button" onclick="saveSheetWebAppUrl()" class="px-4 py-2 text-xs font-extrabold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">URL 저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const STORAGE_KEY = 'union_meeting_qr_signbook_v2';
+    const SHEET_URL_KEY = 'union_meeting_qr_sheet_url_v1';
+    // ▼ 여기에 본인의 Google Apps Script 웹 앱(/exec) 주소를 넣어 두면 모든 기기에서 자동 연동됩니다.
+    const DEFAULT_SHEET_WEBAPP_URL = '';
+    const POPUP_SECONDS = 5;
+
+    const MEETING_TYPE_LABELS = {
+      steering: '운영위원회',
+      executive: '상무집행위원회',
+      assembly: '대의원대회',
+      officers: '임원단회의',
+      regional: '권역장회의',
+      custom: '직접입력'
+    };
+
+    const DEFAULT_CSV_COLUMNS = [
+      { key: 'seq', label: '연번', enabled: true },
+      { key: 'meetingDate', label: '회의일자', enabled: true },
+      { key: 'meetingTitle', label: '회의명', enabled: true },
+      { key: 'meetingType', label: '회의종류', enabled: true },
+      { key: 'meetingLocation', label: '회의장소', enabled: true },
+      { key: 'mode', label: '참석구분', enabled: true },
+      { key: 'name', label: '성명', enabled: true },
+      { key: 'empNo', label: '사번', enabled: true },
+      { key: 'role', label: '직책', enabled: true },
+      { key: 'branch', label: '소속지부', enabled: true },
+      { key: 'roundTripKm', label: '왕복거리(km)', enabled: true },
+      { key: 'coeff', label: '적용계수', enabled: true },
+      { key: 'travelModeLabel', label: '여비산정방식', enabled: true },
+      { key: 'travelAllowance', label: '지급여비(원)', enabled: true },
+      { key: 'originalName', label: '원래참석대상', enabled: true },
+      { key: 'reason', label: '대리사유', enabled: false },
+      { key: 'checkedAt', label: '확인시각', enabled: true }
+    ];
+
+    let state = {
+      meetings: [
+        {
+          id: 'MTG-DEFAULT-1',
+          title: '정기 본부 운영위원회',
+          meetingType: 'steering',
+          customTypeLabel: '',
+          location: '대전충남본부 회의실',
+          date: new Date().toISOString().split('T')[0]
+        }
+      ],
+      activeMeetingId: 'MTG-DEFAULT-1',
+      roster: [
+        { id: 'MEM-001', empNo: '202001', name: '박본부', role: '본부장', branch: '대전지역본부지부', hasVote: true, roundTripKm: 0, coeff: 1, fixedAllowance: null },
+        { id: 'MEM-002', empNo: '202002', name: '강사무', role: '사무국장', branch: '대전지역본부지부', hasVote: false, roundTripKm: 0, coeff: 1, fixedAllowance: null },
+        { id: 'MEM-003', empNo: '202105', name: '이지부', role: '지부장', branch: '천안지부', hasVote: true, roundTripKm: 136, coeff: 1, fixedAllowance: null },
+        { id: 'MEM-004', empNo: '202211', name: '최운영', role: '지부운영위원', branch: '보령지부', hasVote: true, roundTripKm: 162, coeff: 1, fixedAllowance: 30000 }
+      ],
+      attendancesByMeeting: {},
+      travelConfig: {
+        mode: 'auto',
+        unitPrice: 180,
+        roundUnit: '10-round'
+      },
+      csvColumns: DEFAULT_CSV_COLUMNS.map(c => ({ ...c }))
+    };
+
+    let currentTab = 'scan';
+    let signbookFilter = 'all';
+    let videoStream = null;
+    let selectedCameraFacing = 'environment';
+    let selectedCameraDeviceId = '';
+    let scanRafId = null;
+    let isScanPausedForPopup = false;
+    let popupTimerId = null;
+    let countdownIntervalId = null;
+    let lastScannedCode = '';
+    let lastScannedAt = 0;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('union_meeting_qr_signbook_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.meetings) && parsed.meetings.length > 0) {
+            state.meetings = parsed.meetings.map(m => ({
+              ...m,
+              meetingType: m.meetingType || 'steering',
+              customTypeLabel: m.customTypeLabel || '',
+              location: m.location || ''
+            }));
+          }
+          if (parsed.activeMeetingId) state.activeMeetingId = parsed.activeMeetingId;
+          if (Array.isArray(parsed.roster)) {
+            state.roster = parsed.roster.map(r => ({
+              ...r,
+              hasVote: typeof r.hasVote === 'boolean' ? r.hasVote : true,
+              roundTripKm: Number(r.roundTripKm) || 0,
+              coeff: Number(r.coeff) > 0 ? Number(r.coeff) : 1,
+              fixedAllowance: (r.fixedAllowance !== null && r.fixedAllowance !== '' && r.fixedAllowance !== undefined) ? Number(r.fixedAllowance) : null
+            }));
+          }
+          if (parsed.attendancesByMeeting && typeof parsed.attendancesByMeeting === 'object') {
+            state.attendancesByMeeting = parsed.attendancesByMeeting;
+          }
+          if (parsed.travelConfig) {
+            state.travelConfig = Object.assign({ mode: 'auto', unitPrice: 180, roundUnit: '10-round' }, parsed.travelConfig);
+          }
+          if (Array.isArray(parsed.csvColumns) && parsed.csvColumns.length > 0) {
+            state.csvColumns = parsed.csvColumns;
+          }
+        }
+      } catch (e) {
+        console.error('상태 로드 실패:', e);
+      }
+      if (!state.attendancesByMeeting[state.activeMeetingId]) {
+        state.attendancesByMeeting[state.activeMeetingId] = [];
+      }
+    }
+
+    function saveState(syncRemote = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('상태 저장 실패:', e);
+      }
+      if (syncRemote && getSheetWebAppUrl()) {
+        pushLocalStateToServer(false);
+      }
+    }
+
+    function getMeetingTypeDisplay(meeting) {
+      if (!meeting) return '운영위원회';
+      if (meeting.meetingType === 'custom' && meeting.customTypeLabel) return meeting.customTypeLabel;
+      return MEETING_TYPE_LABELS[meeting.meetingType] || '운영위원회';
+    }
+
+    function computeMemberTravel(memberOrAtt) {
+      const cfg = state.travelConfig || { mode: 'auto', unitPrice: 180, roundUnit: '10-round' };
+      const rosterRef = state.roster.find(r =>
+        r.id === (memberOrAtt.memberId || memberOrAtt.originalMemberId || memberOrAtt.id) ||
+        (memberOrAtt.empNo && r.empNo === memberOrAtt.empNo)
+      ) || memberOrAtt;
+
+      const km = Number(rosterRef.roundTripKm) || 0;
+      const coeff = Number(rosterRef.coeff) > 0 ? Number(rosterRef.coeff) : 1;
+      const unitPrice = Number(cfg.unitPrice) >= 0 ? Number(cfg.unitPrice) : 180;
+      const hasFixed = rosterRef.fixedAllowance !== null && rosterRef.fixedAllowance !== '' && !isNaN(Number(rosterRef.fixedAllowance));
+
+      let amount = 0;
+      let modeLabel = '';
+      if (cfg.mode === 'sheet' && hasFixed) {
+        amount = Math.round(Number(rosterRef.fixedAllowance));
+        modeLabel = '시트 확정여비';
+      } else {
+        const raw = km * coeff * unitPrice;
+        if (cfg.roundUnit === '10-floor') {
+          amount = Math.floor(raw / 10) * 10;
+        } else if (cfg.roundUnit === '1-round') {
+          amount = Math.round(raw);
+        } else {
+          amount = Math.round(raw / 10) * 10;
+        }
+        modeLabel = cfg.mode === 'sheet' ? '자차 자동보완' : '자차 자동계산';
+      }
+      return { roundTripKm: km, coeff, travelAllowance: amount, travelModeLabel: modeLabel };
+    }
+
+    function handleTravelModeChange(val) {
+      state.travelConfig.mode = val === 'sheet' ? 'sheet' : 'auto';
+      saveState(false);
+      renderSignbook();
+    }
+
+    function pushLocalStateToServer(showFeedback = false) {
+      const url = getSheetWebAppUrl();
+      if (!url) {
+        if (showFeedback) showToast('먼저 스프레드시트 웹 앱 URL을 저장해 주세요.', 'info');
+        return;
+      }
+      fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'save_qr_state',
+          replaceRoster: true,
+          replaceMeetings: true,
+          replaceAttendances: true,
+          qrState: {
+            meetings: state.meetings,
+            activeMeetingId: state.activeMeetingId,
+            roster: state.roster,
+            attendancesByMeeting: state.attendancesByMeeting
+          }
+        })
+      }).then(() => {
+        if (showFeedback) showToast(`현재 기기 명단(${state.roster.length}명)을 서버에 덮어쓰기 전송했습니다.`, 'success');
+      }).catch(() => {
+        if (showFeedback) showToast('서버 전송에 실패했습니다.', 'error');
+      });
+    }
+
+    function syncQrStateFromServer(showFeedback = false) {
+      const url = getSheetWebAppUrl();
+      if (!url) {
+        if (showFeedback) showToast('먼저 스프레드시트 웹 앱 URL을 저장해 주세요.', 'info');
+        return;
+      }
+      fetch(url + (url.includes('?') ? '&' : '?') + 'action=get_qr_state&t=' + Date.now(), { cache: 'no-store' })
+        .then(res => res.text())
+        .then(txt => {
+          const parsed = JSON.parse(txt);
+          const remoteQr = parsed && parsed.qrState;
+          if (remoteQr && typeof remoteQr === 'object' && Array.isArray(remoteQr.roster) && remoteQr.roster.length > 0) {
+            if (Array.isArray(remoteQr.meetings) && remoteQr.meetings.length > 0) {
+              state.meetings = remoteQr.meetings.map(m => ({ ...m, meetingType: m.meetingType || 'steering', location: m.location || '' }));
+            }
+            if (remoteQr.activeMeetingId) state.activeMeetingId = remoteQr.activeMeetingId;
+            state.roster = remoteQr.roster.map(r => ({
+              ...r,
+              hasVote: typeof r.hasVote === 'boolean' ? r.hasVote : true,
+              roundTripKm: Number(r.roundTripKm) || 0,
+              coeff: Number(r.coeff) > 0 ? Number(r.coeff) : 1,
+              fixedAllowance: (r.fixedAllowance !== null && r.fixedAllowance !== '' && r.fixedAllowance !== undefined) ? Number(r.fixedAllowance) : null
+            }));
+            if (remoteQr.attendancesByMeeting && typeof remoteQr.attendancesByMeeting === 'object') {
+              state.attendancesByMeeting = remoteQr.attendancesByMeeting;
+            }
+            if (!state.attendancesByMeeting[state.activeMeetingId]) {
+              state.attendancesByMeeting[state.activeMeetingId] = [];
+            }
+            saveState(false);
+            renderAll();
+            if (showFeedback) showToast(`서버와 동기화 완료 (재적 ${state.roster.length}명)`, 'success');
+          } else if (showFeedback) {
+            showToast('서버에 저장된 QR 상태가 없어 현재 기기 상태를 저장합니다.', 'info');
+            pushLocalStateToServer(false);
+          }
+        })
+        .catch(() => {
+          if (showFeedback) showToast('서버 동기화에 실패했습니다. 웹 앱 URL과 배포 권한을 확인해 주세요.', 'error');
+        });
+    }
+
+    function importSheetRosterToLocal() {
+      const url = getSheetWebAppUrl();
+      if (!url) {
+        showToast('먼저 상단 [스프레드시트 연동]에서 웹 앱 URL을 저장해 주세요.', 'error');
+        return;
+      }
+      fetch(url + (url.includes('?') ? '&' : '?') + 'action=get_sheet_roster&t=' + Date.now(), { cache: 'no-store' })
+        .then(res => res.json())
+        .then(data => {
+          if (!Array.isArray(data.sheetRoster) || data.sheetRoster.length === 0) {
+            showToast('사번_직책_명부 시트에서 불러올 인원이 없습니다.', 'info');
+            return;
+          }
+          state.roster = data.sheetRoster.map(r => ({
+            id: r.id || ('MEM-' + Date.now()),
+            empNo: r.empNo || '',
+            name: r.name || '',
+            role: r.role || '간부',
+            branch: r.branch || '',
+            hasVote: r.hasVote !== false,
+            roundTripKm: Number(r.roundTripKm) || 0,
+            coeff: Number(r.coeff) > 0 ? Number(r.coeff) : 1,
+            fixedAllowance: (r.fixedAllowance !== null && r.fixedAllowance !== '' && r.fixedAllowance !== undefined) ? Number(r.fixedAllowance) : null
+          }));
+          saveState(true);
+          renderAll();
+          showToast(`시트에서 ${state.roster.length}명의 명단과 여비 기준을 불러왔습니다.`, 'success');
+        })
+        .catch(() => showToast('시트 명단 불러오기에 실패했습니다.', 'error'));
+    }
+
+    function getSheetWebAppUrl() {
+      try {
+        const saved = localStorage.getItem(SHEET_URL_KEY);
+        if (saved !== null && saved.trim() !== '') return saved.trim();
+      } catch (_) {}
+      return (DEFAULT_SHEET_WEBAPP_URL || '').trim();
+    }
+
+    function updateSheetSyncBadge() {
+      const pill = document.getElementById('sheet-sync-pill');
+      if (!pill) return;
+      const connected = !!getSheetWebAppUrl();
+      pill.innerHTML = connected
+        ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>스프레드시트 연동됨'
+        : '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>로컬 저장 모드';
+    }
+
+    function openSheetSyncModal() {
+      const inp = document.getElementById('sheet-webapp-url-input');
+      if (inp) inp.value = getSheetWebAppUrl();
+      document.getElementById('sheet-sync-modal')?.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeSheetSyncModal() { document.getElementById('sheet-sync-modal')?.classList.add('hidden'); }
+
+    function saveSheetWebAppUrl() {
+      const val = (document.getElementById('sheet-webapp-url-input')?.value || '').trim();
+      localStorage.setItem(SHEET_URL_KEY, val);
+      updateSheetSyncBadge();
+      closeSheetSyncModal();
+      if (val) syncQrStateFromServer(true);
+      else showToast('로컬 저장 모드로 전환되었습니다.', 'success');
+    }
+
+    function pushAttendanceToSheet(record) {
+      const url = getSheetWebAppUrl();
+      if (!url || !record) return;
+      const meeting = getActiveMeeting();
+      const travel = computeMemberTravel(record);
+      fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: record.mode === 'proxy' ? 'proxy_attendance' : 'qr_attendance',
+          attendance: {
+            ...record,
+            meetingId: meeting ? meeting.id : '',
+            meetingTitle: meeting ? meeting.title : '',
+            meetingType: getMeetingTypeDisplay(meeting),
+            meetingLocation: meeting ? (meeting.location || '') : '',
+            meetingDate: meeting ? meeting.date : '',
+            ...travel
+          }
+        })
+      }).catch(() => {});
+    }
+
+    function pushAttendanceDeleteToSheet(attId) {
+      const url = getSheetWebAppUrl();
+      if (!url || !attId) return;
+      fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'delete_item', docId: attId })
+      }).catch(() => {});
+    }
+
+    function getActiveMeeting() {
+      return state.meetings.find(m => m.id === state.activeMeetingId) || state.meetings[0];
+    }
+
+    function getCurrentMeetingAttendances() {
+      const m = getActiveMeeting();
+      if (!m) return [];
+      if (!Array.isArray(state.attendancesByMeeting[m.id])) state.attendancesByMeeting[m.id] = [];
+      return state.attendancesByMeeting[m.id];
+    }
+
+    function switchMeeting(meetingId) {
+      state.activeMeetingId = meetingId;
+      if (!Array.isArray(state.attendancesByMeeting[meetingId])) state.attendancesByMeeting[meetingId] = [];
+      saveState(true);
+      renderAll();
+    }
+
+    function toggleCustomMeetingType() {
+      const typeVal = document.getElementById('nm-type')?.value;
+      const wrap = document.getElementById('nm-custom-type-wrap');
+      const inp = document.getElementById('nm-custom-type');
+      if (!wrap || !inp) return;
+      const isCustom = typeVal === 'custom';
+      wrap.classList.toggle('hidden', !isCustom);
+      inp.required = isCustom;
+    }
+
+    function openNewMeetingModal() {
+      document.getElementById('meeting-modal-title').textContent = '새 회의 등록';
+      document.getElementById('meeting-form').reset();
+      document.getElementById('nm-edit-id').value = '';
+      document.getElementById('nm-type').value = 'steering';
+      document.getElementById('nm-date').value = new Date().toISOString().split('T')[0];
+      toggleCustomMeetingType();
+      document.getElementById('meeting-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openEditMeetingModal() {
+      const m = getActiveMeeting();
+      if (!m) return;
+      document.getElementById('meeting-modal-title').textContent = '현재 회의 정보 수정';
+      document.getElementById('nm-edit-id').value = m.id;
+      document.getElementById('nm-title').value = m.title || '';
+      document.getElementById('nm-type').value = m.meetingType || 'steering';
+      document.getElementById('nm-custom-type').value = m.customTypeLabel || '';
+      document.getElementById('nm-location').value = m.location || '';
+      document.getElementById('nm-date').value = m.date || new Date().toISOString().split('T')[0];
+      toggleCustomMeetingType();
+      document.getElementById('meeting-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeMeetingModal() { document.getElementById('meeting-modal')?.classList.add('hidden'); }
+
+    function handleSaveMeeting(event) {
+      event.preventDefault();
+      const editId = document.getElementById('nm-edit-id').value;
+      const title = document.getElementById('nm-title').value.trim();
+      const meetingType = document.getElementById('nm-type').value || 'steering';
+      const customTypeLabel = document.getElementById('nm-custom-type').value.trim();
+      const location = document.getElementById('nm-location').value.trim();
+      const date = document.getElementById('nm-date').value;
+      if (!title || !date) return;
+
+      if (editId) {
+        const target = state.meetings.find(m => m.id === editId);
+        if (target) {
+          target.title = title;
+          target.meetingType = meetingType;
+          target.customTypeLabel = meetingType === 'custom' ? customTypeLabel : '';
+          target.location = location;
+          target.date = date;
+        }
+        showToast('회의 정보가 수정되었습니다.', 'success');
+      } else {
+        const id = 'MTG-' + Date.now();
+        state.meetings.unshift({
+          id, title, meetingType,
+          customTypeLabel: meetingType === 'custom' ? customTypeLabel : '',
+          location, date
+        });
+        state.activeMeetingId = id;
+        state.attendancesByMeeting[id] = [];
+        showToast(`"${title}" 회의가 등록되었습니다.`, 'success');
+      }
+      saveState(true);
+      closeMeetingModal();
+      renderAll();
+    }
+
+    function computeQuorumMetrics() {
+      const meeting = getActiveMeeting();
+      const meetingType = meeting?.meetingType || 'steering';
+      const meetingTypeLabel = getMeetingTypeDisplay(meeting);
+      const roster = state.roster || [];
+      const attendances = getCurrentMeetingAttendances();
+
+      const attendedMemberIds = new Set();
+      const proxyOriginalIds = new Set();
+      attendances.forEach(item => {
+        if (item.mode === 'qr' && item.memberId) attendedMemberIds.add(item.memberId);
+        else if (item.mode === 'proxy' && item.originalMemberId) proxyOriginalIds.add(item.originalMemberId);
+      });
+
+      const totalRosterCount = roster.length;
+      const presentRosterCount = roster.filter(m => attendedMemberIds.has(m.id) || proxyOriginalIds.has(m.id)).length;
+      const proxyCount = attendances.filter(item => item.mode === 'proxy').length;
+      const qrCount = attendances.filter(item => item.mode === 'qr').length;
+
+      const isVotingMeeting = meetingType === 'steering' || meetingType === 'assembly';
+      const votingRoster = meetingType === 'assembly' ? roster : roster.filter(m => m.hasVote !== false);
+      const votingTotalCount = votingRoster.length;
+      const votingPresentCount = votingRoster.filter(m => attendedMemberIds.has(m.id) || proxyOriginalIds.has(m.id)).length;
+      const votingRate = votingTotalCount > 0 ? Math.round((votingPresentCount / votingTotalCount) * 1000) / 10 : 0;
+      const rosterRate = totalRosterCount > 0 ? Math.round((presentRosterCount / totalRosterCount) * 1000) / 10 : 0;
+      const isQuorumMet = totalRosterCount > 0 && (presentRosterCount * 2 > totalRosterCount);
+
+      let reportSentence = '';
+      if (meetingType === 'steering') {
+        reportSentence = `성원보고를 드리겠습니다. 재적인원 ${totalRosterCount}명 중 ${presentRosterCount}명, 의결재적 ${votingTotalCount}명 중 ${votingPresentCount}명이 출석하여 성원되었음을 보고드립니다.`;
+      } else if (meetingType === 'assembly') {
+        reportSentence = `성원보고를 드리겠습니다. 재적인원 ${totalRosterCount}명 중 ${presentRosterCount}명이 출석하여 성원되었음을 보고드립니다.`;
+      } else {
+        reportSentence = `${meetingTypeLabel} 참석 현황을 보고드립니다. 대상 인원 ${totalRosterCount}명 중 ${presentRosterCount}명(QR ${qrCount}명 · 대리 ${proxyCount}명)이 참석하였습니다.`;
+      }
+
+      return {
+        meetingType, meetingTypeLabel, isVotingMeeting,
+        location: meeting?.location || '장소 미지정',
+        totalRosterCount, presentRosterCount, rosterRate,
+        votingTotalCount, votingPresentCount, votingRate,
+        qrCount, proxyCount, isQuorumMet, reportSentence
+      };
+    }
+
+    function renderQuorumPanel() {
+      const box = document.getElementById('quorum-report-banner');
+      if (!box) return;
+      const q = computeQuorumMetrics();
+      const statusBadge = !q.isVotingMeeting
+        ? '<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200">참석 현황 집계</span>'
+        : (q.isQuorumMet
+          ? '<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">성원 충족 (과반수 출석)</span>'
+          : '<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">성원 미달 (재적 과반수 필요)</span>');
+
+      box.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-black bg-slate-900 text-white">${escapeHtml(q.meetingTypeLabel)}</span>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">실시간 출석 및 성원보고</h2>
+              <span class="text-xs font-bold text-slate-500">· 장소: ${escapeHtml(q.location)}</span>
+            </div>
+            ${statusBadge}
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="text-[11px] font-bold text-slate-500">재적인원</p>
+              <p class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">${q.totalRosterCount}명</p>
+              <p class="text-[11px] text-slate-500">전체 등록 명단</p>
+            </div>
+            <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200">
+              <p class="text-[11px] font-bold text-blue-700">참석인원 (재적 대비)</p>
+              <p class="text-lg sm:text-xl font-black text-blue-900 mt-0.5">${q.presentRosterCount}명 <span class="text-xs font-extrabold">(${q.rosterRate}%)</span></p>
+              <p class="text-[11px] text-blue-700/80">QR ${q.qrCount} · 대리 ${q.proxyCount}</p>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+              <p class="text-[11px] font-bold text-emerald-800">의결재적인원</p>
+              <p class="text-lg sm:text-xl font-black text-emerald-950 mt-0.5">${!q.isVotingMeeting ? '해당없음' : `${q.votingTotalCount}명`}</p>
+              <p class="text-[11px] text-emerald-800/80">${q.meetingType === 'assembly' ? '대의원 전체 의결권' : (!q.isVotingMeeting ? '의결 절차 없음' : '의결권 보유 재적')}</p>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+              <p class="text-[11px] font-bold text-amber-900">참석재적 &amp; 의결권 출석률</p>
+              <p class="text-lg sm:text-xl font-black text-amber-950 mt-0.5">${!q.isVotingMeeting ? '-' : `${q.votingPresentCount}명 (${q.votingRate}%)`}</p>
+              <p class="text-[11px] text-amber-900/80">실시간 의결권자 출석률</p>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <p class="text-xs sm:text-sm font-bold leading-relaxed text-emerald-200">“${escapeHtml(q.reportSentence)}”</p>
+            <button type="button" onclick="copyQuorumSentence()" class="px-3 py-1.5 text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-lg shrink-0 transition">성원보고 복사</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function copyQuorumSentence() {
+      const q = computeQuorumMetrics();
+      const temp = document.createElement('textarea');
+      temp.value = q.reportSentence;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('성원보고 문구가 복사되었습니다.', 'success');
+      } catch (e) {
+        showToast('복사에 실패했습니다.', 'error');
+      } finally {
+        temp.remove();
+      }
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      ['scan', 'roster', 'signbook'].forEach(t => {
+        document.getElementById(`panel-${t}`)?.classList.toggle('hidden', t !== tabName);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (btn) {
+          btn.className = t === tabName
+            ? 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 text-white flex items-center justify-center gap-1.5 transition'
+            : 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5 transition';
+        }
+      });
+      if (tabName === 'roster') renderRosterQrCards();
+      if (tabName === 'signbook') renderSignbook();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== 카메라 QR 스캔 ====================
+    async function refreshCameraDevices() {
+      const sel = document.getElementById('camera-device-select');
+      if (!sel || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const cams = devices.filter(d => d.kind === 'videoinput');
+        const optionsHtml = [
+          `<option value="environment" ${selectedCameraFacing === 'environment' && !selectedCameraDeviceId ? 'selected' : ''}>후면 카메라 (자동)</option>`,
+          `<option value="user" ${selectedCameraFacing === 'user' && !selectedCameraDeviceId ? 'selected' : ''}>전면 카메라 (자동)</option>`
+        ];
+        cams.forEach((cam, idx) => {
+          const isSel = selectedCameraDeviceId && selectedCameraDeviceId === cam.deviceId;
+          optionsHtml.push(`<option value="device:${escapeHtml(cam.deviceId)}" ${isSel ? 'selected' : ''}>${escapeHtml(cam.label || `카메라 ${idx + 1}`)}</option>`);
+        });
+        sel.innerHTML = optionsHtml.join('');
+      } catch (_) {}
+    }
+
+    async function handleCameraDeviceChange(val) {
+      if (!val) return;
+      if (val.startsWith('device:')) selectedCameraDeviceId = val.replace('device:', '');
+      else { selectedCameraDeviceId = ''; selectedCameraFacing = val === 'user' ? 'user' : 'environment'; }
+      if (videoStream) { stopCamera(); await startCamera(); }
+    }
+
+    async function toggleFrontRearCamera() {
+      selectedCameraDeviceId = '';
+      selectedCameraFacing = selectedCameraFacing === 'environment' ? 'user' : 'environment';
+      const sel = document.getElementById('camera-device-select');
+      if (sel) sel.value = selectedCameraFacing;
+      if (videoStream) { stopCamera(); await startCamera(); }
+      else showToast(selectedCameraFacing === 'user' ? '전면 카메라로 선택되었습니다.' : '후면 카메라로 선택되었습니다.', 'info');
+    }
+
+    async function startCamera() {
+      if (videoStream) { isScanPausedForPopup = false; hideConfirmPopup(); requestScanFrame(); return; }
+      const statusMsg = document.getElementById('camera-status-msg');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusMsg.textContent = '이 브라우저는 카메라 API를 지원하지 않습니다. 아래 직접 입력란을 이용해 주세요.';
+        return;
+      }
+      try {
+        statusMsg.textContent = '카메라에 연결하는 중...';
+        const videoConstraints = selectedCameraDeviceId
+          ? { deviceId: { exact: selectedCameraDeviceId } }
+          : { facingMode: { ideal: selectedCameraFacing } };
+        videoStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
+        await refreshCameraDevices();
+        const video = document.getElementById('qr-video');
+        video.srcObject = videoStream;
+        await video.play();
+        video.classList.remove('hidden');
+        document.getElementById('camera-placeholder').classList.add('hidden');
+        document.getElementById('scan-overlay').classList.remove('hidden');
+        isScanPausedForPopup = false;
+        hideConfirmPopup();
+        statusMsg.textContent = '상태: 카메라 실행 중 — 참석자 QR코드를 프레임 안에 맞춰주세요.';
+        requestScanFrame();
+      } catch (err) {
+        statusMsg.textContent = '카메라 권한 오류: ' + (err.message || err);
+        showToast('카메라를 열 수 없습니다. HTTPS 접속 및 권한을 확인해 주세요.', 'error');
+      }
+    }
+
+    function stopCamera() {
+      clearPopupTimers();
+      isScanPausedForPopup = false;
+      hideConfirmPopup();
+      if (scanRafId) { cancelAnimationFrame(scanRafId); scanRafId = null; }
+      if (videoStream) { videoStream.getTracks().forEach(t => t.stop()); videoStream = null; }
+      const video = document.getElementById('qr-video');
+      if (video) { video.srcObject = null; video.classList.add('hidden'); }
+      document.getElementById('scan-overlay').classList.add('hidden');
+      document.getElementById('camera-placeholder').classList.remove('hidden');
+      document.getElementById('camera-status-msg').textContent = '상태: 카메라가 꺼졌습니다.';
+    }
+
+    function requestScanFrame() {
+      if (scanRafId) cancelAnimationFrame(scanRafId);
+      const tick = () => {
+        if (!videoStream) return;
+        if (!isScanPausedForPopup) scanSingleFrame();
+        scanRafId = requestAnimationFrame(tick);
+      };
+      scanRafId = requestAnimationFrame(tick);
+    }
+
+    function scanSingleFrame() {
+      const video = document.getElementById('qr-video');
+      const canvas = document.getElementById('qr-canvas');
+      if (!video || !canvas || video.readyState !== video.HAVE_ENOUGH_DATA) return;
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      if (typeof jsQR === 'function') {
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'dontInvert' });
+        if (code && code.data) {
+          const rawVal = code.data.trim();
+          const now = Date.now();
+          if (rawVal === lastScannedCode && now - lastScannedAt < 5500) return;
+          lastScannedCode = rawVal;
+          lastScannedAt = now;
+          processQrPayload(rawVal);
+        }
+      }
+    }
+
+    function handleManualQrCheck() {
+      const inp = document.getElementById('manual-qr-input');
+      const val = (inp?.value || '').trim();
+      if (!val) { showToast('회원 ID 또는 사번을 입력해 주세요.', 'error'); return; }
+      processQrPayload(val);
+      inp.value = '';
+    }
+
+    function findMemberByQrData(rawData) {
+      let code = rawData.trim();
+      try {
+        const parsed = JSON.parse(rawData);
+        if (parsed && (parsed.memberId || parsed.id || parsed.empNo)) {
+          code = String(parsed.memberId || parsed.id || parsed.empNo).trim();
+        }
+      } catch (_) {}
+      return state.roster.find(m =>
+        m.id.toLowerCase() === code.toLowerCase() ||
+        (m.empNo && m.empNo.toLowerCase() === code.toLowerCase())
+      ) || null;
+    }
+
+    function processQrPayload(rawData) {
+      const member = findMemberByQrData(rawData);
+      if (!member) { showToast('사전 등록된 참석자 명단에 없는 QR코드입니다.', 'error'); return; }
+      const list = getCurrentMeetingAttendances();
+      const nowTimeStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const already = list.find(item => item.mode === 'qr' && item.memberId === member.id);
+
+      if (!already) {
+        const newAtt = {
+          id: 'ATT-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          mode: 'qr',
+          memberId: member.id,
+          empNo: member.empNo || '',
+          name: member.name,
+          role: member.role,
+          branch: member.branch || '',
+          checkedAt: nowTimeStr
+        };
+        list.unshift(newAtt);
+        saveState(true);
+        pushAttendanceToSheet(newAtt);
+        renderAll();
+      }
+      showAttendanceConfirmedPopup(member, already ? already.checkedAt : nowTimeStr, !!already);
+    }
+
+    function showAttendanceConfirmedPopup(member, checkedAt, isDuplicate) {
+      clearPopupTimers();
+      isScanPausedForPopup = true;
+      document.getElementById('popup-status-title').textContent = isDuplicate ? '이미 출석확인되었습니다' : '참석확인되었습니다';
+      document.getElementById('popup-member-info').innerHTML = `
+        <p class="text-base font-black text-slate-900">${escapeHtml(member.name)} <span class="text-xs font-bold text-emerald-700">(${escapeHtml(member.role)})</span></p>
+        <p class="text-xs text-slate-600">${escapeHtml(member.branch || '소속 미기재')}${member.empNo ? ` · 사번 ${escapeHtml(member.empNo)}` : ''}</p>
+        <p class="text-[11px] text-slate-400">확인 시각: ${escapeHtml(checkedAt)}</p>
+      `;
+      let remaining = POPUP_SECONDS;
+      const countEl = document.getElementById('popup-countdown');
+      countEl.textContent = remaining;
+      document.getElementById('confirm-popup-overlay').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+
+      countdownIntervalId = setInterval(() => {
+        remaining -= 1;
+        if (remaining > 0) countEl.textContent = remaining;
+      }, 1000);
+      popupTimerId = setTimeout(() => resumeScanImmediately(), POPUP_SECONDS * 1000);
+    }
+
+    function resumeScanImmediately() {
+      clearPopupTimers();
+      hideConfirmPopup();
+      isScanPausedForPopup = false;
+      if (videoStream) requestScanFrame();
+    }
+    function hideConfirmPopup() { document.getElementById('confirm-popup-overlay')?.classList.add('hidden'); }
+    function clearPopupTimers() {
+      if (popupTimerId) { clearTimeout(popupTimerId); popupTimerId = null; }
+      if (countdownIntervalId) { clearInterval(countdownIntervalId); countdownIntervalId = null; }
+    }
+
+    // ==================== 대리참석 예외 등록 ====================
+    function renderProxySelectOptions() {
+      const sel = document.getElementById('proxy-original-member');
+      if (!sel) return;
+      sel.innerHTML = state.roster.map(m =>
+        `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (${escapeHtml(m.role)}${m.branch ? ' · ' + escapeHtml(m.branch) : ''})</option>`
+      ).join('');
+    }
+
+    function handleProxySubmit(event) {
+      event.preventDefault();
+      const origId = document.getElementById('proxy-original-member').value;
+      const proxyName = document.getElementById('proxy-name').value.trim();
+      const proxyRoleBranch = document.getElementById('proxy-role-branch').value.trim();
+      const proxyReason = document.getElementById('proxy-reason').value.trim();
+      const origMember = state.roster.find(m => m.id === origId);
+      if (!origMember || !proxyName) return;
+
+      const list = getCurrentMeetingAttendances();
+      const nowTimeStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const newProxy = {
+        id: 'PRX-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        mode: 'proxy',
+        originalMemberId: origMember.id,
+        originalName: origMember.name,
+        originalRole: origMember.role,
+        empNo: origMember.empNo || '',
+        name: proxyName,
+        role: proxyRoleBranch || '대리참석자',
+        branch: origMember.branch || '',
+        reason: proxyReason || '대리참석',
+        checkedAt: nowTimeStr
+      };
+      list.unshift(newProxy);
+      saveState(true);
+      pushAttendanceToSheet(newProxy);
+      document.getElementById('proxy-form').reset();
+      renderAll();
+      showToast(`${origMember.name} 간부 대리참석(${proxyName})이 기록되었습니다.`, 'success');
+    }
+
+    // ==================== 명단 & 여비 편집 ====================
+    function handleAddRosterMember(event) {
+      event.preventDefault();
+      const name = document.getElementById('rm-name').value.trim();
+      const role = document.getElementById('rm-role').value.trim();
+      const branch = document.getElementById('rm-branch').value.trim();
+      const empNo = document.getElementById('rm-empno').value.trim();
+      const hasVote = document.getElementById('rm-has-vote')?.value !== 'false';
+      const roundTripKm = Number(document.getElementById('rm-distance')?.value) || 0;
+      const coeff = Number(document.getElementById('rm-coeff')?.value) > 0 ? Number(document.getElementById('rm-coeff').value) : 1;
+      const fixedRaw = document.getElementById('rm-fixed-allowance')?.value;
+      const fixedAllowance = (fixedRaw !== '' && fixedRaw !== null && fixedRaw !== undefined) ? Number(fixedRaw) : null;
+      if (!name || !role) return;
+
+      const id = 'MEM-' + Date.now().toString().slice(-6);
+      state.roster.push({ id, empNo, name, role, branch, hasVote, roundTripKm, coeff, fixedAllowance });
+      saveState(true);
+      document.getElementById('roster-add-form').reset();
+      document.getElementById('rm-has-vote').value = 'true';
+      document.getElementById('rm-distance').value = '0';
+      document.getElementById('rm-coeff').value = '1';
+      renderAll();
+      showToast(`${name} (${role}) 님의 QR코드가 생성되었습니다.`, 'success');
+    }
+
+    function openTravelEditModal(memberId) {
+      const target = state.roster.find(m => m.id === memberId);
+      if (!target) return;
+      document.getElementById('te-member-id').value = target.id;
+      document.getElementById('te-member-label').textContent = `${target.name} (${target.role} · ${target.branch || '소속미기재'})`;
+      document.getElementById('te-distance').value = target.roundTripKm || 0;
+      document.getElementById('te-coeff').value = target.coeff || 1;
+      document.getElementById('te-fixed').value = (target.fixedAllowance !== null && target.fixedAllowance !== undefined) ? target.fixedAllowance : '';
+      document.getElementById('travel-edit-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeTravelEditModal() { document.getElementById('travel-edit-modal')?.classList.add('hidden'); }
+
+    function handleSaveTravelEdit(event) {
+      event.preventDefault();
+      const id = document.getElementById('te-member-id').value;
+      const target = state.roster.find(m => m.id === id);
+      if (!target) return;
+      target.roundTripKm = Number(document.getElementById('te-distance').value) || 0;
+      target.coeff = Number(document.getElementById('te-coeff').value) > 0 ? Number(document.getElementById('te-coeff').value) : 1;
+      const fixedVal = document.getElementById('te-fixed').value.trim();
+      target.fixedAllowance = fixedVal === '' ? null : Number(fixedVal);
+      saveState(true);
+      closeTravelEditModal();
+      renderAll();
+      showToast(`${target.name} 님의 여비 기준이 저장되었습니다.`, 'success');
+    }
+
+    function toggleRosterMemberVote(memberId) {
+      const target = state.roster.find(m => m.id === memberId);
+      if (!target) return;
+      target.hasVote = target.hasVote === false ? true : false;
+      saveState(true);
+      renderAll();
+    }
+
+    function deleteRosterMember(memberId) {
+      state.roster = state.roster.filter(m => m.id !== memberId);
+      saveState(true);
+      renderAll();
+      showToast('명단에서 삭제되었습니다.', 'info');
+    }
+
+    function renderRosterQrCards() {
+      const grid = document.getElementById('roster-qr-grid');
+      if (!grid) return;
+      const q = (document.getElementById('roster-search-input')?.value || '').trim().toLowerCase();
+      const list = state.roster.filter(m => !q || [m.name, m.role, m.branch, m.empNo, m.id].join(' ').toLowerCase().includes(q));
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full p-8 text-center text-xs text-slate-400">등록된 간부 명단이 없습니다.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(m => {
+        const hasVote = m.hasVote !== false;
+        const tr = computeMemberTravel(m);
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col items-center text-center space-y-2.5">
+            <div class="w-full flex items-center justify-between text-[11px] font-mono">
+              <span class="text-slate-400 truncate max-w-[90px]">${escapeHtml(m.id)}</span>
+              <div class="flex items-center gap-1.5 font-sans">
+                <button type="button" onclick="toggleRosterMemberVote('${m.id}')"
+                  class="px-1.5 py-0.5 rounded font-bold ${hasVote ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${hasVote ? '의결O' : '의결X'}</button>
+                <button type="button" onclick="openTravelEditModal('${m.id}')" class="px-1.5 py-0.5 rounded font-bold bg-blue-100 text-blue-800">여비수정</button>
+                <button type="button" onclick="deleteRosterMember('${m.id}')" class="text-rose-500 hover:underline font-bold">삭제</button>
+              </div>
+            </div>
+            <div id="qr-box-${m.id}" class="p-2 bg-white rounded-xl border border-slate-200 shadow-2xs"></div>
+            <div class="space-y-0.5">
+              <p class="text-sm font-black text-slate-900">${escapeHtml(m.name)}</p>
+              <p class="text-xs font-bold text-emerald-700">${escapeHtml(m.role)}</p>
+              <p class="text-[11px] text-slate-500">${escapeHtml(m.branch || '-')}${m.empNo ? ` · 사번 ${escapeHtml(m.empNo)}` : ''}</p>
+              <p class="text-[11px] font-bold text-blue-800 pt-1">
+                왕복 ${tr.roundTripKm}km · 계수 ${tr.coeff} · 예상 ${tr.travelAllowance.toLocaleString()}원
+              </p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      list.forEach(m => {
+        const box = document.getElementById(`qr-box-${m.id}`);
+        if (box && typeof QRCode === 'function') {
+          box.innerHTML = '';
+          new QRCode(box, { text: m.id, width: 108, height: 108, correctLevel: QRCode.CorrectLevel.M });
+        }
+      });
+    }
+
+    // ==================== 서명부 & CSV 설정 ====================
+    function setSignbookFilter(mode) {
+      signbookFilter = mode;
+      ['all', 'qr', 'proxy'].forEach(k => {
+        const btn = document.getElementById(`sb-filter-${k}`);
+        if (!btn) return;
+        if (k === 'all') btn.className = `px-3 py-1.5 text-xs font-bold rounded-lg ${mode === k ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'}`;
+        if (k === 'qr') btn.className = `px-3 py-1.5 text-xs font-bold rounded-lg ${mode === k ? 'bg-emerald-600 text-white' : 'bg-emerald-100 text-emerald-900'}`;
+        if (k === 'proxy') btn.className = `px-3 py-1.5 text-xs font-bold rounded-lg ${mode === k ? 'bg-amber-600 text-white' : 'bg-amber-100 text-amber-900'}`;
+      });
+      renderSignbook();
+    }
+
+    function deleteAttendanceRow(attId) {
+      const m = getActiveMeeting();
+      if (!m) return;
+      state.attendancesByMeeting[m.id] = getCurrentMeetingAttendances().filter(item => item.id !== attId);
+      saveState(true);
+      pushAttendanceDeleteToSheet(attId);
+      renderAll();
+      showToast('출석 기록이 삭제되었습니다.', 'info');
+    }
+
+    function renderRecentAttendance() {
+      const box = document.getElementById('recent-attendance-list');
+      if (!box) return;
+      const list = getCurrentMeetingAttendances().slice(0, 5);
+      if (list.length === 0) {
+        box.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">아직 출석 확인된 인원이 없습니다.</p>`;
+        return;
+      }
+      box.innerHTML = list.map(item => {
+        const isProxy = item.mode === 'proxy';
+        return `
+          <div class="p-2.5 rounded-xl border ${isProxy ? 'border-amber-200 bg-amber-50/60' : 'border-slate-200 bg-slate-50'} flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-black ${isProxy ? 'bg-amber-200 text-amber-950' : 'bg-emerald-100 text-emerald-800'}">${isProxy ? '대리참석' : 'QR출석'}</span>
+              <strong class="ml-1 font-extrabold text-slate-900">${escapeHtml(item.name)}</strong>
+              <span class="text-slate-500">(${escapeHtml(item.role)})</span>
+              ${isProxy ? `<p class="text-[11px] text-amber-900 mt-0.5">원래 대상: ${escapeHtml(item.originalName)} (${escapeHtml(item.originalRole)})</p>` : ''}
+            </div>
+            <span class="text-[11px] font-mono text-slate-400 shrink-0">${escapeHtml(item.checkedAt)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSignbook() {
+      const tbody = document.getElementById('signbook-tbody');
+      const subEl = document.getElementById('signbook-meeting-subtitle');
+      const modeSel = document.getElementById('travel-mode-select');
+      const m = getActiveMeeting();
+      if (modeSel) modeSel.value = state.travelConfig.mode || 'auto';
+      if (subEl && m) subEl.textContent = `[${getMeetingTypeDisplay(m)}] ${m.title} (${m.date} · 장소: ${m.location || '미지정'})`;
+      if (!tbody) return;
+
+      const filtered = getCurrentMeetingAttendances().filter(item => signbookFilter === 'all' || item.mode === signbookFilter);
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-xs text-slate-400">서명 기록이 없습니다.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((item, idx) => {
+        const isProxy = item.mode === 'proxy';
+        const tr = computeMemberTravel(item);
+        return `
+          <tr class="${isProxy ? 'bg-amber-50/30' : ''}">
+            <td class="py-2.5 px-3 font-mono text-xs text-slate-500">${idx + 1}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${isProxy ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800'}">${isProxy ? '대리참석' : '본인 QR'}</span></td>
+            <td class="py-2.5 px-3 font-extrabold text-slate-900">${escapeHtml(item.name)}</td>
+            <td class="py-2.5 px-3 text-slate-700">${escapeHtml(item.role)}${item.branch ? ` · ${escapeHtml(item.branch)}` : ''}</td>
+            <td class="py-2.5 px-3 text-xs">
+              <strong class="text-emerald-800">${tr.travelAllowance.toLocaleString()}원</strong>
+              <span class="block text-[11px] text-slate-500">${escapeHtml(tr.travelModeLabel)} (${tr.roundTripKm}km×${tr.coeff})</span>
+            </td>
+            <td class="py-2.5 px-3 text-xs text-slate-600">
+              ${isProxy ? `원래 대상: <strong>${escapeHtml(item.originalName)}</strong> / ${escapeHtml(item.reason || '-')}` : '-'}
+            </td>
+            <td class="py-2.5 px-3 font-mono text-xs text-slate-500">${escapeHtml(item.checkedAt)}</td>
+            <td class="py-2.5 px-3 text-right no-print">
+              <button type="button" onclick="deleteAttendanceRow('${item.id}')" class="text-xs font-bold text-rose-600 hover:underline">삭제</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openCsvConfigModal() {
+      document.getElementById('csv-travel-mode').value = state.travelConfig.mode || 'auto';
+      document.getElementById('csv-unit-price').value = state.travelConfig.unitPrice ?? 180;
+      document.getElementById('csv-round-unit').value = state.travelConfig.roundUnit || '10-round';
+      renderCsvColumnsList();
+      document.getElementById('csv-config-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeCsvConfigModal() { document.getElementById('csv-config-modal')?.classList.add('hidden'); }
+
+    function renderCsvColumnsList() {
+      const box = document.getElementById('csv-columns-list');
+      if (!box) return;
+      box.innerHTML = state.csvColumns.map((col, idx) => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl border border-slate-200 bg-slate-50">
+          <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+            <input type="checkbox" ${col.enabled ? 'checked' : ''} onchange="toggleCsvCol('${col.key}')" class="rounded text-emerald-600" />
+            <span>${escapeHtml(col.label)}</span>
+          </label>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="moveCsvCol(${idx}, -1)" class="px-2 py-0.5 text-[11px] font-bold bg-white border border-slate-300 rounded hover:bg-slate-100">▲</button>
+            <button type="button" onclick="moveCsvCol(${idx}, 1)" class="px-2 py-0.5 text-[11px] font-bold bg-white border border-slate-300 rounded hover:bg-slate-100">▼</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleCsvCol(key) {
+      const c = state.csvColumns.find(item => item.key === key);
+      if (c) c.enabled = !c.enabled;
+      saveState(false);
+    }
+
+    function moveCsvCol(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= state.csvColumns.length) return;
+      const tmp = state.csvColumns[idx];
+      state.csvColumns[idx] = state.csvColumns[target];
+      state.csvColumns[target] = tmp;
+      saveState(false);
+      renderCsvColumnsList();
+    }
+
+    function exportAttendanceCSV() {
+      state.travelConfig.mode = document.getElementById('csv-travel-mode').value || 'auto';
+      state.travelConfig.unitPrice = Number(document.getElementById('csv-unit-price').value) || 180;
+      state.travelConfig.roundUnit = document.getElementById('csv-round-unit').value || '10-round';
+      saveState(false);
+
+      const m = getActiveMeeting();
+      const list = getCurrentMeetingAttendances();
+      if (!list.length) { showToast('내보낼 서명부 기록이 없습니다.', 'error'); return; }
+      const activeCols = state.csvColumns.filter(c => c.enabled);
+      if (!activeCols.length) { showToast('최소 1개 이상의 열을 선택해 주세요.', 'error'); return; }
+
+      const headers = activeCols.map(c => c.label);
+      const rows = list.map((item, idx) => {
+        const tr = computeMemberTravel(item);
+        const rowData = {
+          seq: idx + 1,
+          meetingDate: m ? m.date : '',
+          meetingTitle: m ? m.title : '',
+          meetingType: getMeetingTypeDisplay(m),
+          meetingLocation: m ? (m.location || '') : '',
+          mode: item.mode === 'proxy' ? '대리참석' : '본인 QR 출석',
+          name: item.name,
+          empNo: item.empNo || '',
+          role: item.role,
+          branch: item.branch || '',
+          roundTripKm: tr.roundTripKm,
+          coeff: tr.coeff,
+          travelModeLabel: tr.travelModeLabel,
+          travelAllowance: tr.travelAllowance,
+          originalName: item.originalName || '',
+          reason: item.reason || '',
+          checkedAt: item.checkedAt
+        };
+        return activeCols.map(c => `"${String(rowData[c.key] ?? '').replace(/"/g, '""')}"`).join(',');
+      });
+
+      const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(m?.title || '회의')}_서명부_여비_${m?.date || ''}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      closeCsvConfigModal();
+      renderSignbook();
+      showToast('서명부·여비 CSV 파일이 다운로드되었습니다.', 'success');
+    }
+
+    function renderMeetingSelectorAndSummary() {
+      const sel = document.getElementById('meeting-select');
+      if (sel) {
+        sel.innerHTML = state.meetings.map(m =>
+          `<option value="${escapeHtml(m.id)}" ${m.id === state.activeMeetingId ? 'selected' : ''}>[${escapeHtml(getMeetingTypeDisplay(m))}] ${escapeHtml(m.title)} (${escapeHtml(m.date)})</option>`
+        ).join('');
+      }
+      const q = computeQuorumMetrics();
+      const chips = document.getElementById('meeting-summary-chips');
+      if (chips) {
+        chips.innerHTML = `
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-white border border-slate-700">재적 ${q.totalRosterCount} · 참석 ${q.presentRosterCount}명</span>
+          ${q.isVotingMeeting
+            ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-800">의결재적 ${q.votingPresentCount}/${q.votingTotalCount}명 (${q.votingRate}%)</span>`
+            : `<span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">참석률 ${q.rosterRate}%</span>`}
+        `;
+      }
+    }
+
+    function renderAll() {
+      updateSheetSyncBadge();
+      renderQuorumPanel();
+      renderMeetingSelectorAndSummary();
+      renderProxySelectOptions();
+      renderRecentAttendance();
+      if (currentTab === 'roster') renderRosterQrCards();
+      if (currentTab === 'signbook') renderSignbook();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-slate-900 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-800',
+        info: 'bg-slate-800 text-white border-amber-400'
+      };
+      toast.className = `px-4 py-3 rounded-xl shadow-lg border-l-4 text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+      if (getSheetWebAppUrl()) {
+        syncQrStateFromServer(false);
+        setInterval(() => {
+          if (!document.hidden && getSheetWebAppUrl()) syncQrStateFromServer(false);
+        }, 10000);
+      }
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
