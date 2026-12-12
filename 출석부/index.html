@@ -761,15 +761,14 @@
             <tr>
               <th>연번</th>
               <th>참석구분</th>
-              <th>사번</th>
-              <th>소속지부(출발)</th>
-              <th>개최단위(도착)</th>
+              <th>소속</th>
               <th>직책</th>
               <th>성명</th>
               <th>의결권</th>
-              <th class="text-right">왕복직선(km)</th>
-              <th class="text-right">지급여비(원)</th>
-              <th>산출내역 / 예외사유</th>
+              <th class="text-right">왕복이동거리(km)</th>
+              <th class="text-right">단가(km당)</th>
+              <th class="text-right">여비(원)</th>
+              <th>비고</th>
               <th class="text-center">관리</th>
             </tr>
           </thead>
@@ -1041,6 +1040,22 @@
     if (!str) return '시간 미지정';
     const parts = str.split(/\s*(?:~|-|–|—|부터)\s*/);
     return parts[0].trim() || str;
+  }
+
+  function formatTimeHHMM(rawVal) {
+    const str = String(rawVal || '').trim();
+    if (!str) return '';
+    const timeMatch = str.match(/(\d{1,2}):(\d{2})(?::\d{2})?/);
+    if (timeMatch) {
+      return `${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}`;
+    }
+    const parsed = new Date(str);
+    if (!isNaN(parsed.getTime())) {
+      const hh = String(parsed.getHours()).padStart(2, '0');
+      const mm = String(parsed.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+    return str;
   }
 
   // QR 카메라 스캐너 상태
@@ -1579,32 +1594,118 @@
     });
   }
 
-  /* ================= 서명부 및 여비 정산 ================= */
+  /* ================= 서명부 정렬 · 비고 · 여비 정산 · CSV 다운로드 ================= */
+  function getPositionSortRank(position) {
+    const pos = String(position || '').trim();
+    if (pos === '본부장') return 1;
+    if (pos === '수석부본부장') return 2;
+    if (pos === '부본부장') return 3;
+    if (pos === '사무처장') return 4;
+    if (pos === '사무국장') return 5;
+    if (pos === '지부장' || pos.endsWith('지부장')) return 7;
+    if (pos.endsWith('부장')) return 6;
+    return 8;
+  }
+
+  function sortAttendanceList(list) {
+    return [...(list || [])].sort((a, b) => {
+      const rankA = getPositionSortRank(a.position);
+      const rankB = getPositionSortRank(b.position);
+      if (rankA !== rankB) return rankA - rankB;
+
+      // 모든 지부장 및 기타 직책은 소속 기준 가나다순 정렬
+      if (rankA >= 7) {
+        const branchCmp = String(a.branch || '').localeCompare(String(b.branch || ''), 'ko-KR');
+        if (branchCmp !== 0) return branchCmp;
+        return String(a.name || '').localeCompare(String(b.name || ''), 'ko-KR');
+      }
+
+      // 본부 임원·부장급은 직책 가나다순 -> 소속 가나다순 -> 성명 가나다순
+      const posCmp = String(a.position || '').localeCompare(String(b.position || ''), 'ko-KR');
+      if (posCmp !== 0) return posCmp;
+      const branchCmp = String(a.branch || '').localeCompare(String(b.branch || ''), 'ko-KR');
+      if (branchCmp !== 0) return branchCmp;
+      return String(a.name || '').localeCompare(String(b.name || ''), 'ko-KR');
+    });
+  }
+
+  function buildAttendanceRemark(r) {
+    const notes = [];
+    const feeNote = String(r.feeNote || '').trim();
+
+    if (r.attendType === '대리참석') {
+      const origRaw = String(r.originalMember || '').trim();
+      const reasonRaw = String(r.proxyReason || '').trim();
+      const branch = String(r.branch || '').trim();
+      const matchedOrig = origRaw
+        ? (STATE.members || []).find(m => String(m.name || '').trim() === origRaw)
+        : null;
+
+      let proxyLabel = '';
+      if (matchedOrig) {
+        const origBranch = String(matchedOrig.branch || '').trim();
+        const origPos = String(matchedOrig.position || '').trim();
+        const roleTitle = (origBranch.endsWith('지부') && origPos === '지부장')
+          ? origBranch.replace(/지부$/, '지부장')
+          : `${origBranch} ${origPos}`.trim();
+        proxyLabel = `${roleTitle} 대리참석 (원대상: ${matchedOrig.name})`;
+      } else if (origRaw) {
+        if (/(지부장|본부장|위원|국장|부장|처장|분회장|대의원)$/.test(origRaw)) {
+          proxyLabel = `${origRaw} 대리참석`;
+        } else if (branch.endsWith('지부')) {
+          proxyLabel = `${branch.replace(/지부$/, '지부장')} 대리참석 (원대상: ${origRaw})`;
+        } else {
+          proxyLabel = `${branch} ${origRaw} 대리참석`.trim();
+        }
+      } else if (branch.endsWith('지부')) {
+        proxyLabel = `${branch.replace(/지부$/, '지부장')} 대리참석`;
+      } else {
+        proxyLabel = `${branch} 대리참석`.trim();
+      }
+
+      if (reasonRaw) {
+        proxyLabel += ` · 사유: ${reasonRaw}`;
+      }
+      notes.push(proxyLabel);
+    }
+
+    if (feeNote.startsWith('수동') || feeNote.includes('관내')) {
+      notes.push(feeNote);
+    }
+
+    return notes.join(' / ');
+  }
+
   function renderAttendanceTable() {
     const tbody = document.getElementById('attendance-tbody');
     if (!STATE.attendance.length) {
-      tbody.innerHTML = '<tr><td colspan="12" class="text-center" style="color:var(--muted); padding:24px;">아직 출석 등록된 인원이 없습니다.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="11" class="text-center" style="color:var(--muted); padding:24px;">아직 출석 등록된 인원이 없습니다.</td></tr>';
       return;
     }
-    tbody.innerHTML = STATE.attendance.map((r, idx) => `
-      <tr>
-        <td>${idx + 1}</td>
-        <td>${r.attendType}</td>
-        <td>${r.empId}</td>
-        <td><strong>${r.branch}</strong></td>
-        <td>${r.hostBranch}</td>
-        <td>${r.position}</td>
-        <td>${r.name}${r.originalMember ? ` <span style="color:var(--muted); font-size:0.8rem;">(원:${r.originalMember})</span>` : ''}</td>
-        <td>${r.hasVote ? 'O' : 'X'}</td>
-        <td class="text-right">${r.roundTripKm.toFixed(2)} km</td>
-        <td class="text-right"><strong>${Number(r.appliedFee).toLocaleString()}원</strong></td>
-        <td>${r.feeNote}</td>
-        <td class="text-center">
-          <button class="btn btn-outline btn-sm" onclick="openOverrideModal('${r.recordId}')">여비조정</button>
-          <button class="btn btn-danger btn-sm" onclick="removeAttendance('${r.recordId}')">삭제</button>
-        </td>
-      </tr>
-    `).join('');
+    const ratePerKm = Number((STATE.travelConfig && STATE.travelConfig.ratePerKm) || 180);
+    const sortedRows = sortAttendanceList(STATE.attendance);
+
+    tbody.innerHTML = sortedRows.map((r, idx) => {
+      const remark = buildAttendanceRemark(r);
+      return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${r.attendType}</td>
+          <td><strong>${r.branch}</strong></td>
+          <td>${r.position}</td>
+          <td>${r.name}</td>
+          <td>${r.hasVote ? 'O' : 'X'}</td>
+          <td class="text-right">${Number(r.roundTripKm || 0).toFixed(2)} km</td>
+          <td class="text-right">${ratePerKm.toLocaleString()}원</td>
+          <td class="text-right"><strong>${Number(r.appliedFee || 0).toLocaleString()}원</strong></td>
+          <td>${remark || '-'}</td>
+          <td class="text-center">
+            <button class="btn btn-outline btn-sm" onclick="openOverrideModal('${r.recordId}')">여비조정</button>
+            <button class="btn btn-danger btn-sm" onclick="removeAttendance('${r.recordId}')">삭제</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
   }
 
   function handleProxyRegister() {
@@ -1680,37 +1781,77 @@
     callBackend('deleteAttendanceRecord', [recordId, activeMeetingId], renderAll);
   }
 
+  function getRoundingRuleLabel(rule) {
+    const map = {
+      'FLOOR_10': '10원 미만 절사',
+      'FLOOR_100': '100원 미만 절사',
+      'ROUND_10': '10원 단위 반올림',
+      'FLOOR_1': '1원 단위 절사'
+    };
+    return map[rule] || '10원 미만 절사';
+  }
+
   function exportAttendanceCsv() {
     if (!STATE.attendance.length) {
       alert('다운로드할 출석 데이터가 없습니다.');
       return;
     }
-    const headers = ['연번', '참석구분', '사번', '소속지부(출발)', '개최단위(도착)', '직책', '성명', '의결권', '원래참석대상', '대리사유', '확인시각', '왕복직선(km)', '지급여비(원)', '산출내역'];
-    const rows = STATE.attendance.map((r, i) => [
-      i + 1,
-      r.attendType,
-      r.empId,
-      r.branch,
-      r.hostBranch,
-      r.position,
-      r.name,
-      r.hasVote ? 'O' : 'X',
-      r.originalMember,
-      r.proxyReason,
-      r.checkedAt,
-      r.roundTripKm.toFixed(2),
-      r.appliedFee,
-      r.feeNote
-    ]);
+
+    const m = STATE.activeMeeting || {};
+    const cfg = STATE.travelConfig || { detourFactor: 1.3, ratePerKm: 180, roundingRule: 'FLOOR_10' };
+    const ratePerKm = Number(cfg.ratePerKm || 180);
+    const detourFactor = Number(cfg.detourFactor || 1.3);
+    const roundingLabel = getRoundingRuleLabel(cfg.roundingRule);
+
+    const meetingTitle = m.meetingTitle || '출석·대리참석 서명부';
+    const meetingType = m.meetingType || '';
+    const meetingDate = m.meetingDate || '';
+    const startTime = formatStartTimeOnly(m.meetingTime);
+    const dateTimeStr = [meetingDate, startTime !== '시간 미지정' ? startTime : ''].filter(Boolean).join(' ');
+    const hostUnit = m.hostBranch || '';
+    const meetingPlace = m.meetingPlace || (hostUnit ? `${hostUnit} 회의실` : '');
+    const placeWithHost = (hostUnit && meetingPlace && !meetingPlace.includes(hostUnit))
+      ? `${meetingPlace} (${hostUnit})`
+      : (meetingPlace || hostUnit);
+    const formulaText = `왕복 최단 직선거리(km) × 우회계수(${detourFactor}) × km당 단가(${ratePerKm}원) (${roundingLabel} / 동일청사 관내 0원)`;
+
+    const titleRows = [
+      [`[건보노조 대충본부] ${meetingTitle} 출석·대리참석 서명부 및 여비 정산`],
+      ['회의종류', meetingType, '회의일시', dateTimeStr, '회의장소(개최단위)', placeWithHost],
+      ['여비산식', formulaText],
+      []
+    ];
+
+    const headers = ['연번', '참석구분', '소속', '직책', '성명', '왕복이동거리(km)', '단가(km당)', '여비(원)', '비고'];
+    const sortedRows = sortAttendanceList(STATE.attendance);
+
+    let totalFee = 0;
+    const dataRows = sortedRows.map((r, i) => {
+      const fee = Number(r.appliedFee || 0);
+      totalFee += fee;
+      return [
+        i + 1,
+        r.attendType,
+        r.branch,
+        r.position,
+        r.name,
+        Number(r.roundTripKm || 0).toFixed(2),
+        ratePerKm,
+        fee,
+        buildAttendanceRemark(r)
+      ];
+    });
+
+    const totalRow = ['합계', `총 ${sortedRows.length}명`, '', '', '', '', '', totalFee, ''];
 
     const escapeCsv = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
-    const csvContent = '\uFEFF' + [headers, ...rows].map(row => row.map(escapeCsv).join(',')).join('\r\n');
+    const allRows = [...titleRows, headers, ...dataRows, totalRow];
+    const csvContent = '\uFEFF' + allRows.map(row => row.map(escapeCsv).join(',')).join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const title = (STATE.activeMeeting && STATE.activeMeeting.meetingTitle) ? STATE.activeMeeting.meetingTitle : '출석서명부';
     a.href = url;
-    a.download = `${title}_서명부_여비정산.csv`.replace(/[\\/:*?"<>|]/g, '_');
+    a.download = `${meetingTitle}_서명부_여비정산.csv`.replace(/[\\/:*?"<>|]/g, '_');
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
