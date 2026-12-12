@@ -37,6 +37,19 @@
     .top-banner-inner {
       max-width: 1320px;
       margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .top-banner-left { flex: 1 1 auto; min-width: 0; }
+    .top-banner-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      margin-left: auto;
     }
     .top-title-row {
       display: flex;
@@ -47,10 +60,18 @@
     .badge-title {
       background: var(--green);
       color: #fff;
-      font-weight: 700;
-      font-size: 0.9rem;
-      padding: 5px 12px;
-      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      line-height: 1.22;
+      letter-spacing: 0.02em;
+      padding: 6px 12px;
+      border-radius: 9px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35);
     }
     .meeting-main-title {
       font-size: 1.35rem;
@@ -58,9 +79,9 @@
       letter-spacing: -0.02em;
     }
     .quorum-pill {
-      padding: 4px 12px;
+      padding: 5px 13px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 700;
       border: 1px solid #92400e;
       background: rgba(245, 158, 11, 0.14);
@@ -77,7 +98,7 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 12px;
       font-size: 0.95rem;
       color: #cbd5e1;
     }
@@ -92,27 +113,39 @@
     }
     .top-sub-item strong { color: #ffffff; }
 
-    .container { max-width: 1320px; margin: 0 auto; padding: 18px 16px 60px; }
+    .btn-admin-top {
+      background: #f59e0b;
+      color: #0f172a;
+      border: 1px solid #fbbf24;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn-admin-top:hover { background: #fbbf24; }
+    .top-sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      white-space: nowrap;
+    }
 
-    /* 관리자 설정 바 */
-    .admin-bar {
-      background: #fffbeb;
-      border: 1px solid #fcd34d;
-      border-radius: 12px;
-      padding: 12px 16px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .admin-left, .admin-right {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .container { max-width: 1320px; margin: 0 auto; padding: 18px 24px 60px; }
+
     .badge-admin {
       background: #f59e0b;
       color: #fff;
@@ -122,13 +155,13 @@
       border-radius: 7px;
     }
     .meeting-select {
-      padding: 7px 12px;
+      padding: 8px 12px;
       border-radius: 8px;
       border: 1px solid #cbd5e1;
       font-weight: 700;
       font-size: 0.92rem;
       background: #fff;
-      min-width: 270px;
+      width: 100%;
     }
     .sync-status {
       background: #ecfdf5;
@@ -140,7 +173,7 @@
       font-weight: 600;
     }
 
-    /* 버튼 스타일 */
+    /* 버튼 */
     .btn {
       padding: 7px 13px;
       border-radius: 8px;
@@ -165,7 +198,7 @@
     .btn-danger { background: #fee2e2; color: #b91c1c; }
     .btn-sm { padding: 4px 9px; font-size: 0.78rem; }
 
-    /* 상단 통계 카드 4개 */
+    /* 요약 카드 */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -203,13 +236,14 @@
       font-size: 0.92rem;
     }
 
-    /* 3개 메인 탭 */
+    /* 메인 탭 */
     .main-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
       margin-bottom: 18px;
     }
+    .main-tabs.is-admin { grid-template-columns: repeat(3, 1fr); }
     .main-tab {
       background: #fff;
       border: 1px solid var(--border);
@@ -230,16 +264,14 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* QR 카메라 스캐너 영역 */
+    /* QR 스캐너 */
     .scanner-grid {
       display: grid;
       grid-template-columns: 420px 1fr;
       gap: 20px;
       align-items: start;
     }
-    @media (max-width: 900px) {
-      .scanner-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 900px) { .scanner-grid { grid-template-columns: 1fr; } }
     .camera-box-wrap {
       background: #0f172a;
       border-radius: 12px;
@@ -262,10 +294,7 @@
       padding: 7px 10px;
       border-radius: 8px;
     }
-    .camera-select-bar select:focus {
-      outline: 2px solid #38bdf8;
-      border-color: #38bdf8;
-    }
+    .camera-select-bar select:focus { outline: 2px solid #38bdf8; border-color: #38bdf8; }
     #qr-reader {
       width: 100%;
       min-height: 260px;
@@ -281,20 +310,10 @@
       font-size: 0.92rem;
       display: none;
     }
-    .scan-feedback.ok {
-      display: block;
-      background: #ecfdf5;
-      color: #065f46;
-      border: 1px solid #6ee7b7;
-    }
-    .scan-feedback.err {
-      display: block;
-      background: #fef2f2;
-      color: #991b1b;
-      border: 1px solid #fca5a5;
-    }
+    .scan-feedback.ok { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #6ee7b7; }
+    .scan-feedback.err { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
 
-    /* 명단 관리 2단 레이아웃 */
+    /* 명단 관리 */
     .members-layout {
       display: grid;
       grid-template-columns: 330px 1fr;
@@ -303,7 +322,7 @@
     }
     @media (max-width: 900px) {
       .members-layout { grid-template-columns: 1fr; }
-      .main-tabs { grid-template-columns: 1fr; }
+      .main-tabs, .main-tabs.is-admin { grid-template-columns: 1fr; }
     }
     .register-card {
       background: #fffbeb;
@@ -334,12 +353,9 @@
       font-size: 0.9rem;
       background: #fff;
     }
-    input:focus, select:focus {
-      outline: 2px solid #93c5fd;
-      border-color: var(--primary);
-    }
+    input:focus, select:focus { outline: 2px solid #93c5fd; border-color: var(--primary); }
 
-    /* QR 카드 그리드 */
+    /* QR 카드 */
     .qr-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -374,10 +390,7 @@
       padding: 6px;
       background: #fff;
     }
-    .qr-box img, .qr-box canvas {
-      width: 112px !important;
-      height: 112px !important;
-    }
+    .qr-box img, .qr-box canvas { width: 112px !important; height: 112px !important; }
     .qr-name-row {
       display: flex;
       align-items: baseline;
@@ -395,7 +408,7 @@
       margin-top: 10px;
     }
 
-    /* 서명부 / 여비 테이블 카드 */
+    /* 테이블 카드 */
     .card {
       background: #fff;
       border: 1px solid var(--border);
@@ -440,8 +453,26 @@
       border-radius: 16px;
       max-width: 480px;
       width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
       padding: 24px;
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+    .modal.modal-lg { max-width: 680px; }
+    .admin-section-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0 0 8px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .admin-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 640px) {
+      .admin-grid-3 { grid-template-columns: 1fr; }
+      .top-banner-right { width: 100%; justify-content: flex-end; }
     }
     .modal-header {
       display: flex;
@@ -450,13 +481,7 @@
       margin-bottom: 16px;
     }
     .modal-header h3 { margin: 0; font-size: 1.15rem; font-weight: 800; }
-    .modal-close {
-      background: none;
-      border: none;
-      font-size: 1.3rem;
-      cursor: pointer;
-      color: #64748b;
-    }
+    .modal-close { background: none; border: none; font-size: 1.3rem; cursor: pointer; color: #64748b; }
     .modal-box {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
@@ -464,12 +489,7 @@
       padding: 12px 14px;
       margin-bottom: 12px;
     }
-    .modal-footer {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 18px;
-    }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
     #loading {
       position: fixed;
       inset: 0;
@@ -490,45 +510,37 @@
 <!-- 상단 다크 헤더 -->
 <div class="top-banner">
   <div class="top-banner-inner">
-    <div class="top-title-row">
-      <span class="badge-title">전자서명부</span>
-      <span class="meeting-main-title" id="top-meeting-title">회의 정보를 불러오는 중...</span>
-      <span class="quorum-pill" id="top-quorum-badge">성원 미달 (재적 과반수 필요)</span>
+    <div class="top-banner-left">
+      <div class="top-title-row">
+        <div class="badge-title" aria-label="건보노조 대충본부">
+          <span>건보노조</span>
+          <span>대충본부</span>
+        </div>
+        <span class="meeting-main-title" id="top-meeting-title">회의 정보를 불러오는 중...</span>
+      </div>
+      <div class="top-sub-row">
+        <div class="top-sub-item">
+          <span>📍 회의장소:</span>
+          <strong id="top-meeting-place">지역본부 2층 대회의실</strong>
+        </div>
+        <div class="top-sub-item">
+          <span>🕒 회의시간:</span>
+          <strong id="top-meeting-time">14:00</strong>
+        </div>
+        <span class="quorum-pill" id="top-quorum-badge">성원 미달 (재적 과반수 필요)</span>
+      </div>
     </div>
-    <div class="top-sub-row">
-      <div class="top-sub-item">
-        <span>📍 회의장소:</span>
-        <strong id="top-meeting-place">지역본부 2층 대회의실</strong>
-      </div>
-      <div class="top-sub-item">
-        <span>🕒 회의시간:</span>
-        <strong id="top-meeting-time">14:00 ~ 16:00</strong>
-      </div>
-      <div class="top-sub-item" style="font-size:0.84rem; color:#94a3b8;">
-        <span>여비산출 기준지:</span>
-        <strong id="top-host-branch" style="color:#e2e8f0;">지역본부</strong>
-      </div>
+    <div class="top-banner-right">
+      <span class="top-sync-pill" id="top-sync-pill">• 시트 자동연동됨</span>
+      <button type="button" class="btn-admin-top" onclick="openAdminSettingsEntry()">⚙️ 관리자 설정</button>
+      <button type="button" class="btn btn-outline btn-sm" id="btn-admin-logout"
+              style="display:none; background:rgba(255,255,255,0.1); color:#f8fafc; border-color:rgba(255,255,255,0.28); padding:8px 12px;"
+              onclick="logoutAdmin()">관리자 해제</button>
     </div>
   </div>
 </div>
 
 <div class="container">
-  <!-- 관리자 설정 바 -->
-  <div class="admin-bar">
-    <div class="admin-left">
-      <span class="badge-admin">관리자 설정</span>
-      <select class="meeting-select" id="meeting-selector" onchange="onChangeMeetingSelect(this.value)"></select>
-      <button class="btn btn-blue" onclick="openMeetingModal(true)">+ 새 회의</button>
-      <button class="btn btn-dark" onclick="openMeetingModal(false)">회의종류·장소</button>
-      <button class="btn btn-outline" onclick="openTravelConfigModal()">여비기준 설정</button>
-      <button class="btn btn-green" onclick="syncData()">동기화</button>
-    </div>
-    <div class="admin-right">
-      <span class="sync-status">• 시트 자동연동됨</span>
-      <a id="sheet-link" href="#" target="_blank" class="btn btn-outline" style="text-decoration:none;">스프레드시트 연동</a>
-    </div>
-  </div>
-
   <!-- 4개 요약 카드 -->
   <div class="stats-grid">
     <div class="stat-card">
@@ -554,9 +566,8 @@
     </div>
     <div class="stat-card amber">
       <div>
-        <div class="stat-label">의결권 출석률 / 여비합계</div>
+        <div class="stat-label">의결권 출석률</div>
         <div class="stat-val" style="color:#d97706;" id="stat-vote-attend">0명 (0%)</div>
-        <div class="stat-sub" id="stat-fee-total" style="font-weight:700; color:#0f172a;">여비 합계: 0원</div>
       </div>
     </div>
   </div>
@@ -567,14 +578,14 @@
     <button class="btn btn-green" onclick="copyQuorumReport()">성원보고 문구 복사</button>
   </div>
 
-  <!-- 메인 3개 탭 -->
-  <div class="main-tabs">
+  <!-- 메인 탭 -->
+  <div class="main-tabs" id="main-tabs-bar">
     <div class="main-tab active" id="tab-btn-scan" onclick="switchMainTab('scan')">1. QR 출석 스캔</div>
-    <div class="main-tab" id="tab-btn-members" onclick="switchMainTab('members')">2. 참석대상 명단·QR 관리</div>
+    <div class="main-tab" id="tab-btn-members" style="display:none;" onclick="switchMainTab('members')">2. 참석대상 명단·QR 관리</div>
     <div class="main-tab" id="tab-btn-sheet" onclick="switchMainTab('sheet')">3. 출석·대리참석 서명부 (여비정산)</div>
   </div>
 
-  <!-- TAB 1: QR 출석 스캔 (전면 카메라 기본 + 전·후면 전환 + USB/직접 입력 병행) -->
+  <!-- TAB 1: QR 출석 스캔 -->
   <div class="tab-panel active" id="panel-scan">
     <div class="card">
       <div class="card-header">
@@ -583,7 +594,6 @@
       </div>
 
       <div class="scanner-grid">
-        <!-- 좌측: 카메라 뷰파인더 및 전·후면 선택 -->
         <div class="camera-box-wrap">
           <div class="camera-select-bar">
             <select id="qr-camera-select" onchange="onCameraSelectChange()" aria-label="카메라 선택">
@@ -602,7 +612,6 @@
           </div>
         </div>
 
-        <!-- 우측: USB 스캐너 / 사번·성명 직접 입력 및 실시간 처리 결과 -->
         <div>
           <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:16px;">
             <label style="font-size:0.88rem; font-weight:700; display:block; margin-bottom:8px;">
@@ -617,8 +626,6 @@
               ※ 스마트폰·노트북 카메라로 QR 코드를 비추면 자동으로 출석 처리되며, 상단 [🔄 전·후면 전환] 또는 선택창에서 전면·후면 카메라를 바꿀 수 있습니다.
             </p>
           </div>
-
-          <!-- 스캔 결과 실시간 안내 배너 -->
           <div id="qr-scan-feedback" class="scan-feedback"></div>
         </div>
       </div>
@@ -628,7 +635,6 @@
   <!-- TAB 2: 참석대상 명단·QR 관리 -->
   <div class="tab-panel" id="panel-members">
     <div class="members-layout">
-      <!-- 좌측: 회의참석대상 등록 -->
       <div class="register-card">
         <div class="register-header">
           <h3 id="member-form-title">회의참석대상 등록</h3>
@@ -694,7 +700,6 @@
         <button id="cancel-edit-btn" class="btn btn-outline" style="width:100%; margin-top:6px; display:none;" onclick="resetMemberForm()">수정 취소</button>
       </div>
 
-      <!-- 우측: 생성된 QR 코드 카드 목록 -->
       <div>
         <div style="font-size:0.84rem; color:var(--muted); margin-bottom:10px; text-align:right;">
           ※ 참석대상자별 전용 QR이 성명 가나다순으로 자동 생성되며, [이미지 저장] 시 이름·직책·소속·사번이 포함된 이미지로 저장됩니다. (지역본부·세종지부·대충본부는 동일 청사로 관내 0원 적용)
@@ -704,7 +709,7 @@
     </div>
   </div>
 
-  <!-- TAB 3: 출석·대리참석 서명부 (여비정산) -->
+  <!-- TAB 3: 출석·대리참석 서명부 -->
   <div class="tab-panel" id="panel-sheet">
     <div class="card">
       <div class="card-header">
@@ -777,125 +782,182 @@
 
 <datalist id="unit-datalist"></datalist>
 
-<!-- 1. 회의종류 및 회의장소·시간 설정 모달 -->
-<div class="modal-backdrop" id="meeting-modal">
-  <div class="modal">
+<!-- 1. 관리자 로그인 모달 -->
+<div class="modal-backdrop" id="admin-login-modal">
+  <div class="modal" style="max-width: 400px;">
     <div class="modal-header">
-      <h3 id="meeting-modal-title">회의종류 및 장소 설정</h3>
-      <button class="modal-close" onclick="closeMeetingModal()">✕</button>
+      <h3>🔒 관리자 로그인</h3>
+      <button class="modal-close" onclick="closeAdminLoginModal()">✕</button>
     </div>
-
+    <p style="font-size:0.86rem; color:#475569; margin-top:0; margin-bottom:14px;">
+      회의 설정, 명단·QR 관리, 여비 기준, 시트 연동을 사용하려면 본부 관리자 비밀번호를 입력해 주세요.
+    </p>
     <div class="modal-box">
-      <label style="font-size:0.84rem; font-weight:700; display:block; margin-bottom:5px;">회의종류 선택 *</label>
-      <select id="m-type" onchange="updateMeetingPreviewTitle()">
-        <option value="본부운영위원회">본부운영위원회 (재적 과반수 성립 · 의결재적 구분 보고)</option>
-        <option value="상무집행위원회">상무집행위원회 (재적 과반수 성립)</option>
-        <option value="대의원대회">대의원대회 (재적 과반수 성립 · 의결재적 구분 보고)</option>
-        <option value="지부장회의">지부장회의 (재적 과반수 성립)</option>
-        <option value="기타회의">기타 회의</option>
-      </select>
-    </div>
-
-    <div class="modal-box">
-      <label style="font-size:0.84rem; font-weight:700; display:block; margin-bottom:5px;">차수 (숫자 입력)</label>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <span>제</span>
-        <input type="number" id="m-session" value="1" min="1" style="width:90px; text-align:center;" oninput="updateMeetingPreviewTitle()" />
-        <span id="m-session-suffix">차 운영위원회</span>
+      <label for="admin-login-pin" style="font-size:0.84rem; font-weight:700; display:block; margin-bottom:6px;">관리자 비밀번호 *</label>
+      <input type="password" id="admin-login-pin" placeholder="비밀번호 입력 (초기값: 2026)"
+             onkeydown="if(event.key==='Enter') submitAdminLogin()" />
+      <div id="admin-login-error" style="display:none; color:#b91c1c; font-size:0.8rem; font-weight:700; margin-top:6px;">
+        비밀번호가 일치하지 않습니다.
       </div>
     </div>
-
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:12px;">
-      <div class="modal-box" style="margin-bottom:0;">
-        <label style="font-size:0.84rem; font-weight:700; display:block; margin-bottom:5px;">회의 일자 *</label>
-        <input type="date" id="m-date" onchange="updateMeetingPreviewTitle()" />
-      </div>
-      <div class="modal-box" style="margin-bottom:0;">
-        <label style="font-size:0.84rem; font-weight:700; display:block; margin-bottom:5px;">회의 시간 *</label>
-        <input type="text" id="m-time" placeholder="예: 14:00 ~ 16:00" value="14:00 ~ 16:00" />
-      </div>
-    </div>
-
-    <div class="modal-box">
-      <label style="font-size:0.84rem; font-weight:700; display:block; margin-bottom:5px;">개최 지부(단위) 선택 *</label>
-      <select id="m-host-unit" onchange="onHostUnitChange()">
-        <option value="지역본부">지역본부 (2·3·7층 회의실 선택)</option>
-        <option value="대충본부">대충본부 (노조 사무실 회의실)</option>
-        <option value="세종지부">세종지부</option>
-        <option value="보령지부">보령지부</option>
-        <option value="서천지부">서천지부</option>
-        <option value="서산지부">서산지부</option>
-        <option value="태안지부">태안지부</option>
-        <option value="논산지부">논산지부</option>
-        <option value="계룡지부">계룡지부</option>
-        <option value="부여지부">부여지부</option>
-        <option value="청양지부">청양지부</option>
-        <option value="천안지부">천안지부</option>
-        <option value="아산지부">아산지부</option>
-        <option value="공주지부">공주지부</option>
-        <option value="당진지부">당진지부</option>
-        <option value="홍성지부">홍성지부</option>
-        <option value="예산지부">예산지부</option>
-        <option value="금산지부">금산지부</option>
-        <option value="대전동부지부">대전동부지부</option>
-        <option value="대전서부지부">대전서부지부</option>
-        <option value="대전유성지부">대전유성지부</option>
-        <option value="대전중부지부">대전중부지부</option>
-      </select>
-
-      <div id="hq-room-select-wrap" style="margin-top:10px;">
-        <label style="font-size:0.82rem; font-weight:700; color:#1d4ed8; display:block; margin-bottom:4px;">지역본부 회의실 선택 *</label>
-        <select id="m-hq-room" onchange="syncHqRoomText()">
-          <option value="2층 대회의실">2층 대회의실</option>
-          <option value="3층 회의실">3층 회의실</option>
-          <option value="7층 회의실">7층 회의실</option>
-        </select>
-      </div>
-
-      <div style="margin-top:10px;">
-        <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">상단 표시 회의장소 (직접 수정 가능)</label>
-        <input type="text" id="m-place" placeholder="예: 보령지부 회의실" />
-      </div>
-    </div>
-
     <div class="modal-footer">
-      <button class="btn btn-outline" onclick="closeMeetingModal()">취소</button>
-      <button class="btn btn-dark" onclick="submitMeetingModal()">적용</button>
+      <button type="button" class="btn btn-outline" onclick="closeAdminLoginModal()">닫기</button>
+      <button type="button" class="btn btn-blue" onclick="submitAdminLogin()">로그인</button>
     </div>
   </div>
 </div>
 
-<!-- 2. 여비 기준 설정 모달 -->
-<div class="modal-backdrop" id="travel-config-modal">
-  <div class="modal">
+<!-- 2. 관리자 통합 설정 팝업창 -->
+<div class="modal-backdrop" id="admin-settings-modal">
+  <div class="modal modal-lg">
     <div class="modal-header">
-      <h3>여비 산출 기준 설정</h3>
-      <button class="modal-close" onclick="closeTravelConfigModal()">✕</button>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <h3 id="admin-settings-title">⚙️ 관리자 설정</h3>
+        <span class="badge-admin" id="admin-mode-badge">현재 회의 편집</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="changeAdminPin()">비밀번호 변경</button>
+        <button class="modal-close" onclick="closeAdminSettingsModal()">✕</button>
+      </div>
     </div>
+
+    <div class="modal-box" style="background:#fffbeb; border-color:#fcd34d;">
+      <div class="admin-section-title">
+        <span>📋 회의 선택 및 새 회의 추가</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="btn-toggle-new-meeting" class="btn btn-blue btn-sm" onclick="toggleNewMeetingMode(true)">+ 새 회의</button>
+          <button type="button" id="btn-cancel-new-meeting" class="btn btn-outline btn-sm" style="display:none;" onclick="toggleNewMeetingMode(false)">기존 회의 수정으로 복귀</button>
+        </div>
+      </div>
+      <select class="meeting-select" id="meeting-selector" onchange="onChangeMeetingSelect(this.value)"></select>
+      <p id="new-meeting-guide" style="display:none; margin:8px 0 0; font-size:0.8rem; font-weight:700; color:#1d4ed8;">
+        ※ 새 회의 생성 모드입니다. 아래 내용을 입력한 뒤 하단 [저장] 버튼을 누르면 새 회의가 등록됩니다.
+      </p>
+    </div>
+
     <div class="modal-box">
-      <label style="font-size:0.84rem; font-weight:700; display:block; margin-bottom:4px;">우회계수 (기본값 1.3)</label>
-      <input type="number" step="0.01" id="cfg-detour" />
+      <div class="admin-section-title">
+        <span>🏛️ 회의종류 · 일시 · 회의장소 설정</span>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr auto; gap:10px; margin-bottom:10px;">
+        <div>
+          <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">회의종류 선택 *</label>
+          <select id="m-type" onchange="updateMeetingPreviewTitle()">
+            <option value="본부운영위원회">본부운영위원회 (재적 과반수 성립 · 의결재적 구분 보고)</option>
+            <option value="상무집행위원회">상무집행위원회 (재적 과반수 성립)</option>
+            <option value="대의원대회">대의원대회 (재적 과반수 성립 · 의결재적 구분 보고)</option>
+            <option value="지부장회의">지부장회의 (재적 과반수 성립)</option>
+            <option value="기타회의">기타 회의</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">차수</label>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span>제</span>
+            <input type="number" id="m-session" value="1" min="1" style="width:74px; text-align:center;" oninput="updateMeetingPreviewTitle()" />
+            <span id="m-session-suffix" style="font-size:0.84rem; font-weight:700; white-space:nowrap;">차 운영위원회</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
+        <div>
+          <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">회의 일자 *</label>
+          <input type="date" id="m-date" onchange="updateMeetingPreviewTitle()" />
+        </div>
+        <div>
+          <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">회의 시간 * <span style="font-weight:500; color:#64748b;">(상단엔 시작시각만 표시)</span></label>
+          <input type="text" id="m-time" placeholder="예: 14:00 ~ 16:00" value="14:00 ~ 16:00" />
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+        <div>
+          <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">개최 지부(단위) 선택 *</label>
+          <select id="m-host-unit" onchange="onHostUnitChange()">
+            <option value="지역본부">지역본부 (2·3·7층 회의실 선택)</option>
+            <option value="대충본부">대충본부 (노조 사무실 회의실)</option>
+            <option value="세종지부">세종지부</option>
+            <option value="보령지부">보령지부</option>
+            <option value="서천지부">서천지부</option>
+            <option value="서산지부">서산지부</option>
+            <option value="태안지부">태안지부</option>
+            <option value="논산지부">논산지부</option>
+            <option value="계룡지부">계룡지부</option>
+            <option value="부여지부">부여지부</option>
+            <option value="청양지부">청양지부</option>
+            <option value="천안지부">천안지부</option>
+            <option value="아산지부">아산지부</option>
+            <option value="공주지부">공주지부</option>
+            <option value="당진지부">당진지부</option>
+            <option value="홍성지부">홍성지부</option>
+            <option value="예산지부">예산지부</option>
+            <option value="금산지부">금산지부</option>
+            <option value="대전동부지부">대전동부지부</option>
+            <option value="대전서부지부">대전서부지부</option>
+            <option value="대전유성지부">대전유성지부</option>
+            <option value="대전중부지부">대전중부지부</option>
+          </select>
+        </div>
+        <div id="hq-room-select-wrap">
+          <label style="font-size:0.82rem; font-weight:700; color:#1d4ed8; display:block; margin-bottom:4px;">지역본부 회의실 선택 *</label>
+          <select id="m-hq-room" onchange="syncHqRoomText()">
+            <option value="2층 대회의실">2층 대회의실</option>
+            <option value="3층 회의실">3층 회의실</option>
+            <option value="7층 회의실">7층 회의실</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:10px;">
+        <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">상단 표시 회의장소 (직접 수정 가능)</label>
+        <input type="text" id="m-place" placeholder="예: 지역본부 2층 대회의실" />
+      </div>
     </div>
+
     <div class="modal-box">
-      <label style="font-size:0.84rem; font-weight:700; display:block; margin-bottom:4px;">km당 여비 단가 (원, 기본값 180)</label>
-      <input type="number" step="1" id="cfg-rate" />
+      <div class="admin-section-title">
+        <span>🚗 여비 산출 기준 설정 (저장 시 현재 회의 자동 재계산)</span>
+      </div>
+      <div class="admin-grid-3">
+        <div>
+          <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:4px;">우회계수 (기본 1.3)</label>
+          <input type="number" step="0.01" id="cfg-detour" />
+        </div>
+        <div>
+          <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:4px;">km당 단가 (원, 기본 180)</label>
+          <input type="number" step="1" id="cfg-rate" />
+        </div>
+        <div>
+          <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:4px;">원 단위 절사 기준</label>
+          <select id="cfg-rounding">
+            <option value="FLOOR_10">10원 미만 절사 (기본값)</option>
+            <option value="FLOOR_100">100원 미만 절사</option>
+            <option value="ROUND_10">10원 단위 반올림</option>
+            <option value="FLOOR_1">1원 단위 절사</option>
+          </select>
+        </div>
+      </div>
+      <p style="font-size:0.78rem; color:var(--muted); margin:8px 0 0;">
+        ※ 구글맵 왕복 최단 직선거리(km) × 우회계수 × km당 단가 (지역본부·세종지부·대충본부는 동일 청사 관내 0원 적용)
+      </p>
     </div>
-    <div class="modal-box">
-      <label style="font-size:0.84rem; font-weight:700; display:block; margin-bottom:4px;">원 단위 절사 기준</label>
-      <select id="cfg-rounding">
-        <option value="FLOOR_10">10원 미만 절사 (기본값)</option>
-        <option value="FLOOR_100">100원 미만 절사</option>
-        <option value="ROUND_10">10원 단위 반올림</option>
-        <option value="FLOOR_1">1원 단위 절사</option>
-      </select>
+
+    <div class="modal-box" style="margin-bottom:0; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="sync-status">• 시트 자동연동됨</span>
+        <span style="font-size:0.8rem; color:#475569;">구글 스프레드시트 실시간 동기화</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" class="btn btn-green btn-sm" onclick="syncData()">동기화</button>
+        <a id="sheet-link" href="#" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none;">스프레드시트 연동</a>
+      </div>
     </div>
-    <p style="font-size:0.8rem; color:var(--muted); margin:0;">
-      ※ 계산식: 구글맵 왕복 최단 직선거리(km) × 우회계수 × km당 단가 (일비 없음)<br/>
-      ※ 지역본부·세종지부·대충본부는 동일 청사로 상호 관내 0원 적용됩니다.
-    </p>
+
     <div class="modal-footer">
-      <button class="btn btn-outline" onclick="closeTravelConfigModal()">취소</button>
-      <button class="btn btn-blue" onclick="submitTravelConfig()">저장 및 현재 회의 재계산</button>
+      <button type="button" class="btn btn-outline" onclick="closeAdminSettingsModal()">닫기</button>
+      <button type="button" class="btn btn-blue" onclick="submitAdminSettingsModal()">저장</button>
     </div>
   </div>
 </div>
@@ -938,12 +1000,54 @@
     cacheList: []
   };
   let IS_NEW_MEETING_MODE = false;
+  let isAdminAuthenticated = false;
+  const ADMIN_PIN_STORAGE_KEY = 'nhis_dc_attendance_admin_pin_v1';
 
-  // QR 카메라 스캐너 상태 (전면카메라 기본)
+  function getStoredAdminPin() {
+    try {
+      const saved = localStorage.getItem(ADMIN_PIN_STORAGE_KEY);
+      if (saved && saved.trim()) return saved.trim();
+    } catch (e) {}
+    return '2026';
+  }
+
+  function updateAdminUI() {
+    const tabsBar = document.getElementById('main-tabs-bar');
+    const membersTabBtn = document.getElementById('tab-btn-members');
+    const logoutBtn = document.getElementById('btn-admin-logout');
+
+    if (isAdminAuthenticated) {
+      tabsBar.classList.add('is-admin');
+      membersTabBtn.style.display = '';
+      if (logoutBtn) logoutBtn.style.display = 'inline-flex';
+    } else {
+      tabsBar.classList.remove('is-admin');
+      membersTabBtn.style.display = 'none';
+      if (logoutBtn) logoutBtn.style.display = 'none';
+      if (document.getElementById('panel-members').classList.contains('active')) {
+        switchMainTab('scan');
+      }
+    }
+  }
+
+  function logoutAdmin() {
+    isAdminAuthenticated = false;
+    closeAdminSettingsModal();
+    updateAdminUI();
+  }
+
+  function formatStartTimeOnly(rawTime) {
+    const str = String(rawTime || '').trim();
+    if (!str) return '시간 미지정';
+    const parts = str.split(/\s*(?:~|-|–|—|부터)\s*/);
+    return parts[0].trim() || str;
+  }
+
+  // QR 카메라 스캐너 상태
   let html5QrCode = null;
   let isScannerRunning = false;
   let isCameraBusy = false;
-  let currentFacingMode = 'user'; // 'user'(전면) | 'environment'(후면)
+  let currentFacingMode = 'user';
   let cameraDevicesLoaded = false;
   let lastScannedCode = '';
   let lastScannedTime = 0;
@@ -991,6 +1095,7 @@
   }
 
   window.onload = function() {
+    updateAdminUI();
     syncData();
     setTimeout(startQrCamera, 400);
   };
@@ -1005,7 +1110,7 @@
     alert(err && err.message ? err.message : String(err));
   }
 
-  /* ================= 카메라 QR 스캐너 (전면 카메라 기본 + 전·후면 및 기기 선택) ================= */
+  /* ================= 카메라 QR 스캐너 ================= */
   function getSelectedCameraConfig() {
     const sel = document.getElementById('qr-camera-select');
     const val = sel ? sel.value : 'facing:user';
@@ -1130,6 +1235,7 @@
   }
 
   function processScannedQrCode(code) {
+    if (!STATE.activeMeeting) return;
     callBackend('registerAttendance', [{
       meetingId: STATE.activeMeeting.meetingId,
       attendType: 'QR출석',
@@ -1152,6 +1258,19 @@
     });
   }
 
+  function handleQrScanSubmit() {
+    const input = document.getElementById('qr-scan-input');
+    const code = String(input.value || '').trim();
+    if (!code) {
+      alert('QR 코드, 사번 또는 성명을 입력해주세요.');
+      input.focus();
+      return;
+    }
+    input.value = '';
+    processScannedQrCode(code);
+  }
+
+  /* ================= 전체 화면 렌더링 ================= */
   function renderAll(data) {
     STATE = data;
     const m = data.activeMeeting;
@@ -1163,8 +1282,7 @@
     if (m) {
       document.getElementById('top-meeting-title').textContent = m.meetingTitle;
       document.getElementById('top-meeting-place').textContent = m.meetingPlace || `${m.hostBranch} 회의실`;
-      document.getElementById('top-meeting-time').textContent = m.meetingTime || '시간 미지정';
-      document.getElementById('top-host-branch').textContent = m.hostBranch;
+      document.getElementById('top-meeting-time').textContent = formatStartTimeOnly(m.meetingTime);
     }
 
     const sel = document.getElementById('meeting-selector');
@@ -1184,14 +1302,12 @@
 
     const totalPct = totalMembers > 0 ? ((totalAttend / totalMembers) * 100).toFixed(1) : '0';
     const votePct = voteMembers > 0 ? ((voteAttend / voteMembers) * 100).toFixed(1) : '0';
-    const totalFee = data.attendance.reduce((s, r) => s + (Number(r.appliedFee) || 0), 0);
 
     document.getElementById('stat-total-members').textContent = `${totalMembers}명`;
     document.getElementById('stat-attend-count').textContent = `${totalAttend}명 (${totalPct}%)`;
     document.getElementById('stat-attend-breakdown').textContent = `QR ${qrCount} · 대리 ${proxyCount}`;
     document.getElementById('stat-vote-members').textContent = `${voteMembers}명`;
     document.getElementById('stat-vote-attend').textContent = `${voteAttend}명 (${votePct}%)`;
-    document.getElementById('stat-fee-total').textContent = `여비 합계: ${totalFee.toLocaleString()}원`;
 
     const isQuorumMet = totalMembers > 0 && totalAttend > totalMembers / 2;
     const badge = document.getElementById('top-quorum-badge');
@@ -1206,7 +1322,28 @@
     renderAttendanceTable();
   }
 
-  /* 성명 가나다순 정렬 + 상단 의결권-수정-삭제 순서 + 직책을 이름 왼쪽 배치 */
+  function copyQuorumReport() {
+    const text = document.getElementById('quorum-report-text').textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        alert('성원보고 문구가 클립보드에 복사되었습니다.');
+      }).catch(() => fallbackCopyText(text));
+    } else {
+      fallbackCopyText(text);
+    }
+  }
+
+  function fallbackCopyText(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    alert('성원보고 문구가 클립보드에 복사되었습니다.');
+  }
+
+  /* ================= QR 카드 및 명단 관리 ================= */
   function renderQrCards() {
     const wrap = document.getElementById('qr-cards-container');
     if (!STATE.members.length) {
@@ -1251,7 +1388,6 @@
     });
   }
 
-  /* 이름, 직책, 소속, 사번, 구분, 의결권을 포함한 QR 코드 이미지 생성 */
   function buildLabeledQrDataUrl(m) {
     const qrCanvas = document.querySelector(`#qr-${m.memberId} canvas`);
     const qrImg = document.querySelector(`#qr-${m.memberId} img`);
@@ -1265,14 +1401,12 @@
     out.height = H;
     const ctx = out.getContext('2d');
 
-    // 배경 및 외곽 테두리
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = '#cbd5e1';
     ctx.lineWidth = 4;
     ctx.strokeRect(12, 12, W - 24, H - 24);
 
-    // 상단 구분 · 의결권 영역
     ctx.fillStyle = '#f8fafc';
     ctx.fillRect(14, 14, W - 28, 54);
     ctx.strokeStyle = '#e2e8f0';
@@ -1293,7 +1427,6 @@
     ctx.fillStyle = m.hasVote ? '#166534' : '#64748b';
     ctx.fillText(voteText, W - 30, 42);
 
-    // 중앙 QR 코드 영역
     const qrSize = 250;
     const qrX = (W - qrSize) / 2;
     const qrY = 92;
@@ -1302,7 +1435,6 @@
     ctx.strokeRect(qrX - 12, qrY - 12, qrSize + 24, qrSize + 24);
     ctx.drawImage(source, qrX, qrY, qrSize, qrSize);
 
-    // 직책(왼쪽) + 이름(오른쪽)
     const posText = String(m.position || '').trim();
     const nameText = String(m.name || '').trim();
     const centerY = 398;
@@ -1332,13 +1464,11 @@
       ctx.fillText(nameText, W / 2, centerY);
     }
 
-    // 소속 · 사번
     ctx.textAlign = 'center';
     ctx.fillStyle = '#334155';
     ctx.font = 'bold 22px "Malgun Gothic", "Pretendard", sans-serif';
     ctx.fillText(`${m.branch || ''} · 사번 ${m.empId || ''}`, W / 2, 448);
 
-    // 멤버 ID
     ctx.fillStyle = '#64748b';
     ctx.font = '600 18px "Malgun Gothic", "Pretendard", sans-serif';
     const subNote = m.manualFee !== '' ? `${m.memberId} · 수동여비` : String(m.memberId || '');
@@ -1347,6 +1477,109 @@
     return out.toDataURL('image/png');
   }
 
+  function downloadQrImage(memberId) {
+    const m = STATE.members.find(x => x.memberId === memberId);
+    if (!m) return;
+    const dataUrl = buildLabeledQrDataUrl(m);
+    if (!dataUrl) {
+      alert('QR 이미지를 생성하는 중입니다. 잠시 후 다시 시도해주세요.');
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = `QR_${m.branch}_${m.position}_${m.name}.png`.replace(/\s+/g, '_');
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function handleSaveMember() {
+    const memberId = document.getElementById('edit-member-id').value.trim();
+    const category = document.getElementById('mem-category').value;
+    const empId = document.getElementById('mem-empId').value.trim();
+    const branch = document.getElementById('mem-branch').value.trim();
+    const position = document.getElementById('mem-position').value.trim();
+    const name = document.getElementById('mem-name').value.trim();
+    const hasVote = document.getElementById('mem-vote').value === 'O';
+    const manualFeeRaw = document.getElementById('mem-manual-fee').value;
+    const exceptionReason = document.getElementById('mem-exception-reason').value.trim();
+
+    if (!empId || !branch || !position || !name) {
+      alert('사번, 소속지부, 직책, 성명을 모두 입력해주세요.');
+      return;
+    }
+
+    const activeMeetingId = STATE.activeMeeting ? STATE.activeMeeting.meetingId : '';
+    callBackend('saveMember', [{
+      memberId,
+      category,
+      empId,
+      branch,
+      position,
+      name,
+      hasVote,
+      manualFee: manualFeeRaw === '' ? '' : Number(manualFeeRaw),
+      exceptionReason
+    }, activeMeetingId], data => {
+      renderAll(data);
+      resetMemberForm();
+    });
+  }
+
+  function editMember(memberId) {
+    const m = STATE.members.find(x => x.memberId === memberId);
+    if (!m) return;
+    document.getElementById('edit-member-id').value = m.memberId;
+    document.getElementById('mem-category').value = m.category || '상무집행위원';
+    document.getElementById('mem-empId').value = m.empId || '';
+    document.getElementById('mem-branch').value = m.branch || '';
+    document.getElementById('mem-position').value = m.position || '';
+    document.getElementById('mem-name').value = m.name || '';
+    document.getElementById('mem-vote').value = m.hasVote ? 'O' : 'X';
+    document.getElementById('mem-manual-fee').value = m.manualFee !== '' ? m.manualFee : '';
+    document.getElementById('mem-exception-reason').value = m.exceptionReason || '';
+
+    document.getElementById('member-form-title').textContent = '회의참석대상 수정';
+    document.getElementById('cancel-edit-btn').style.display = 'block';
+    document.querySelector('.register-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function resetMemberForm() {
+    document.getElementById('edit-member-id').value = '';
+    document.getElementById('mem-category').value = '상무집행위원';
+    document.getElementById('mem-empId').value = '';
+    document.getElementById('mem-branch').value = '';
+    document.getElementById('mem-position').value = '';
+    document.getElementById('mem-name').value = '';
+    document.getElementById('mem-vote').value = 'O';
+    document.getElementById('mem-manual-fee').value = '';
+    document.getElementById('mem-exception-reason').value = '';
+    document.getElementById('member-form-title').textContent = '회의참석대상 등록';
+    document.getElementById('cancel-edit-btn').style.display = 'none';
+  }
+
+  function removeMember(memberId) {
+    const m = STATE.members.find(x => x.memberId === memberId);
+    if (!m) return;
+    if (!confirm(`[${m.name} (${m.branch})]님을 참석대상 명단에서 삭제하시겠습니까?`)) return;
+    const activeMeetingId = STATE.activeMeeting ? STATE.activeMeeting.meetingId : '';
+    callBackend('deleteMember', [memberId, activeMeetingId], renderAll);
+  }
+
+  function quickAttendFromCard(memberId) {
+    const m = STATE.members.find(x => x.memberId === memberId);
+    if (!m || !STATE.activeMeeting) return;
+    callBackend('registerAttendance', [{
+      meetingId: STATE.activeMeeting.meetingId,
+      attendType: 'QR출석',
+      scanCode: m.memberId
+    }], data => {
+      renderAll(data);
+      alert(`[${m.name}]님 즉시 출석 처리되었습니다.`);
+    });
+  }
+
+  /* ================= 서명부 및 여비 정산 ================= */
   function renderAttendanceTable() {
     const tbody = document.getElementById('attendance-tbody');
     if (!STATE.attendance.length) {
@@ -1374,7 +1607,121 @@
     `).join('');
   }
 
+  function handleProxyRegister() {
+    if (!STATE.activeMeeting) return;
+    const empId = document.getElementById('proxy-empId').value.trim();
+    const branch = document.getElementById('proxy-branch').value.trim();
+    const position = document.getElementById('proxy-position').value.trim();
+    const name = document.getElementById('proxy-name').value.trim();
+    const originalMember = document.getElementById('proxy-original').value.trim();
+    const proxyReason = document.getElementById('proxy-reason').value.trim();
+    const manualFeeRaw = document.getElementById('proxy-manual-fee').value;
+
+    if (!empId || !branch || !name) {
+      alert('대리참석자의 사번, 소속지부, 성명을 입력해주세요.');
+      return;
+    }
+
+    callBackend('registerAttendance', [{
+      meetingId: STATE.activeMeeting.meetingId,
+      attendType: '대리참석',
+      empId,
+      branch,
+      position,
+      name,
+      originalMember,
+      proxyReason,
+      manualFee: manualFeeRaw === '' ? '' : Number(manualFeeRaw)
+    }], data => {
+      ['proxy-empId', 'proxy-branch', 'proxy-position', 'proxy-name', 'proxy-original', 'proxy-reason', 'proxy-manual-fee'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      renderAll(data);
+    });
+  }
+
+  function openOverrideModal(recordId) {
+    const r = STATE.attendance.find(x => x.recordId === recordId);
+    if (!r) return;
+    document.getElementById('override-record-id').value = r.recordId;
+    document.getElementById('override-info').textContent =
+      `${r.name} (${r.branch} · ${r.position}) — 현재 적용 여비: ${Number(r.appliedFee).toLocaleString()}원 (${r.feeNote})`;
+    document.getElementById('override-fee').value = r.feeNote.startsWith('수동') ? r.appliedFee : '';
+    document.getElementById('override-reason').value = '';
+    document.getElementById('override-modal').style.display = 'flex';
+  }
+
+  function closeOverrideModal() {
+    document.getElementById('override-modal').style.display = 'none';
+  }
+
+  function submitOverrideModal() {
+    const recordId = document.getElementById('override-record-id').value;
+    const feeRaw = document.getElementById('override-fee').value;
+    const reason = document.getElementById('override-reason').value.trim();
+    const activeMeetingId = STATE.activeMeeting ? STATE.activeMeeting.meetingId : '';
+
+    callBackend('updateAttendanceFeeOverride', [
+      recordId,
+      activeMeetingId,
+      feeRaw === '' ? '' : Number(feeRaw),
+      reason
+    ], data => {
+      closeOverrideModal();
+      renderAll(data);
+    });
+  }
+
+  function removeAttendance(recordId) {
+    const r = STATE.attendance.find(x => x.recordId === recordId);
+    if (!r) return;
+    if (!confirm(`[${r.name} (${r.branch})]님의 출석 기록을 삭제하시겠습니까?`)) return;
+    const activeMeetingId = STATE.activeMeeting ? STATE.activeMeeting.meetingId : '';
+    callBackend('deleteAttendanceRecord', [recordId, activeMeetingId], renderAll);
+  }
+
+  function exportAttendanceCsv() {
+    if (!STATE.attendance.length) {
+      alert('다운로드할 출석 데이터가 없습니다.');
+      return;
+    }
+    const headers = ['연번', '참석구분', '사번', '소속지부(출발)', '개최단위(도착)', '직책', '성명', '의결권', '원래참석대상', '대리사유', '확인시각', '왕복직선(km)', '지급여비(원)', '산출내역'];
+    const rows = STATE.attendance.map((r, i) => [
+      i + 1,
+      r.attendType,
+      r.empId,
+      r.branch,
+      r.hostBranch,
+      r.position,
+      r.name,
+      r.hasVote ? 'O' : 'X',
+      r.originalMember,
+      r.proxyReason,
+      r.checkedAt,
+      r.roundTripKm.toFixed(2),
+      r.appliedFee,
+      r.feeNote
+    ]);
+
+    const escapeCsv = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const csvContent = '\uFEFF' + [headers, ...rows].map(row => row.map(escapeCsv).join(',')).join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const title = (STATE.activeMeeting && STATE.activeMeeting.meetingTitle) ? STATE.activeMeeting.meetingTitle : '출석서명부';
+    a.href = url;
+    a.download = `${title}_서명부_여비정산.csv`.replace(/[\\/:*?"<>|]/g, '_');
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
   function switchMainTab(name) {
+    if (name === 'members' && !isAdminAuthenticated) {
+      openAdminSettingsEntry();
+      return;
+    }
     ['scan', 'members', 'sheet'].forEach(t => {
       document.getElementById('tab-btn-' + t).classList.toggle('active', t === name);
       document.getElementById('panel-' + t).classList.toggle('active', t === name);
@@ -1387,69 +1734,84 @@
     }
   }
 
-  /* ================= 회의종류 및 장소·시간 모달 ================= */
-  function openMeetingModal(isNew) {
-    IS_NEW_MEETING_MODE = isNew;
-    const m = STATE.activeMeeting;
-    document.getElementById('meeting-modal-title').textContent = isNew ? '새 회의 생성' : '회의종류 및 장소 설정';
-
-    if (isNew || !m) {
-      const today = new Date().toISOString().slice(0, 10);
-      document.getElementById('m-type').value = '본부운영위원회';
-      document.getElementById('m-session').value = (STATE.meetings.length || 0) + 1;
-      document.getElementById('m-date').value = today;
-      document.getElementById('m-time').value = '14:00 ~ 16:00';
-      document.getElementById('m-host-unit').value = '지역본부';
-      document.getElementById('m-hq-room').value = '2층 대회의실';
-      onHostUnitChange();
-    } else {
-      document.getElementById('m-type').value = m.meetingType || '본부운영위원회';
-      document.getElementById('m-session').value = m.sessionNum || 1;
-      document.getElementById('m-date').value = m.meetingDate || '';
-      document.getElementById('m-time').value = m.meetingTime || '14:00 ~ 16:00';
-
-      const unitSel = document.getElementById('m-host-unit');
-      const normalizedHost = (m.hostBranch === '대전지역본부지부') ? '지역본부' : m.hostBranch;
-      const hasOption = Array.from(unitSel.options).some(opt => opt.value === normalizedHost);
-      if (hasOption) {
-        unitSel.value = normalizedHost;
-      }
-      const cleanedPlace = (m.meetingPlace || '').replace(/대전지역본부지부/g, '지역본부');
-      onHostUnitChange(cleanedPlace);
+  /* ================= 관리자 로그인 및 통합 설정 팝업 ================= */
+  function openAdminSettingsEntry() {
+    if (!isAdminAuthenticated) {
+      const pinInput = document.getElementById('admin-login-pin');
+      const errEl = document.getElementById('admin-login-error');
+      pinInput.value = '';
+      errEl.style.display = 'none';
+      document.getElementById('admin-login-modal').style.display = 'flex';
+      setTimeout(() => pinInput.focus(), 50);
+      return;
     }
-    updateMeetingPreviewTitle();
-    document.getElementById('meeting-modal').style.display = 'flex';
+    openAdminSettingsModal();
   }
 
-  function closeMeetingModal() {
-    document.getElementById('meeting-modal').style.display = 'none';
+  function closeAdminLoginModal() {
+    document.getElementById('admin-login-modal').style.display = 'none';
   }
 
-  function onHostUnitChange(preservePlace) {
-    const unit = document.getElementById('m-host-unit').value;
-    const hqWrap = document.getElementById('hq-room-select-wrap');
-    const placeInput = document.getElementById('m-place');
-
-    if (unit === '지역본부') {
-      hqWrap.style.display = 'block';
-      if (preservePlace) {
-        placeInput.value = preservePlace;
-        if (preservePlace.includes('3층')) document.getElementById('m-hq-room').value = '3층 회의실';
-        else if (preservePlace.includes('7층')) document.getElementById('m-hq-room').value = '7층 회의실';
-        else document.getElementById('m-hq-room').value = '2층 대회의실';
-      } else {
-        syncHqRoomText();
-      }
-    } else {
-      hqWrap.style.display = 'none';
-      if (preservePlace) {
-        placeInput.value = preservePlace;
-      } else if (unit === '대충본부') {
-        placeInput.value = '대충본부 회의실';
-      } else {
-        placeInput.value = `${unit} 회의실`;
-      }
+  function submitAdminLogin() {
+    const entered = String(document.getElementById('admin-login-pin').value || '').trim();
+    const errEl = document.getElementById('admin-login-error');
+    if (entered !== getStoredAdminPin()) {
+      errEl.style.display = 'block';
+      document.getElementById('admin-login-pin').focus();
+      return;
     }
+    isAdminAuthenticated = true;
+    updateAdminUI();
+    closeAdminLoginModal();
+    openAdminSettingsModal();
+  }
+
+  function changeAdminPin() {
+    const nextPin = prompt('새 관리자 비밀번호를 입력해 주세요 (4자리 이상):');
+    if (nextPin === null) return;
+    if (nextPin.trim().length < 4) {
+      alert('비밀번호는 4자리 이상 입력해 주세요.');
+      return;
+    }
+    try {
+      localStorage.setItem(ADMIN_PIN_STORAGE_KEY, nextPin.trim());
+      alert('관리자 비밀번호가 변경되었습니다.');
+    } catch (e) {
+      alert('비밀번호 저장 중 오류가 발생했습니다.');
+    }
+  }
+
+  function openAdminSettingsModal() {
+    populateAdminSettingsFields(false);
+    document.getElementById('admin-settings-modal').style.display = 'flex';
+  }
+
+  function closeAdminSettingsModal() {
+    document.getElementById('admin-settings-modal').style.display = 'none';
+  }
+
+  function toggleNewMeetingMode(isNew) {
+    populateAdminSettingsFields(Boolean(isNew));
+  }
+
+  function onChangeMeetingSelect(meetingId) {
+    if (!meetingId) return;
+    callBackend('selectActiveMeeting', [meetingId], data => {
+      renderAll(data);
+      populateAdminSettingsFields(false);
+    });
+  }
+
+  function updateMeetingPreviewTitle() {
+    const type = document.getElementById('m-type').value;
+    const suffixMap = {
+      '본부운영위원회': '차 운영위원회',
+      '상무집행위원회': '차 상무집행위원회',
+      '대의원대회': '차 대의원대회',
+      '지부장회의': '차 지부장회의',
+      '기타회의': '차 회의'
+    };
+    document.getElementById('m-session-suffix').textContent = suffixMap[type] || '차 회의';
   }
 
   function syncHqRoomText() {
@@ -1457,213 +1819,125 @@
     document.getElementById('m-place').value = `지역본부 ${room}`;
   }
 
-  function updateMeetingPreviewTitle() {
-    const type = document.getElementById('m-type').value;
-    const shortType = type.replace('본부', '');
-    document.getElementById('m-session-suffix').textContent = `차 ${shortType}`;
+  function onHostUnitChange() {
+    const unit = document.getElementById('m-host-unit').value;
+    const roomWrap = document.getElementById('hq-room-select-wrap');
+    if (unit === '지역본부') {
+      roomWrap.style.display = 'block';
+      syncHqRoomText();
+    } else if (unit === '대충본부') {
+      roomWrap.style.display = 'none';
+      document.getElementById('m-place').value = '대충본부 노조 사무실 회의실';
+    } else {
+      roomWrap.style.display = 'none';
+      document.getElementById('m-place').value = `${unit} 회의실`;
+    }
   }
 
-  function submitMeetingModal() {
-    const type = document.getElementById('m-type').value;
-    const shortType = type.replace('본부', '');
-    const sessionNum = Number(document.getElementById('m-session').value) || 1;
-    const dateStr = document.getElementById('m-date').value;
-    const timeStr = document.getElementById('m-time').value.trim();
-    const hostUnit = document.getElementById('m-host-unit').value;
-    const placeStr = document.getElementById('m-place').value.trim();
-    const year = dateStr ? dateStr.slice(0, 4) : new Date().getFullYear();
+  function populateAdminSettingsFields(isNew) {
+    IS_NEW_MEETING_MODE = Boolean(isNew);
 
-    const payload = {
-      isNew: IS_NEW_MEETING_MODE,
-      meetingId: IS_NEW_MEETING_MODE ? '' : (STATE.activeMeeting && STATE.activeMeeting.meetingId),
-      meetingType: type,
-      sessionNum: sessionNum,
-      meetingTitle: `${year}년 제${sessionNum}차 ${shortType}(${dateStr})`,
-      meetingDate: dateStr,
-      meetingTime: timeStr,
-      hostBranch: hostUnit,
-      meetingPlace: placeStr
-    };
+    document.getElementById('admin-mode-badge').textContent = IS_NEW_MEETING_MODE ? '새 회의 생성' : '현재 회의 편집';
+    document.getElementById('btn-toggle-new-meeting').style.display = IS_NEW_MEETING_MODE ? 'none' : '';
+    document.getElementById('btn-cancel-new-meeting').style.display = IS_NEW_MEETING_MODE ? '' : 'none';
+    document.getElementById('new-meeting-guide').style.display = IS_NEW_MEETING_MODE ? 'block' : 'none';
+    document.getElementById('meeting-selector').disabled = IS_NEW_MEETING_MODE;
 
-    closeMeetingModal();
-    callBackend('saveMeetingSetting', [payload], renderAll);
-  }
+    const cfg = STATE.travelConfig || { detourFactor: 1.3, ratePerKm: 180, roundingRule: 'FLOOR_10' };
+    document.getElementById('cfg-detour').value = cfg.detourFactor;
+    document.getElementById('cfg-rate').value = cfg.ratePerKm;
+    document.getElementById('cfg-rounding').value = cfg.roundingRule || 'FLOOR_10';
 
-  function onChangeMeetingSelect(meetingId) {
-    callBackend('selectActiveMeeting', [meetingId], renderAll);
-  }
+    if (IS_NEW_MEETING_MODE) {
+      const today = new Date().toLocaleDateString('sv-SE');
+      document.getElementById('m-type').value = '본부운영위원회';
+      document.getElementById('m-session').value = (STATE.meetings.length || 0) + 1;
+      document.getElementById('m-date').value = today;
+      document.getElementById('m-time').value = '14:00 ~ 16:00';
+      document.getElementById('m-host-unit').value = '지역본부';
+      document.getElementById('m-hq-room').value = '2층 대회의실';
+      onHostUnitChange();
+      updateMeetingPreviewTitle();
+      return;
+    }
 
-  /* ================= 여비 기준 설정 모달 ================= */
-  function openTravelConfigModal() {
-    document.getElementById('cfg-detour').value = STATE.travelConfig.detourFactor;
-    document.getElementById('cfg-rate').value = STATE.travelConfig.ratePerKm;
-    document.getElementById('cfg-rounding').value = STATE.travelConfig.roundingRule;
-    document.getElementById('travel-config-modal').style.display = 'flex';
-  }
-  function closeTravelConfigModal() {
-    document.getElementById('travel-config-modal').style.display = 'none';
-  }
-  function submitTravelConfig() {
-    const cfg = {
-      detourFactor: document.getElementById('cfg-detour').value,
-      ratePerKm: document.getElementById('cfg-rate').value,
-      roundingRule: document.getElementById('cfg-rounding').value
-    };
-    closeTravelConfigModal();
-    callBackend('saveTravelConfig', [cfg, STATE.activeMeeting && STATE.activeMeeting.meetingId, true], renderAll);
-  }
-
-  /* ================= 명단 관리 ================= */
-  function handleSaveMember() {
-    const member = {
-      memberId: document.getElementById('edit-member-id').value,
-      category: document.getElementById('mem-category').value,
-      empId: document.getElementById('mem-empId').value.trim(),
-      branch: document.getElementById('mem-branch').value.trim(),
-      position: document.getElementById('mem-position').value,
-      name: document.getElementById('mem-name').value.trim(),
-      hasVote: document.getElementById('mem-vote').value === 'O',
-      manualFee: document.getElementById('mem-manual-fee').value,
-      exceptionReason: document.getElementById('mem-exception-reason').value.trim()
-    };
-    callBackend('saveMember', [member, STATE.activeMeeting && STATE.activeMeeting.meetingId], data => {
-      resetMemberForm();
-      renderAll(data);
-    });
-  }
-
-  function editMember(memberId) {
-    const m = STATE.members.find(x => x.memberId === memberId);
-    if (!m) return;
-    document.getElementById('member-form-title').textContent = '회의참석대상 수정';
-    document.getElementById('edit-member-id').value = m.memberId;
-    document.getElementById('mem-category').value = m.category;
-    document.getElementById('mem-empId').value = m.empId;
-    document.getElementById('mem-branch').value = m.branch;
-    document.getElementById('mem-position').value = m.position;
-    document.getElementById('mem-name').value = m.name;
-    document.getElementById('mem-vote').value = m.hasVote ? 'O' : 'X';
-    document.getElementById('mem-manual-fee').value = m.manualFee;
-    document.getElementById('mem-exception-reason').value = m.exceptionReason;
-    document.getElementById('cancel-edit-btn').style.display = 'block';
-  }
-
-  function resetMemberForm() {
-    document.getElementById('member-form-title').textContent = '회의참석대상 등록';
-    document.getElementById('edit-member-id').value = '';
-    ['mem-empId', 'mem-branch', 'mem-name', 'mem-manual-fee', 'mem-exception-reason'].forEach(id => {
-      document.getElementById(id).value = '';
-    });
-    document.getElementById('mem-position').value = '';
-    document.getElementById('cancel-edit-btn').style.display = 'none';
-  }
-
-  function removeMember(memberId) {
-    if (!confirm('해당 참석대상을 명단에서 삭제하시겠습니까?')) return;
-    callBackend('deleteMember', [memberId, STATE.activeMeeting && STATE.activeMeeting.meetingId], renderAll);
-  }
-
-  function downloadQrImage(memberId) {
-    const m = STATE.members.find(x => x.memberId === memberId);
-    if (!m) return;
-    const dataUrl = buildLabeledQrDataUrl(m);
-    if (!dataUrl) return;
-    const link = document.createElement('a');
-    const safeBranch = String(m.branch || '').replace(/\s+/g, '');
-    const safePos = String(m.position || '').replace(/\s+/g, '');
-    const safeName = String(m.name || '').replace(/\s+/g, '');
-    const safeEmp = String(m.empId || '').replace(/\s+/g, '');
-    link.download = `QR_${safeBranch}_${safePos ? safePos + '_' : ''}${safeName}_${safeEmp}.png`;
-    link.href = dataUrl;
-    link.click();
-  }
-
-  /* ================= 출석 등록 및 여비 조정 ================= */
-  function quickAttendFromCard(memberId) {
-    callBackend('registerAttendance', [{
-      meetingId: STATE.activeMeeting.meetingId,
-      attendType: 'QR출석',
-      scanCode: memberId
-    }], renderAll);
-  }
-
-  function handleQrScanSubmit() {
-    const input = document.getElementById('qr-scan-input');
-    const code = input.value.trim();
-    if (!code) return;
-    input.value = '';
-    input.focus();
-    processScannedQrCode(code);
-  }
-
-  function handleProxyRegister() {
-    const payload = {
-      meetingId: STATE.activeMeeting.meetingId,
-      attendType: '대리참석',
-      empId: document.getElementById('proxy-empId').value.trim(),
-      branch: document.getElementById('proxy-branch').value.trim(),
-      position: document.getElementById('proxy-position').value.trim(),
-      name: document.getElementById('proxy-name').value.trim(),
-      originalMember: document.getElementById('proxy-original').value.trim(),
-      proxyReason: document.getElementById('proxy-reason').value.trim(),
-      manualFee: document.getElementById('proxy-manual-fee').value
-    };
-    callBackend('registerAttendance', [payload], data => {
-      ['proxy-empId', 'proxy-branch', 'proxy-position', 'proxy-name', 'proxy-original', 'proxy-reason', 'proxy-manual-fee']
-        .forEach(id => document.getElementById(id).value = '');
-      renderAll(data);
-    });
-  }
-
-  function removeAttendance(recordId) {
-    if (!confirm('해당 출석 및 여비 기록을 삭제하시겠습니까?')) return;
-    callBackend('deleteAttendanceRecord', [recordId, STATE.activeMeeting.meetingId], renderAll);
-  }
-
-  function openOverrideModal(recordId) {
-    const rec = STATE.attendance.find(r => r.recordId === recordId);
-    if (!rec) return;
-    document.getElementById('override-record-id').value = rec.recordId;
-    document.getElementById('override-info').textContent =
-      `${rec.name} (${rec.branch} → ${rec.hostBranch}) | 현재 적용 여비: ${Number(rec.appliedFee).toLocaleString()}원`;
-    document.getElementById('override-fee').value = rec.feeNote.startsWith('수동') ? rec.appliedFee : '';
-    document.getElementById('override-reason').value = '';
-    document.getElementById('override-modal').style.display = 'flex';
-  }
-  function closeOverrideModal() {
-    document.getElementById('override-modal').style.display = 'none';
-  }
-  function submitOverrideModal() {
-    const recordId = document.getElementById('override-record-id').value;
-    const fee = document.getElementById('override-fee').value;
-    const reason = document.getElementById('override-reason').value.trim();
-    closeOverrideModal();
-    callBackend('updateAttendanceFeeOverride', [recordId, STATE.activeMeeting.meetingId, fee, reason], renderAll);
-  }
-
-  function copyQuorumReport() {
-    const text = document.getElementById('quorum-report-text').textContent.replace(/[“”]/g, '');
-    navigator.clipboard.writeText(text).then(() => alert('성원보고 문구가 클립보드에 복사되었습니다.'));
-  }
-
-  function exportAttendanceCsv() {
     const m = STATE.activeMeeting;
-    const headers = ['연번', '회의명', '회의일자', '회의시간', '회의장소', '참석구분', '사번', '소속지부', '직책', '성명', '의결권', '왕복직선(km)', '지급여비(원)', '산출근거'];
-    const rows = STATE.attendance.map((r, i) => [
-      i + 1, r.meetingTitle, r.meetingDate, m.meetingTime, r.meetingPlace,
-      r.attendType, r.empId, r.branch, r.position, r.name, r.hasVote ? 'O' : 'X',
-      r.roundTripKm, r.appliedFee, r.feeNote
-    ]);
-    const csv = '\uFEFF' + [headers, ...rows]
-      .map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
-      .join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${m.meetingTitle}_서명부및여비정산.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    if (m) {
+      document.getElementById('m-type').value = m.meetingType || '본부운영위원회';
+      document.getElementById('m-session').value = m.sessionNum || 1;
+      document.getElementById('m-date').value = m.meetingDate || '';
+      document.getElementById('m-time').value = m.meetingTime || '14:00 ~ 16:00';
+      document.getElementById('m-host-unit').value = m.hostBranch || '지역본부';
+
+      const roomWrap = document.getElementById('hq-room-select-wrap');
+      if (m.hostBranch === '지역본부') {
+        roomWrap.style.display = 'block';
+        const roomSel = document.getElementById('m-hq-room');
+        if (m.meetingPlace.includes('3층')) roomSel.value = '3층 회의실';
+        else if (m.meetingPlace.includes('7층')) roomSel.value = '7층 회의실';
+        else roomSel.value = '2층 대회의실';
+      } else {
+        roomWrap.style.display = 'none';
+      }
+      document.getElementById('m-place').value = m.meetingPlace || '';
+    }
+    updateMeetingPreviewTitle();
+  }
+
+  function buildMeetingTitleFromInputs(meetingType, sessionNum, meetingDate) {
+    const year = meetingDate ? meetingDate.slice(0, 4) : String(new Date().getFullYear());
+    const labelMap = {
+      '본부운영위원회': '운영위원회',
+      '상무집행위원회': '상무집행위원회',
+      '대의원대회': '대의원대회',
+      '지부장회의': '지부장회의',
+      '기타회의': '회의'
+    };
+    const label = labelMap[meetingType] || meetingType;
+    return `${year}년 제${sessionNum}차 ${label}(${meetingDate})`;
+  }
+
+  function submitAdminSettingsModal() {
+    const meetingType = document.getElementById('m-type').value;
+    const sessionNum = Number(document.getElementById('m-session').value) || 1;
+    const meetingDate = document.getElementById('m-date').value.trim();
+    const meetingTime = document.getElementById('m-time').value.trim();
+    const hostBranch = document.getElementById('m-host-unit').value;
+    const meetingPlace = document.getElementById('m-place').value.trim();
+
+    if (!meetingDate) { alert('회의 일자를 선택해주세요.'); return; }
+    if (!meetingPlace) { alert('회의장소를 입력해주세요.'); return; }
+
+    const meetingTitle = buildMeetingTitleFromInputs(meetingType, sessionNum, meetingDate);
+    const activeId = (!IS_NEW_MEETING_MODE && STATE.activeMeeting) ? STATE.activeMeeting.meetingId : '';
+
+    const detourFactor = Number(document.getElementById('cfg-detour').value);
+    const ratePerKm = Number(document.getElementById('cfg-rate').value);
+    const roundingRule = document.getElementById('cfg-rounding').value;
+
+    callBackend('saveMeetingSetting', [{
+      isNew: IS_NEW_MEETING_MODE,
+      meetingId: activeId,
+      meetingType,
+      sessionNum,
+      meetingTitle,
+      meetingDate,
+      meetingTime,
+      hostBranch,
+      meetingPlace
+    }], meetingData => {
+      const targetId = meetingData.activeMeeting ? meetingData.activeMeeting.meetingId : activeId;
+      callBackend('saveTravelConfig', [{
+        detourFactor,
+        ratePerKm,
+        roundingRule
+      }, targetId, true], finalData => {
+        IS_NEW_MEETING_MODE = false;
+        renderAll(finalData);
+        closeAdminSettingsModal();
+        alert('회의 및 여비 설정이 저장되었습니다.');
+      });
+    });
   }
 </script>
 </body>
