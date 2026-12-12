@@ -3,377 +3,480 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>국민건강보험노동조합 대전충남본부 커뮤니티</title>
+  <title>건보노조 대충본부 커뮤니티</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', '"Inter"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
   <style>
-    body { font-family: 'Noto Sans KR', sans-serif; -webkit-tap-highlight-color: transparent; }
-    @media (max-width: 768px) { input, select, textarea { font-size: 16px !important; } }
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @media (max-width: 768px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col pb-20 sm:pb-8">
 
-  <!-- 상단 헤더 -->
+  <!-- ==================== 상단 헤더 ==================== -->
   <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+      <!-- 좌측 로고 & 타이틀 (1system.html 동일 2줄 배지 스타일, 에메랄드 색상) -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 font-black text-sm flex items-center justify-center shrink-0">대충</div>
+        <div class="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-emerald-600 text-white flex flex-col items-center justify-center font-extrabold text-[11px] sm:text-xs leading-tight tracking-wider shrink-0 shadow-sm">
+          <span>건보노조</span>
+          <span>대충본부</span>
+        </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight truncate">국민건강보험노동조합 대전충남본부 커뮤니티</h1>
-            <span id="member-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">1,059명(2026년 12월 1일 현재)</span>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight truncate">커뮤니티</h1>
           </div>
           <p class="text-[11px] text-slate-400 truncate">21개 지부 조합원·퇴직자 소통 광장 · 알립니다 · 경조사 · Q&amp;A · 일정</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <span id="cloud-status-pill" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">
-          <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>로컬 저장
-        </span>
-        <button type="button" onclick="syncFromCloud(true)" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 rounded-xl transition">
-          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">동기화</span>
+      <!-- 우측 버튼 영역 (로컬 저장 배지 삭제, 동기화 버튼 상태별 색상 동적 반영) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" id="cloud-sync-btn" onclick="syncFromCloud(true)"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-300 border border-slate-600 rounded-xl transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">동기화</span>
         </button>
-        <button type="button" id="header-auth-btn" onclick="openJoinModal('register')" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl transition">
-          <i data-lucide="user-plus" class="w-3.5 h-3.5"></i><span>가입신청 / 로그인</span>
+
+        <button type="button" id="header-auth-btn" onclick="openJoinModal('register')"
+          class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl transition">
+          <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+          <span>가입신청 / 로그인</span>
         </button>
-        <button type="button" onclick="openAdminModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl transition">
-          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i><span>관리자</span>
+
+        <button type="button" onclick="openAdminModal()"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl transition">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span>관리자</span>
         </button>
       </div>
     </div>
 
-    <div class="bg-slate-950/90 border-t border-slate-800">
-      <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div id="user-status-bar" class="flex items-center gap-2 text-slate-300">접속 정보를 불러오는 중...</div>
-        <button type="button" onclick="openNotifModal()" class="relative inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">
-          <i data-lucide="bell" class="w-3.5 h-3.5 text-amber-400"></i><span>알림</span>
-          <span id="notif-unread-badge" class="hidden px-1.5 rounded-full text-[10px] font-black bg-rose-500 text-white">0</span>
-        </button>
+    <!-- 하단 접속자 상태바 & 알림 버튼 -->
+    <div id="user-status-bar" class="bg-slate-950/90 border-t border-slate-800">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
+        <div id="user-status-text" class="text-xs text-slate-300 truncate">
+          로그인하지 않았습니다. 초대 링크를 통해 가입신청 또는 로그인해 주세요.
+        </div>
+
+        <div class="relative shrink-0">
+          <button type="button" onclick="toggleNotifDropdown()"
+            class="relative inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 rounded-xl transition">
+            <i data-lucide="bell" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>알림</span>
+            <span id="notif-unread-badge" class="hidden px-1.5 py-0.2 text-[10px] font-extrabold rounded-full bg-rose-500 text-white">0</span>
+          </button>
+
+          <!-- 알림 드롭다운 -->
+          <div id="notif-dropdown"
+            class="hidden fixed sm:absolute inset-x-3 sm:inset-x-auto sm:right-0 top-24 sm:top-auto sm:mt-2 sm:w-80 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 z-50 overflow-hidden">
+            <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+              <span class="text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="bell-ring" class="w-4 h-4 text-amber-400"></i>
+                커뮤니티 알림
+              </span>
+              <button type="button" onclick="markAllNotifsRead()" class="text-[11px] text-slate-300 hover:text-white underline">
+                모두 읽음
+              </button>
+            </div>
+            <div id="notif-list" class="max-h-72 overflow-y-auto divide-y divide-slate-100"></div>
+          </div>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- 메인 컨테이너 -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
-    <section id="invite-status-banner" class="hidden rounded-2xl border p-4 shadow-xs"></section>
+  <!-- ==================== 메인 컨텐츠 ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
 
-    <nav class="bg-white rounded-2xl border border-slate-200 p-1.5 shadow-xs grid grid-cols-4 gap-1.5">
-      <button type="button" onclick="switchBoard('notice')" id="tab-notice" class="py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white flex items-center justify-center gap-1.5 transition">
-        <i data-lucide="megaphone" class="w-4 h-4"></i><span>알립니다</span>
+    <!-- 4대 게시판 탭 바 -->
+    <nav class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <button type="button" onclick="switchBoard('notice')" id="tab-btn-notice"
+        class="flex-1 min-w-[100px] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 text-white shadow-xs transition">
+        <i data-lucide="megaphone" class="w-4 h-4"></i>
+        <span>알립니다</span>
+        <span id="badge-notice" class="px-1.5 py-0.2 text-[10px] rounded-full bg-white/20 text-white">0</span>
       </button>
-      <button type="button" onclick="switchBoard('condolence')" id="tab-condolence" class="py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5 transition">
-        <i data-lucide="heart-handshake" class="w-4 h-4"></i><span>경조사</span>
+
+      <button type="button" onclick="switchBoard('event')" id="tab-btn-event"
+        class="flex-1 min-w-[100px] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+        <i data-lucide="heart-handshake" class="w-4 h-4 text-rose-500"></i>
+        <span>경조사</span>
+        <span id="badge-event" class="px-1.5 py-0.2 text-[10px] rounded-full bg-slate-200 text-slate-700">0</span>
       </button>
-      <button type="button" onclick="switchBoard('qna')" id="tab-qna" class="py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5 transition">
-        <i data-lucide="message-circle-question" class="w-4 h-4"></i><span>Q&amp;A</span>
+
+      <button type="button" onclick="switchBoard('qna')" id="tab-btn-qna"
+        class="flex-1 min-w-[100px] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+        <i data-lucide="help-circle" class="w-4 h-4 text-amber-500"></i>
+        <span>Q&amp;A</span>
+        <span id="badge-qna" class="px-1.5 py-0.2 text-[10px] rounded-full bg-slate-200 text-slate-700">0</span>
       </button>
-      <button type="button" onclick="switchBoard('schedule')" id="tab-schedule" class="py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5 transition">
-        <i data-lucide="calendar-days" class="w-4 h-4"></i><span>일정</span>
+
+      <button type="button" onclick="switchBoard('schedule')" id="tab-btn-schedule"
+        class="flex-1 min-w-[100px] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+        <i data-lucide="calendar-days" class="w-4 h-4 text-blue-500"></i>
+        <span>일정</span>
+        <span id="badge-schedule" class="px-1.5 py-0.2 text-[10px] rounded-full bg-slate-200 text-slate-700">0</span>
       </button>
     </nav>
 
-    <section id="board-toolbar" class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
-      <div id="board-filter-area" class="flex flex-wrap items-center gap-1.5"></div>
-      <div class="flex items-center gap-2 w-full sm:w-auto">
-        <input type="text" id="board-search-input" oninput="renderActiveBoard()" placeholder="제목·내용·지부 검색" class="flex-1 sm:w-52 px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <button type="button" id="btn-new-entry" onclick="handleNewEntryClick()" class="px-4 py-2 text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shrink-0 transition">+ 글쓰기</button>
+    <!-- 검색 및 필터 툴바 (게시판용) -->
+    <section id="board-toolbar" class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-xs space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="sub-filter-chips" class="flex flex-wrap items-center gap-1.5"></div>
+
+        <button type="button" onclick="openWriteModal()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-xs transition shrink-0">
+          <i data-lucide="pen-square" class="w-4 h-4"></i>
+          <span>글쓰기</span>
+        </button>
+      </div>
+
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <input type="text" id="board-search-input" oninput="renderCurrentBoard()"
+          placeholder="제목, 내용, 작성자, 소속 지부로 검색..."
+          class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
       </div>
     </section>
 
-    <section id="board-content-area" class="space-y-3">
-      <div class="bg-white rounded-2xl border border-amber-300 p-6 text-center text-xs text-amber-900">
-        커뮤니티 데이터를 불러오는 중입니다. (이 화면이 멈춰 있으면 파일 하단 스크립트가 잘렸는지 확인해 주세요.)
+    <!-- 게시글 목록 컨테이너 -->
+    <section id="post-list-section" class="space-y-3"></section>
+
+    <!-- 일정 전용 섹션 -->
+    <section id="schedule-section" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">본부·지부 주요 일정</h2>
+          <p class="text-xs text-slate-500">Google 캘린더에 바로 추가하거나 전체 일정(.ics)을 내려받을 수 있습니다.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="exportSchedulesToICS()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white rounded-xl transition">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span>.ics 내려받기</span>
+          </button>
+          <button type="button" onclick="openScheduleModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition">
+            <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+            <span>일정 등록</span>
+          </button>
+        </div>
       </div>
+
+      <div id="schedule-list-container" class="space-y-3"></div>
     </section>
   </main>
 
-  <footer class="bg-white border-t border-slate-200 mt-8 py-4 text-center text-xs text-slate-500">
-    국민건강보험노동조합 대전충남본부 · 초대 조합원 및 퇴직자 전용 커뮤니티
-  </footer>
-
-  <!-- 모달 1: 가입신청 / 로그인 -->
-  <div id="join-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">커뮤니티 가입신청 / 기존 회원 로그인</h3>
-        <button type="button" onclick="closeJoinModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-extrabold">
-        <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')" class="py-2 rounded-lg bg-white text-slate-900 shadow-2xs">신규 가입신청</button>
-        <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-slate-600">기존 회원 로그인</button>
+  <!-- ==================== 모달 1: 글쓰기 ==================== -->
+  <div id="write-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <span id="write-modal-title" class="text-sm font-extrabold">새 글 작성</span>
+        <button type="button" onclick="closeWriteModal()" class="p-1 text-slate-400 hover:text-white rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
       </div>
 
-      <form id="register-form" onsubmit="handleRegisterSubmit(event)" class="space-y-3 text-xs sm:text-sm">
-        <div id="invite-check-box" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900"></div>
+      <form id="write-form" onsubmit="handlePostSubmit(event)" class="p-5 space-y-4 overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="write-board" class="block text-xs font-bold text-slate-700 mb-1">게시판 선택</label>
+            <select id="write-board" onchange="updateWriteFormFields()"
+              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="notice">알립니다</option>
+              <option value="event">경조사</option>
+              <option value="qna">Q&amp;A</option>
+            </select>
+          </div>
+          <div id="write-subcat-wrap">
+            <label id="write-subcat-label" for="write-subcat" class="block text-xs font-bold text-slate-700 mb-1">1단계 구분</label>
+            <select id="write-subcat"
+              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </select>
+          </div>
+        </div>
+
+        <div id="write-step2-wrap">
+          <label for="write-step2" class="block text-xs font-bold text-slate-700 mb-1">2단계 구분</label>
+          <select id="write-step2"
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="회의결과">회의결과</option>
+            <option value="회의개최">회의개최</option>
+            <option value="행사알림">행사알림</option>
+            <option value="일반안내">일반안내</option>
+          </select>
+        </div>
+
         <div>
-          <label for="reg-invite-code" class="block text-xs font-bold text-slate-700 mb-1">초대코드 <span class="text-rose-500">*</span></label>
-          <input type="text" id="reg-invite-code" placeholder="NHIS-DC-21BRANCH" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono text-xs" />
+          <label for="write-title" class="block text-xs font-bold text-slate-700 mb-1">제목 <span class="text-rose-500">*</span></label>
+          <input type="text" id="write-title" required placeholder="제목을 입력하세요"
+            class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div>
+          <label for="write-content" class="block text-xs font-bold text-slate-700 mb-1">내용 <span class="text-rose-500">*</span></label>
+          <textarea id="write-content" rows="5" required placeholder="내용을 입력하세요."
+            class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+
+        <!-- Q&A 전용 옵션 -->
+        <div id="write-qna-options" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="write-anonymous" class="w-4 h-4 rounded text-amber-600" />
+            <span class="text-xs font-bold text-amber-950">익명 질문으로 등록 (작성자명 비공개)</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="write-secret" class="w-4 h-4 rounded text-amber-600" />
+            <span class="text-xs font-bold text-amber-950">비밀글 설정 (작성자와 본부 관리자만 열람 가능)</span>
+          </label>
+        </div>
+
+        <button type="submit"
+          class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm rounded-xl transition">
+          게시글 등록
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 모달 2: 게시글 상세 & 댓글 ==================== -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <span class="text-sm font-extrabold">게시글 상세</span>
+        <button type="button" onclick="closeDetailModal()" class="p-1 text-slate-400 hover:text-white rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="detail-modal-body" class="p-5 space-y-4 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 모달 3: 일정 등록 ==================== -->
+  <div id="schedule-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <span class="text-sm font-extrabold">본부·지부 일정 등록</span>
+        <button type="button" onclick="closeScheduleModal()" class="p-1 text-slate-400 hover:text-white rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="schedule-form" onsubmit="handleScheduleSubmit(event)" class="p-5 space-y-3.5 overflow-y-auto">
+        <div>
+          <label for="sched-title" class="block text-xs font-bold text-slate-700 mb-1">일정 제목 <span class="text-rose-500">*</span></label>
+          <input type="text" id="sched-title" required placeholder="예: 2026년 대전충남본부 조합원 한마음 대동제"
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label for="reg-member-type" class="block text-xs font-bold text-slate-700 mb-1">구분 <span class="text-rose-500">*</span></label>
-            <select id="reg-member-type" required class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold">
-              <option value="조합원">조합원</option>
-              <option value="퇴직자">퇴직자</option>
+            <label for="sched-category" class="block text-xs font-bold text-slate-700 mb-1">구분</label>
+            <select id="sched-category" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+              <option value="본부 회의">본부 회의</option>
+              <option value="지부 순방·교육">지부 순방·교육</option>
+              <option value="집회·대동제·행사">집회·대동제·행사</option>
+              <option value="사측 협의">사측 협의</option>
             </select>
           </div>
           <div>
-            <label for="join-branch" class="block text-xs font-bold text-slate-700 mb-1">소속 지부 <span class="text-rose-500">*</span></label>
-            <select id="join-branch" required class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold"></select>
+            <label for="sched-location" class="block text-xs font-bold text-slate-700 mb-1">장소</label>
+            <input type="text" id="sched-location" placeholder="예: 대충본부 대회의실"
+              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-3 gap-2">
           <div>
-            <label for="reg-empno" class="block text-xs font-bold text-slate-700 mb-1">사번 (퇴직자 선택)</label>
-            <input type="text" id="reg-empno" oninput="autoDetectRoleByEmpNo(this.value)" placeholder="예: 202101" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+            <label for="sched-date" class="block text-xs font-bold text-slate-700 mb-1">일자 <span class="text-rose-500">*</span></label>
+            <input type="date" id="sched-date" required class="w-full px-2.5 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl" />
           </div>
           <div>
-            <label for="reg-name" class="block text-xs font-bold text-slate-700 mb-1">성명 <span class="text-rose-500">*</span></label>
-            <input type="text" id="reg-name" required placeholder="실명 입력" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+            <label for="sched-start" class="block text-xs font-bold text-slate-700 mb-1">시작</label>
+            <input type="time" id="sched-start" value="14:00" class="w-full px-2.5 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label for="sched-end" class="block text-xs font-bold text-slate-700 mb-1">종료</label>
+            <input type="time" id="sched-end" value="16:00" class="w-full px-2.5 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl" />
           </div>
         </div>
         <div>
-          <label for="reg-role" class="block text-xs font-bold text-slate-700 mb-1">직책 (사번 입력 시 명부 자동 반영)</label>
-          <input type="text" id="reg-role" value="조합원" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-slate-50" />
-          <p id="role-detect-hint" class="text-[11px] text-emerald-700 mt-1 hidden"></p>
+          <label for="sched-desc" class="block text-xs font-bold text-slate-700 mb-1">세부 내용</label>
+          <textarea id="sched-desc" rows="3" placeholder="참석 대상 및 안내사항"
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></textarea>
         </div>
-        <div>
-          <label for="reg-memo" class="block text-xs font-bold text-slate-700 mb-1">가입 확인 메모</label>
-          <input type="text" id="reg-memo" placeholder="예: 천안지부 징수부 근무" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-        </div>
-        <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl transition">가입신청 제출 (관리자 승인 후 활동 가능)</button>
-      </form>
-
-      <form id="login-form" onsubmit="handleLoginSubmit(event)" class="hidden space-y-3 text-xs sm:text-sm">
-        <p class="text-xs text-slate-600">가입 승인된 성명과 사번으로 로그인합니다.</p>
-        <div>
-          <label for="login-name" class="block text-xs font-bold text-slate-700 mb-1">성명 <span class="text-rose-500">*</span></label>
-          <input type="text" id="login-name" required placeholder="가입 시 입력한 성명" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-        </div>
-        <div>
-          <label for="login-empno" class="block text-xs font-bold text-slate-700 mb-1">사번 (퇴직자는 비워도 가능)</label>
-          <input type="text" id="login-empno" placeholder="사번 입력" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-        </div>
-        <button type="submit" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-extrabold rounded-xl transition">로그인</button>
+        <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm rounded-xl transition">
+          일정 등록
+        </button>
       </form>
     </div>
   </div>
 
-  <!-- 모달 2: 게시글 작성 -->
-  <div id="post-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 id="post-modal-title" class="text-base sm:text-lg font-extrabold text-slate-900">새 글 작성</h3>
-        <button type="button" onclick="closePostModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+  <!-- ==================== 모달 4: 가입신청 / 로그인 ==================== -->
+  <div id="join-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <span class="text-sm font-extrabold">조합원 · 퇴직자 가입신청 / 로그인</span>
+        <button type="button" onclick="closeJoinModal()" class="p-1 text-slate-400 hover:text-white rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
       </div>
-      <form id="post-form" onsubmit="handlePostSubmit(event)" class="space-y-3 text-xs sm:text-sm">
-        <div id="post-stage-wrap" class="hidden">
-          <label for="post-stage" class="block text-xs font-bold text-slate-700 mb-1">공지 단계 구분</label>
-          <select id="post-stage" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold">
-            <option value="1단계">1단계 (주요 공지·지침)</option>
-            <option value="2단계">2단계 (일반 안내·공유)</option>
-          </select>
-        </div>
-        <div id="post-condolence-wrap" class="hidden">
-          <label for="post-condolence-type" class="block text-xs font-bold text-slate-700 mb-1">경조사 구분</label>
-          <select id="post-condolence-type" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold">
-            <option value="기쁜 일">기쁜 일 (결혼·출산·경사)</option>
-            <option value="슬픈 일">슬픈 일 (부고·조의)</option>
-          </select>
-        </div>
-        <div id="post-qna-options" class="hidden flex flex-wrap gap-4 p-3 rounded-xl bg-slate-50 border border-slate-200">
-          <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-            <input type="checkbox" id="post-is-anonymous" class="rounded text-emerald-600" /><span>익명으로 질문하기</span>
-          </label>
-          <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-            <input type="checkbox" id="post-is-secret" class="rounded text-emerald-600" /><span>비밀글 (작성자·본부 관리자만 열람)</span>
-          </label>
-        </div>
-        <div>
-          <label for="post-title" class="block text-xs font-bold text-slate-700 mb-1">제목 <span class="text-rose-500">*</span></label>
-          <input type="text" id="post-title" required placeholder="제목을 입력해 주세요" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-        </div>
-        <div>
-          <label for="post-content" class="block text-xs font-bold text-slate-700 mb-1">내용 <span class="text-rose-500">*</span></label>
-          <textarea id="post-content" rows="6" required placeholder="내용을 자세히 입력해 주세요" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closePostModal()" class="px-4 py-2 text-xs font-bold bg-slate-100 rounded-xl">취소</button>
-          <button type="submit" class="px-4 py-2 text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl">등록하기</button>
-        </div>
-      </form>
-    </div>
-  </div>
 
-  <!-- 모달 3: 게시글 상세 -->
-  <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-start justify-between gap-2">
-        <div id="detail-header-meta" class="space-y-1"></div>
-        <button type="button" onclick="closeDetailModal()" class="p-1 text-slate-400 hover:text-slate-700 shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <div id="detail-body-content" class="text-sm text-slate-800 whitespace-pre-line leading-relaxed border-y border-slate-200 py-4"></div>
-      <div id="detail-official-answer-box" class="hidden space-y-2"></div>
-      <div class="space-y-3">
-        <h4 class="text-xs font-extrabold text-slate-700">댓글 및 격려 메시지</h4>
-        <div id="detail-comments-list" class="space-y-2"></div>
-        <form onsubmit="handleAddComment(event)" class="flex gap-2">
-          <input type="text" id="detail-comment-input" required placeholder="댓글을 입력하세요..." class="flex-1 px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl" />
-          <button type="submit" class="px-4 py-2 text-xs font-extrabold bg-slate-900 text-white rounded-xl shrink-0">등록</button>
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <!-- 탭 전환 -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+          <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')"
+            class="py-2 text-xs font-extrabold rounded-lg bg-white text-slate-900 shadow-xs">로그인</button>
+          <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')"
+            class="py-2 text-xs font-bold rounded-lg text-slate-600">가입신청</button>
+        </div>
+
+        <!-- 로그인 폼 -->
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3">
+          <div>
+            <label for="login-empno" class="block text-xs font-bold text-slate-700 mb-1">사번 (또는 성명)</label>
+            <input type="text" id="login-empno" required placeholder="예: 10001 또는 김민수"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl" />
+          </div>
+          <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm rounded-xl transition">
+            로그인
+          </button>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1">
+            <p class="font-bold text-slate-800">빠른 체험 로그인:</p>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <button type="button" onclick="quickLogin('10001')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold">본부 관리자 (김민수)</button>
+              <button type="button" onclick="quickLogin('20045')" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-bold">지부 조합원 (이영희)</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- 가입신청 폼 -->
+        <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-3">
+          <div>
+            <label for="reg-invite" class="block text-xs font-bold text-slate-700 mb-1">초대코드 <span class="text-rose-500">*</span></label>
+            <input type="text" id="reg-invite" required value="NHIS-DC-21BRANCH"
+              class="w-full px-3.5 py-2 text-sm font-mono border border-slate-300 rounded-xl bg-slate-50" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="reg-type" class="block text-xs font-bold text-slate-700 mb-1">회원 구분</label>
+              <select id="reg-type" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+                <option value="조합원">현직 조합원</option>
+                <option value="퇴직자">퇴직자</option>
+              </select>
+            </div>
+            <div>
+              <label for="reg-branch" class="block text-xs font-bold text-slate-700 mb-1">소속 지부</label>
+              <select id="reg-branch" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white"></select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="reg-empno" class="block text-xs font-bold text-slate-700 mb-1">사번 <span class="text-rose-500">*</span></label>
+              <input type="text" id="reg-empno" required placeholder="사번 입력"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label for="reg-name" class="block text-xs font-bold text-slate-700 mb-1">성명 <span class="text-rose-500">*</span></label>
+              <input type="text" id="reg-name" required placeholder="홍길동"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm rounded-xl transition">
+            가입신청 제출 (관리자 승인 대기)
+          </button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- 모달 4: 일정 등록 -->
-  <div id="schedule-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">본부·지부 일정 등록</h3>
-        <button type="button" onclick="closeScheduleModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <form onsubmit="handleScheduleSubmit(event)" class="space-y-3 text-xs sm:text-sm">
-        <div>
-          <label for="sch-category" class="block text-xs font-bold text-slate-700 mb-1">일정 구분</label>
-          <select id="sch-category" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-bold">
-            <option value="본부회의">본부회의 (운영위·상집 등)</option>
-            <option value="투쟁·집회">투쟁·집회</option>
-            <option value="교육·연수">교육·연수</option>
-            <option value="지부행사">지부행사·기타</option>
-          </select>
-        </div>
-        <div>
-          <label for="sch-title" class="block text-xs font-bold text-slate-700 mb-1">일정명 <span class="text-rose-500">*</span></label>
-          <input type="text" id="sch-title" required placeholder="예: 2026년 12월 정기 운영위원회" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="sch-date" class="block text-xs font-bold text-slate-700 mb-1">일자 <span class="text-rose-500">*</span></label>
-            <input type="date" id="sch-date" required class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-          </div>
-          <div>
-            <label for="sch-time" class="block text-xs font-bold text-slate-700 mb-1">시작 시각</label>
-            <input type="time" id="sch-time" value="14:00" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-          </div>
-        </div>
-        <div>
-          <label for="sch-location" class="block text-xs font-bold text-slate-700 mb-1">장소</label>
-          <input type="text" id="sch-location" placeholder="예: 대전충남본부 회의실" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
-        </div>
-        <div>
-          <label for="sch-desc" class="block text-xs font-bold text-slate-700 mb-1">세부 안내</label>
-          <textarea id="sch-desc" rows="3" placeholder="참석 대상 및 준비사항" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeScheduleModal()" class="px-4 py-2 text-xs font-bold bg-slate-100 rounded-xl">취소</button>
-          <button type="submit" class="px-4 py-2 text-xs font-extrabold bg-emerald-600 text-white rounded-xl">일정 저장</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- 모달 5: 알림함 -->
-  <div id="notif-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-3 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900">내 알림함</h3>
-        <button type="button" onclick="closeNotifModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <div id="notif-list-box" class="space-y-2 text-xs"></div>
-    </div>
-  </div>
-
-  <!-- 모달 6: 관리자 도구 -->
-  <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-5 max-h-[92vh] overflow-y-auto text-xs sm:text-sm">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
-        <div>
-          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">대전충남본부 관리자 도구</h3>
-          <p class="text-xs text-slate-500">가입 승인 · 초대링크 배포 · 직책 명부 관리 · 클라우드 동기화</p>
-        </div>
+  <!-- ==================== 모달 5: 관리자 도구 ==================== -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2">
-          <button type="button" onclick="changeAdminPin()" class="px-3 py-1.5 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl">관리자 비밀번호 변경</button>
-          <button type="button" onclick="closeAdminModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+          <i data-lucide="shield-check" class="w-5 h-5 text-amber-400"></i>
+          <span class="text-sm font-extrabold">본부 관리자 도구 (클라우드 연동 · 회원 승인 · 백업)</span>
         </div>
+        <button type="button" onclick="closeAdminModal()" class="p-1 text-slate-400 hover:text-white rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
-          <p class="text-xs font-extrabold text-emerald-900">조합원·퇴직자 초대 링크</p>
-          <p class="text-[11px] text-emerald-800">초대코드: <strong>NHIS-DC-21BRANCH</strong></p>
-          <button type="button" onclick="copyInviteLink()" class="w-full py-2 text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg">초대 링크 주소 복사</button>
-        </div>
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-          <p class="text-xs font-extrabold text-slate-800">현원 배지 문구 수정</p>
-          <div class="flex gap-1.5">
-            <input type="text" id="admin-member-count-input" class="flex-1 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
-            <button type="button" onclick="saveMemberCountText()" class="px-3 py-1.5 text-xs font-bold bg-slate-900 text-white rounded-lg shrink-0">저장</button>
+      <div class="p-5 space-y-5 overflow-y-auto text-xs sm:text-sm">
+        <!-- 클라우드 동기화 URL 설정 -->
+        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2.5">
+          <h3 class="font-extrabold text-emerald-950 flex items-center gap-1.5">
+            <i data-lucide="cloud" class="w-4 h-4 text-emerald-600"></i>
+            <span>Google Apps Script 클라우드 동기화 URL</span>
+          </h3>
+          <p class="text-xs text-emerald-800">
+            웹 앱 URL을 저장하면 상단 <strong>[동기화]</strong> 버튼이 녹색으로 활성화되며, URL을 비우거나 연결이 끊기면 회색으로 전환됩니다.
+          </p>
+          <div class="flex gap-2">
+            <input type="url" id="admin-webapp-url" placeholder="https://script.google.com/macros/s/.../exec"
+              class="flex-1 px-3 py-2 text-xs font-mono border border-emerald-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="button" onclick="saveWebAppUrl()"
+              class="px-4 py-2 text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition shrink-0">
+              저장
+            </button>
           </div>
         </div>
-        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
-          <p class="text-xs font-extrabold text-amber-950">테스트 계정 빠른 전환</p>
-          <select id="admin-test-account-select" onchange="switchTestAccount(this.value)" class="w-full px-2.5 py-1.5 text-xs border border-amber-300 rounded-lg bg-white font-bold"></select>
-        </div>
-      </div>
 
-      <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <p class="text-xs font-extrabold text-blue-950">Google Apps Script 웹 앱(/exec) 양방향 클라우드 동기화</p>
-          <div class="flex gap-1.5">
-            <button type="button" onclick="syncFromCloud(true)" class="px-3 py-1.5 text-xs font-bold bg-emerald-600 text-white rounded-lg">서버에서 불러오기</button>
-            <button type="button" onclick="pushToCloud(true)" class="px-3 py-1.5 text-xs font-bold bg-blue-600 text-white rounded-lg">서버로 저장하기</button>
-          </div>
-        </div>
-        <div class="flex gap-2">
-          <input type="url" id="admin-webapp-url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 text-xs font-mono border border-blue-300 rounded-xl bg-white" />
-          <button type="button" onclick="saveWebAppUrl()" class="px-4 py-2 text-xs font-extrabold bg-slate-900 text-white rounded-xl shrink-0">URL 저장</button>
-        </div>
-      </div>
-
-      <div class="space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h4 class="text-sm font-extrabold text-slate-900">회원 및 가입신청 관리</h4>
-          <div class="flex gap-1.5">
-            <button type="button" onclick="setAdminMemberFilter('all')" id="adm-mem-all" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-900 text-white">전체</button>
-            <button type="button" onclick="setAdminMemberFilter('pending')" id="adm-mem-pending" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-amber-100 text-amber-900">승인대기만</button>
-          </div>
-        </div>
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
-                <th class="py-2 px-3">구분</th>
-                <th class="py-2 px-3">소속 지부</th>
-                <th class="py-2 px-3">성명 / 사번</th>
-                <th class="py-2 px-3">직책</th>
-                <th class="py-2 px-3">확인 메모</th>
-                <th class="py-2 px-3">상태</th>
-                <th class="py-2 px-3 text-right">관리</th>
-              </tr>
-            </thead>
-            <tbody id="admin-members-tbody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-200">
+        <!-- 가입 승인 대기 목록 -->
         <div class="space-y-2">
-          <h4 class="text-xs font-extrabold text-slate-900">사번-직책 명부 일괄 입력 (엑셀 복사·붙여넣기)</h4>
-          <p class="text-[11px] text-slate-500">형식: <code>사번, 직책, 소속지부, 성명</code> (한 줄에 한 명씩)</p>
-          <textarea id="admin-roster-bulk" rows="4" placeholder="202001, 본부장, 대전지역본부지부, 박본부" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-xl"></textarea>
-          <button type="button" onclick="importBulkRoleRoster()" class="px-4 py-2 text-xs font-extrabold bg-slate-900 text-white rounded-xl">직책 명부 반영하기</button>
+          <h3 class="font-extrabold text-slate-900">회원 승인 관리</h3>
+          <div id="admin-member-list" class="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden bg-white"></div>
         </div>
-        <div class="space-y-2">
-          <h4 class="text-xs font-extrabold text-slate-900">데이터 백업 및 복원 (JSON)</h4>
-          <p class="text-[11px] text-slate-500">게시글, 회원 명단, 일정 전체를 파일로 저장하거나 복구합니다.</p>
-          <div class="flex flex-wrap gap-2 pt-1">
-            <button type="button" onclick="downloadBackupJson()" class="px-4 py-2 text-xs font-extrabold bg-emerald-600 text-white rounded-xl">백업 파일 다운로드</button>
-            <label class="px-4 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl cursor-pointer">
-              백업 파일 불러오기<input type="file" accept=".json" onchange="restoreBackupJson(event)" class="hidden" />
+
+        <!-- 백업 / 복원 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+          <span class="text-xs text-slate-500">커뮤니티 전체 데이터 JSON 백업 및 복원</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="exportCommunityJSON()"
+              class="px-3 py-1.5 text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white rounded-xl">
+              백업 다운로드
+            </button>
+            <label class="px-3 py-1.5 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl cursor-pointer">
+              복원 불러오기
+              <input type="file" accept=".json" onchange="importCommunityJSON(event)" class="hidden" />
             </label>
           </div>
         </div>
@@ -381,105 +484,81 @@
     </div>
   </div>
 
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- 토스트 알림 컨테이너 -->
+  <div id="toast-container" class="fixed bottom-5 inset-x-4 sm:inset-x-auto sm:right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
-    var STORAGE_KEY = 'nhis_dc_community_state_v2';
-    var CURRENT_USER_KEY = 'nhis_dc_community_user_v2';
-    var WEBAPP_URL_KEY = 'nhis_dc_community_webapp_url_v1';
-    var ADMIN_PIN_KEY = 'nhis_dc_comm_admin_pin_v1';
-    var INVITE_CODE = 'NHIS-DC-21BRANCH';
-    var DEFAULT_WEBAPP_URL = '';
+    /**
+     * 건보노조 대충본부 커뮤니티 (2community.html)
+     * - 1system.html과 통일된 2줄 에메랄드 헤더 배지 및 동적 클라우드 동기화 버튼 상태 표시
+     * - 4대 게시판(알립니다, 경조사, Q&A, 일정), 폐쇄형 초대코드 가입·승인, 관리자 도구
+     */
 
-    var BRANCHES = [
-      '계룡지부', '공주지부', '금산지부', '논산지부', '당진지부',
-      '대전동부지부', '대전서부지부', '대전유성지부', '대전중부지부', '대전지역본부지부',
-      '보령지부', '부여지부', '서산지부', '서천지부', '세종지부',
-      '아산지부', '예산지부', '천안지부', '청양지부', '태안지부', '홍성지부'
+    const BAND_POSTS_KEY = 'nhis_dc_band_posts_v1';
+    const BAND_SCHEDULES_KEY = 'nhis_dc_band_schedules_v1';
+    const BAND_MEMBERS_KEY = 'nhis_dc_band_members_v1';
+    const BAND_NOTIFS_KEY = 'nhis_dc_band_notifs_v1';
+    const BAND_SESSION_KEY = 'nhis_dc_band_session_v1';
+    const BAND_WEBAPP_URL_KEY = 'nhis_dc_band_webapp_url_v1';
+    const INVITE_CODE = 'NHIS-DC-21BRANCH';
+
+    const BRANCHES = [
+      '대전충남본부', '대전동부지부', '대전서부지부', '대전유성지부', '대전중부지부',
+      '세종지부', '천안지부', '공주지부', '보령지부', '아산지부', '서산태안지부',
+      '논산지부', '당진지부', '금산지부', '부여지부', '서천지부', '청양지부',
+      '홍성지부', '예산지부', '계룡지부', '대전지역본부지부', '퇴직자동지회'
     ];
 
-    var state = {
-      memberCountInfo: '1,059명(2026년 12월 1일 현재)',
-      roleRoster: {
-        '202001': { role: '본부장', branch: '대전지역본부지부', name: '박본부' },
-        '202002': { role: '사무국장', branch: '대전지역본부지부', name: '강사무' },
-        '202105': { role: '지부장', branch: '천안지부', name: '이지부' }
-      },
-      members: [
-        { id: 'USR-ADMIN-1', memberType: '조합원', branch: '대전지역본부지부', empNo: '202001', name: '박본부', role: '본부장', memo: '대전충남본부 관리자', status: 'approved', isAdmin: true, createdAt: '2026-01-02' },
-        { id: 'USR-MEM-1', memberType: '조합원', branch: '천안지부', empNo: '202105', name: '이지부', role: '지부장', memo: '천안지부 지부장', status: 'approved', isAdmin: false, createdAt: '2026-01-05' },
-        { id: 'USR-PEND-1', memberType: '조합원', branch: '보령지부', empNo: '202312', name: '김신규', role: '조합원', memo: '보령지부 자격징수부 조합원 가입요청', status: 'pending', isAdmin: false, createdAt: '2026-12-10' }
-      ],
-      posts: [
-        { id: 'POST-1', board: 'notice', stage: '1단계', title: '2026년 하반기 대전충남본부 정기 운영위원회 개최 안내', content: '21개 지부 운영위원 및 간부 동지 여러분께 알려드립니다.\n정기 운영위원회 안건 자료를 확인하시고 참석 여부를 회신해 주시기 바랍니다.', authorId: 'USR-ADMIN-1', authorName: '박본부', authorRole: '본부장', authorBranch: '대전지역본부지부', comments: [], createdAt: '2026-12-08 09:30' },
-        { id: 'POST-2', board: 'condolence', subCategory: '기쁜 일', title: '[결혼] 천안지부 조합원 자녀 혼사 안내', content: '천안지부 조합원 동지의 장녀 혼사를 함께 축하해 주시기 바랍니다.\n일시 및 장소는 본문을 참고해 주세요.', authorId: 'USR-MEM-1', authorName: '이지부', authorRole: '지부장', authorBranch: '천안지부', comments: [{ id: 'CMT-1', author: '박본부 (대전지역본부지부)', text: '진심으로 축하드립니다!', createdAt: '2026-12-09 11:20' }], createdAt: '2026-12-09 10:15' },
-        { id: 'POST-3', board: 'qna', title: '하반기 지부 순회 간담회 일정 문의드립니다', content: '서해안 권역 지부 순회 간담회는 언제쯤 진행되는지 궁금합니다.', authorId: 'USR-MEM-1', authorName: '이지부', authorRole: '지부장', authorBranch: '천안지부', isAnonymous: true, isSecret: false, officialAnswer: '12월 셋째 주부터 서산·태안·당진·보령 권역 순회 간담회를 순차적으로 진행할 예정입니다.', answeredBy: '대전충남본부 사무국', answeredAt: '2026-12-10 14:00', comments: [], createdAt: '2026-12-10 10:05' }
-      ],
-      schedules: [
-        { id: 'SCH-1', category: '본부회의', title: '2026년 12월 대전충남본부 정기 운영위원회', date: '2026-12-18', startTime: '14:00', location: '대전충남본부 대회의실', description: '하반기 사업 결산 및 2027년 투쟁·사업계획 심의', author: '박본부' }
-      ],
-      notifications: [],
-      deletedMemberIds: [],
-      deletedPostIds: [],
-      deletedScheduleIds: []
+    const ROLE_ROSTER = {
+      '10001': { role: '본부 사무처장', isAdmin: true },
+      '10002': { role: '본부 조직국장', isAdmin: true },
+      '20045': { role: '대전서부지부 조합원', isAdmin: false }
     };
 
-    var currentUser = null;
-    var activeBoard = 'notice';
-    var activeSubFilter = 'all';
-    var activeDetailPostId = null;
-    var adminMemberFilter = 'all';
-    var isAdminUnlocked = false;
+    let posts = [];
+    let schedules = [];
+    let members = [];
+    let notifications = [];
+    let currentUser = null;
+    let currentBoard = 'notice';
+    let currentSubFilter = 'all';
 
+    document.addEventListener('DOMContentLoaded', () => {
+      initBranchSelect();
+      loadAllData();
+      renderHeaderBars();
+      renderCurrentBoard();
+      renderNotifications();
+      updateBoardBadges();
+      if (window.lucide) lucide.createIcons();
+    });
+
+    /* ==================== 클라우드 동기화 버튼 상태 제어 ==================== */
     function getWebAppUrl() {
-      try {
-        var saved = localStorage.getItem(WEBAPP_URL_KEY);
-        if (saved && saved.trim() !== '') return saved.trim();
-      } catch (e) {}
-      return (DEFAULT_WEBAPP_URL || '').trim();
+      return (localStorage.getItem(BAND_WEBAPP_URL_KEY) || '').trim();
     }
 
-    function getAdminPin() {
-      try {
-        return (localStorage.getItem(ADMIN_PIN_KEY) || '2026').trim();
-      } catch (e) {
-        return '2026';
+    function updateCloudSyncButtonStatus(isConnected) {
+      const btn = document.getElementById('cloud-sync-btn');
+      if (!btn) return;
+      if (isConnected) {
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white border border-transparent rounded-xl transition';
+      } else {
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-300 border border-slate-600 rounded-xl transition';
       }
     }
 
-    function loadState() {
-      try {
-        var raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          var parsed = JSON.parse(raw);
-          state = Object.assign({}, state, parsed);
-          if (!Array.isArray(state.members)) state.members = [];
-          if (!Array.isArray(state.posts)) state.posts = [];
-          if (!Array.isArray(state.schedules)) state.schedules = [];
-          if (!Array.isArray(state.notifications)) state.notifications = [];
-        }
-        var savedUser = localStorage.getItem(CURRENT_USER_KEY);
-        if (savedUser) {
-          var parsedUser = JSON.parse(savedUser);
-          var fresh = state.members.find(function(m) { return m.id === parsedUser.id; });
-          currentUser = fresh || parsedUser;
-        }
-      } catch (e) {}
-    }
+    window.addEventListener('online', () => {
+      updateCloudSyncButtonStatus(Boolean(getWebAppUrl()));
+    });
+    window.addEventListener('offline', () => {
+      updateCloudSyncButtonStatus(false);
+    });
 
-    function saveState(syncRemote) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        if (currentUser) localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(currentUser));
-        else localStorage.removeItem(CURRENT_USER_KEY);
-      } catch (e) {}
-      if (syncRemote && getWebAppUrl()) pushToCloud(false);
-    }
-
-    function pushToCloud(showMsg) {
-      var url = getWebAppUrl();
-      if (!url) {
-        if (showMsg) showToast('관리자 도구에서 Google Apps Script 웹 앱 URL을 먼저 저장해 주세요.', 'info');
+    function pushToCloud() {
+      const url = getWebAppUrl();
+      if (!url || !navigator.onLine) {
+        updateCloudSyncButtonStatus(false);
         return;
       }
       fetch(url, {
@@ -488,833 +567,819 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'save_band_state',
-          state: {
-            roleRoster: state.roleRoster,
-            members: state.members,
-            posts: state.posts,
-            schedules: state.schedules,
-            notifications: state.notifications,
-            memberCountInfo: state.memberCountInfo,
-            deletedMemberIds: state.deletedMemberIds || [],
-            deletedPostIds: state.deletedPostIds || [],
-            deletedScheduleIds: state.deletedScheduleIds || []
-          }
+          state: { members, posts, schedules, notifications }
         })
-      }).then(function() {
-        if (showMsg) showToast('클라우드 서버에 저장되었습니다.', 'success');
-      }).catch(function() {
-        if (showMsg) showToast('서버 전송에 실패했습니다.', 'error');
-      });
+      })
+        .then(() => updateCloudSyncButtonStatus(true))
+        .catch(() => updateCloudSyncButtonStatus(false));
     }
 
-    function syncFromCloud(showMsg) {
-      var url = getWebAppUrl();
+    function syncFromCloud(manual = false) {
+      const url = getWebAppUrl();
       if (!url) {
-        if (showMsg) showToast('관리자 도구에서 웹 앱 URL을 먼저 설정해 주세요.', 'info');
+        updateCloudSyncButtonStatus(false);
+        if (manual) showToast('클라우드 URL이 설정되지 않아 로컬 저장 모드로 동작 중입니다. [관리자]에서 설정해 주세요.', 'info');
         return;
       }
-      fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' })
-        .then(function(res) { return res.json(); })
-        .then(function(data) {
-          if (data && data.state && typeof data.state === 'object') {
-            var remote = data.state;
-            if (remote.roleRoster) state.roleRoster = Object.assign({}, state.roleRoster, remote.roleRoster);
-            if (Array.isArray(remote.members) && remote.members.length > 0) state.members = remote.members;
-            if (Array.isArray(remote.posts) && remote.posts.length > 0) state.posts = remote.posts;
-            if (Array.isArray(remote.schedules) && remote.schedules.length > 0) state.schedules = remote.schedules;
-            if (Array.isArray(remote.notifications)) state.notifications = remote.notifications;
-            if (remote.memberCountInfo) state.memberCountInfo = remote.memberCountInfo;
-            if (currentUser) {
-              var refreshed = state.members.find(function(m) { return m.id === currentUser.id; });
-              if (refreshed) currentUser = refreshed;
-            }
-            saveState(false);
-            renderAll();
-            if (showMsg) showToast('최신 커뮤니티 데이터를 동기화했습니다.', 'success');
+      if (!navigator.onLine) {
+        updateCloudSyncButtonStatus(false);
+        if (manual) showToast('오프라인 상태입니다. 네트워크 연결을 확인해 주세요.', 'error');
+        return;
+      }
+      fetch(url + '?action=get_band_state')
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.state) {
+            if (Array.isArray(data.state.posts)) posts = data.state.posts;
+            if (Array.isArray(data.state.schedules)) schedules = data.state.schedules;
+            if (Array.isArray(data.state.members)) members = data.state.members;
+            if (Array.isArray(data.state.notifications)) notifications = data.state.notifications;
+            saveLocalAll();
+            renderCurrentBoard();
+            updateBoardBadges();
+            renderNotifications();
           }
+          updateCloudSyncButtonStatus(true);
+          if (manual) showToast('클라우드 동기화가 완료되었습니다.', 'success');
         })
-        .catch(function() {
-          if (showMsg) showToast('클라우드 동기화에 실패했습니다.', 'error');
+        .catch(() => {
+          updateCloudSyncButtonStatus(false);
+          if (manual) showToast('클라우드 연결에 실패했습니다. URL 또는 네트워크를 확인해 주세요.', 'error');
         });
     }
 
-    function hasValidInviteParam() {
+    /* ==================== 데이터 초기화 및 저장 ==================== */
+    function initBranchSelect() {
+      const sel = document.getElementById('reg-branch');
+      if (!sel) return;
+      sel.innerHTML = BRANCHES.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+    }
+
+    function loadAllData() {
       try {
-        var params = new URLSearchParams(window.location.search);
-        return params.get('invite') === INVITE_CODE;
+        const rawPosts = localStorage.getItem(BAND_POSTS_KEY);
+        posts = rawPosts ? JSON.parse(rawPosts) : [
+          {
+            id: 'POST-2026-001',
+            board: 'notice',
+            step1: '본부 알림',
+            step2: '회의결과',
+            title: '[운영위원회] 2026년 제3차 대전충남본부 운영위원회 결과 공유',
+            content: '■ 일시: 2026-04-15 14:00~16:30\n■ 장소: 대충본부 대회의실\n■ 주요 의결사항:\n1. 하반기 21개 지부순방 및 조합원 교육 일정 확정\n2. 한마음 대동제 추진위원회 구성 원안 가결',
+            authorId: 'MEM-ADMIN-01',
+            authorName: '김민수',
+            authorBranch: '대전충남본부',
+            authorRole: '본부 사무처장',
+            isAnonymous: false,
+            isSecret: false,
+            comments: [
+              { id: 'CMT-1', authorName: '이영희', authorBranch: '대전서부지부', text: '신속한 회의 결과 공유 감사합니다!', createdAt: '04.16 09:20' }
+            ],
+            createdAt: '04.15 17:10'
+          },
+          {
+            id: 'POST-2026-002',
+            board: 'notice',
+            step1: '본조 지침',
+            step2: '일반안내',
+            title: '하절기 현장 안전보건 점검 및 보호물품 지급 안내',
+            content: '각 지부에서는 하절기 폭염 대비 현장 점검표를 작성하시어 본부로 회신해 주시기 바랍니다.',
+            authorId: 'MEM-ADMIN-02',
+            authorName: '박정훈',
+            authorBranch: '대전충남본부',
+            authorRole: '본부 조직국장',
+            isAnonymous: false,
+            isSecret: false,
+            comments: [],
+            createdAt: '04.18 11:00'
+          },
+          {
+            id: 'POST-2026-003',
+            board: 'event',
+            step1: '기쁜 일',
+            step2: '',
+            title: '[축하] 대전서부지부 홍길동 조합원 자녀 출산 소식',
+            content: '대전서부지부 홍길동 동지의 건강한 둘째 출산을 진심으로 축하드립니다!',
+            authorId: 'MEM-USER-01',
+            authorName: '이영희',
+            authorBranch: '대전서부지부',
+            authorRole: '조합원',
+            isAnonymous: false,
+            isSecret: false,
+            comments: [
+              { id: 'CMT-2', authorName: '김민수', authorBranch: '대전충남본부', text: '진심으로 축하드립니다! 산모와 아기 모두 건강하길 바랍니다.', createdAt: '04.19 10:05' }
+            ],
+            createdAt: '04.19 09:30'
+          },
+          {
+            id: 'POST-2026-004',
+            board: 'qna',
+            step1: '질문',
+            step2: '',
+            title: '하반기 조합원 교육 신청은 지부별로 취합하나요?',
+            content: '개별 신청인지 지부 총무님을 통해 일괄 취합하는지 궁금합니다.',
+            authorId: 'MEM-USER-01',
+            authorName: '익명 질문자',
+            authorBranch: '비공개',
+            authorRole: '조합원',
+            isAnonymous: true,
+            isSecret: false,
+            comments: [
+              { id: 'CMT-3', authorName: '김민수 (본부 답변)', authorBranch: '대전충남본부', text: '각 지부별로 1차 취합 후 본부로 전달해 주시면 됩니다. 추후 공문으로 상세 안내드리겠습니다.', createdAt: '04.20 14:12' }
+            ],
+            createdAt: '04.20 13:40'
+          }
+        ];
+
+        const rawSchedules = localStorage.getItem(BAND_SCHEDULES_KEY);
+        schedules = rawSchedules ? JSON.parse(rawSchedules) : [
+          {
+            id: 'SCH-2026-001',
+            category: '본부 회의',
+            title: '2026년 제4차 대전충남본부 운영위원회',
+            date: '2026-05-08',
+            startTime: '14:00',
+            endTime: '16:30',
+            location: '대전충남본부 대회의실',
+            description: '하반기 지부순방 세부 일정 및 노동안전 점검 안건 심의',
+            author: '김민수'
+          },
+          {
+            id: 'SCH-2026-002',
+            category: '집회·대동제·행사',
+            title: '대전충남본부 조합원 한마음 대동제',
+            date: '2026-05-23',
+            startTime: '10:00',
+            endTime: '17:00',
+            location: '대전 한밭종합운동장 보조경기장',
+            description: '21개 지부 조합원 및 가족 동반 행사',
+            author: '박정훈'
+          }
+        ];
+
+        const rawMembers = localStorage.getItem(BAND_MEMBERS_KEY);
+        members = rawMembers ? JSON.parse(rawMembers) : [
+          { id: 'MEM-ADMIN-01', empNo: '10001', name: '김민수', branch: '대전충남본부', role: '본부 사무처장', type: '조합원', status: 'approved', isAdmin: true },
+          { id: 'MEM-USER-01', empNo: '20045', name: '이영희', branch: '대전서부지부', role: '조합원', type: '조합원', status: 'approved', isAdmin: false },
+          { id: 'MEM-PEND-01', empNo: '20188', name: '최철수', branch: '천안지부', role: '조합원', type: '조합원', status: 'pending', isAdmin: false }
+        ];
+
+        const rawNotifs = localStorage.getItem(BAND_NOTIFS_KEY);
+        notifications = rawNotifs ? JSON.parse(rawNotifs) : [
+          { id: 'NTF-1', label: '알립니다', message: '대전충남본부 커뮤니티에 오신 것을 환영합니다.', read: false, createdAt: '오늘' }
+        ];
+
+        const rawSession = localStorage.getItem(BAND_SESSION_KEY);
+        currentUser = rawSession ? JSON.parse(rawSession) : null;
       } catch (e) {
-        return false;
+        console.error(e);
       }
     }
 
-    function populateBranchSelect() {
-      var joinBranch = document.getElementById('join-branch');
-      if (!joinBranch) return;
-      joinBranch.innerHTML =
-        '<option value="" disabled selected>지부선택</option>' +
-        BRANCHES.map(function(b) { return '<option value="' + escapeHtml(b) + '">' + escapeHtml(b) + '</option>'; }).join('');
+    function saveLocalAll() {
+      localStorage.setItem(BAND_POSTS_KEY, JSON.stringify(posts));
+      localStorage.setItem(BAND_SCHEDULES_KEY, JSON.stringify(schedules));
+      localStorage.setItem(BAND_MEMBERS_KEY, JSON.stringify(members));
+      localStorage.setItem(BAND_NOTIFS_KEY, JSON.stringify(notifications));
     }
 
-    function openJoinModal(defaultTab) {
-      populateBranchSelect();
-      var invited = hasValidInviteParam();
-      var infoBox = document.getElementById('invite-check-box');
-      var codeInput = document.getElementById('reg-invite-code');
-      if (invited) {
-        infoBox.textContent = '초대 링크 인증이 완료되었습니다. 아래 정보를 입력해 가입신청을 완료해 주세요.';
-        if (codeInput) codeInput.value = INVITE_CODE;
+    /* ==================== 헤더 및 상태바 렌더링 ==================== */
+    function renderHeaderBars() {
+      updateCloudSyncButtonStatus(Boolean(getWebAppUrl()) && navigator.onLine);
+
+      const authBtn = document.getElementById('header-auth-btn');
+      const statusText = document.getElementById('user-status-text');
+
+      if (currentUser) {
+        authBtn.innerHTML = '<i data-lucide="log-out" class="w-3.5 h-3.5"></i><span>로그아웃</span>';
+        authBtn.onclick = handleLogout;
+        statusText.innerHTML = `<span class="text-emerald-400 font-bold">${escapeHtml(currentUser.name)}</span> (${escapeHtml(currentUser.branch)} · ${escapeHtml(currentUser.role)})님으로 접속 중입니다.`;
       } else {
-        infoBox.textContent = '초대받은 조합원 및 퇴직자 전용 공간입니다. 안내받으신 초대코드를 입력해 주세요.';
-        if (codeInput) codeInput.value = '';
+        authBtn.innerHTML = '<i data-lucide="user-plus" class="w-3.5 h-3.5"></i><span>가입신청 / 로그인</span>';
+        authBtn.onclick = () => openJoinModal('register');
+        statusText.textContent = '로그인하지 않았습니다. 초대 링크를 통해 가입신청 또는 로그인해 주세요.';
       }
-      switchAuthTab(defaultTab || 'register');
-      document.getElementById('join-modal').classList.remove('hidden');
-      refreshIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
-    function closeJoinModal() {
-      var el = document.getElementById('join-modal');
-      if (el) el.classList.add('hidden');
+    function updateBoardBadges() {
+      document.getElementById('badge-notice').textContent = posts.filter(p => p.board === 'notice').length;
+      document.getElementById('badge-event').textContent = posts.filter(p => p.board === 'event').length;
+      document.getElementById('badge-qna').textContent = posts.filter(p => p.board === 'qna').length;
+      document.getElementById('badge-schedule').textContent = schedules.length;
     }
 
-    function switchAuthTab(tab) {
-      var isReg = (tab === 'register');
-      document.getElementById('register-form').classList.toggle('hidden', !isReg);
-      document.getElementById('login-form').classList.toggle('hidden', isReg);
-      document.getElementById('auth-tab-register').className = isReg ? 'py-2 rounded-lg bg-white text-slate-900 shadow-2xs' : 'py-2 rounded-lg text-slate-600';
-      document.getElementById('auth-tab-login').className = !isReg ? 'py-2 rounded-lg bg-white text-slate-900 shadow-2xs' : 'py-2 rounded-lg text-slate-600';
-    }
+    /* ==================== 게시판 전환 및 렌더링 ==================== */
+    function switchBoard(boardKey) {
+      currentBoard = boardKey;
+      currentSubFilter = 'all';
 
-    function autoDetectRoleByEmpNo(empNoRaw) {
-      var empNo = String(empNoRaw || '').trim();
-      var roleInp = document.getElementById('reg-role');
-      var hintEl = document.getElementById('role-detect-hint');
-      var branchSel = document.getElementById('join-branch');
-      var nameInp = document.getElementById('reg-name');
-      if (!roleInp || !hintEl) return;
-
-      var found = state.roleRoster && state.roleRoster[empNo];
-      if (found) {
-        var roleName = typeof found === 'string' ? found : (found.role || '조합원');
-        roleInp.value = roleName;
-        if (typeof found === 'object') {
-          if (found.branch && BRANCHES.indexOf(found.branch) >= 0 && branchSel) branchSel.value = found.branch;
-          if (found.name && nameInp && !nameInp.value.trim()) nameInp.value = found.name;
-        }
-        hintEl.textContent = '명부 확인됨: ' + roleName + ' 직책이 자동 반영되었습니다.';
-        hintEl.classList.remove('hidden');
-      } else {
-        roleInp.value = '조합원';
-        hintEl.classList.add('hidden');
-      }
-    }
-
-    function handleRegisterSubmit(event) {
-      event.preventDefault();
-      var codeEl = document.getElementById('reg-invite-code');
-      var code = (codeEl ? codeEl.value : '').trim();
-      if (!hasValidInviteParam() && code !== INVITE_CODE) {
-        showToast('유효한 초대코드(NHIS-DC-21BRANCH)를 입력해 주세요.', 'error');
-        return;
-      }
-      var memberType = document.getElementById('reg-member-type').value;
-      var branch = document.getElementById('join-branch').value;
-      var empNo = document.getElementById('reg-empno').value.trim();
-      var name = document.getElementById('reg-name').value.trim();
-      var role = document.getElementById('reg-role').value.trim() || '조합원';
-      var memo = document.getElementById('reg-memo').value.trim();
-
-      if (!branch) { showToast('소속 지부를 선택해 주세요.', 'error'); return; }
-      if (!name) return;
-
-      var newMember = {
-        id: 'USR-' + Date.now(),
-        memberType: memberType,
-        branch: branch,
-        empNo: empNo,
-        name: name,
-        role: role,
-        memo: memo,
-        status: 'pending',
-        isAdmin: false,
-        createdAt: new Date().toISOString().split('T')[0]
-      };
-      state.members.unshift(newMember);
-      currentUser = newMember;
-      saveState(true);
-      closeJoinModal();
-      renderAll();
-      showToast('가입신청이 접수되었습니다. 본부 관리자 승인 후 활동이 가능합니다.', 'success');
-    }
-
-    function handleLoginSubmit(event) {
-      event.preventDefault();
-      var name = document.getElementById('login-name').value.trim();
-      var empNo = document.getElementById('login-empno').value.trim();
-      var matched = state.members.find(function(m) {
-        return m.name === name && (!empNo || String(m.empNo || '') === empNo);
-      });
-      if (!matched) {
-        showToast('일치하는 회원 정보가 없습니다. 먼저 신규 가입신청을 진행해 주세요.', 'error');
-        return;
-      }
-      currentUser = matched;
-      saveState(false);
-      closeJoinModal();
-      renderAll();
-      showToast(matched.name + ' (' + matched.branch + ') 님 환영합니다.', 'success');
-    }
-
-    function logoutUser() {
-      currentUser = null;
-      saveState(false);
-      renderAll();
-      showToast('로그아웃되었습니다.', 'info');
-    }
-
-    function isApprovedMember() { return !!(currentUser && currentUser.status === 'approved'); }
-    function isAdminUser() { return !!(currentUser && (currentUser.isAdmin || currentUser.role === '본부장' || currentUser.role === '사무국장')); }
-
-    function switchBoard(board) {
-      activeBoard = board;
-      activeSubFilter = 'all';
-      ['notice', 'condolence', 'qna', 'schedule'].forEach(function(b) {
-        var btn = document.getElementById('tab-' + b);
+      ['notice', 'event', 'qna', 'schedule'].forEach(key => {
+        const btn = document.getElementById(`tab-btn-${key}`);
         if (!btn) return;
-        btn.className = b === board
-          ? 'py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-white flex items-center justify-center gap-1.5 transition'
-          : 'py-2.5 px-2 sm:px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5 transition';
+        if (key === boardKey) {
+          btn.className = 'flex-1 min-w-[100px] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 text-white shadow-xs transition';
+        } else {
+          btn.className = 'flex-1 min-w-[100px] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition';
+        }
       });
-      renderFilterButtons();
-      renderActiveBoard();
-      refreshIcons();
+
+      const isSched = boardKey === 'schedule';
+      document.getElementById('board-toolbar').classList.toggle('hidden', isSched);
+      document.getElementById('post-list-section').classList.toggle('hidden', isSched);
+      document.getElementById('schedule-section').classList.toggle('hidden', !isSched);
+
+      renderCurrentBoard();
+      if (window.lucide) lucide.createIcons();
     }
 
-    function setSubFilter(val) {
-      activeSubFilter = val;
-      renderFilterButtons();
-      renderActiveBoard();
-    }
-
-    function renderFilterButtons() {
-      var area = document.getElementById('board-filter-area');
-      var writeBtn = document.getElementById('btn-new-entry');
-      if (!area) return;
-
-      var filters = [{ key: 'all', label: '전체' }];
-      if (activeBoard === 'notice') {
-        filters = [{ key: 'all', label: '전체 공지' }, { key: '1단계', label: '1단계' }, { key: '2단계', label: '2단계' }];
-        if (writeBtn) writeBtn.textContent = '+ 공지 작성';
-      } else if (activeBoard === 'condolence') {
-        filters = [{ key: 'all', label: '전체 경조사' }, { key: '기쁜 일', label: '기쁜 일' }, { key: '슬픈 일', label: '슬픈 일' }];
-        if (writeBtn) writeBtn.textContent = '+ 경조사 등록';
-      } else if (activeBoard === 'qna') {
-        filters = [{ key: 'all', label: '전체 질문' }, { key: 'waiting', label: '답변 대기' }, { key: 'answered', label: '답변 완료' }];
-        if (writeBtn) writeBtn.textContent = '+ 질문하기';
-      } else if (activeBoard === 'schedule') {
-        filters = [{ key: 'all', label: '전체 일정' }, { key: '본부회의', label: '본부회의' }, { key: '투쟁·집회', label: '투쟁·집회' }, { key: '교육·연수', label: '교육·연수' }];
-        if (writeBtn) writeBtn.textContent = '+ 일정 등록';
-      }
-
-      area.innerHTML = filters.map(function(f) {
-        var active = activeSubFilter === f.key;
-        return '<button type="button" onclick="setSubFilter(\'' + f.key + '\')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ' + (active ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200') + '">' + escapeHtml(f.label) + '</button>';
-      }).join('');
-    }
-
-    function renderActiveBoard() {
-      var container = document.getElementById('board-content-area');
+    function renderSubFilterChips() {
+      const container = document.getElementById('sub-filter-chips');
       if (!container) return;
-      var searchEl = document.getElementById('board-search-input');
-      var q = (searchEl ? searchEl.value : '').trim().toLowerCase();
-
-      if (activeBoard === 'schedule') {
-        var list = (state.schedules || []).filter(function(s) {
-          if (activeSubFilter !== 'all' && s.category !== activeSubFilter) return false;
-          if (!q) return true;
-          return [s.title, s.location, s.description, s.category].join(' ').toLowerCase().indexOf(q) >= 0;
-        });
-        if (list.length === 0) {
-          container.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-xs text-slate-400">등록된 일정이 없습니다.</div>';
-          return;
-        }
-        container.innerHTML = list.map(function(s) {
-          return '<div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
-            '<div class="space-y-1">' +
-              '<div class="flex items-center gap-2 flex-wrap">' +
-                '<span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-blue-100 text-blue-800">' + escapeHtml(s.category || '본부일정') + '</span>' +
-                '<span class="text-xs font-extrabold text-emerald-700">' + escapeHtml(s.date) + ' ' + escapeHtml(s.startTime || '') + '</span>' +
-                (s.location ? '<span class="text-xs text-slate-500">· ' + escapeHtml(s.location) + '</span>' : '') +
-              '</div>' +
-              '<h3 class="text-sm sm:text-base font-extrabold text-slate-900">' + escapeHtml(s.title) + '</h3>' +
-              (s.description ? '<p class="text-xs text-slate-600">' + escapeHtml(s.description) + '</p>' : '') +
-            '</div>' +
-            '<div class="flex flex-wrap items-center gap-1.5 shrink-0">' +
-              '<a href="' + buildGoogleCalendarUrl(s) + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 transition">Google 캘린더</a>' +
-              '<button type="button" onclick="downloadScheduleIcs(\'' + s.id + '\')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">.ics 저장</button>' +
-              (isAdminUser() ? '<button type="button" onclick="deleteSchedule(\'' + s.id + '\')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50">삭제</button>' : '') +
-            '</div>' +
-          '</div>';
-        }).join('');
-        return;
+      let options = [{ key: 'all', label: '전체' }];
+      if (currentBoard === 'notice') {
+        options.push({ key: '본부 알림', label: '본부 알림' }, { key: '본조 알림', label: '본조 알림' }, { key: '본조 지침', label: '본조 지침' });
+      } else if (currentBoard === 'event') {
+        options.push({ key: '기쁜 일', label: '기쁜 일' }, { key: '슬픈 일', label: '슬픈 일' });
+      } else if (currentBoard === 'qna') {
+        options.push({ key: 'unanswered', label: '답변 대기' }, { key: 'answered', label: '답변 완료' });
       }
 
-      var posts = (state.posts || []).filter(function(p) {
-        if (p.board !== activeBoard) return false;
-        if (activeBoard === 'notice' && activeSubFilter !== 'all' && p.stage !== activeSubFilter) return false;
-        if (activeBoard === 'condolence' && activeSubFilter !== 'all') {
-          var norm = (p.subCategory === '결혼' || p.subCategory === '기타 경사') ? '기쁜 일' : (p.subCategory === '부고' ? '슬픈 일' : p.subCategory);
-          if (norm !== activeSubFilter) return false;
+      container.innerHTML = options.map(opt => `
+        <button type="button" onclick="setSubFilter('${opt.key}')"
+          class="px-3 py-1.5 text-xs font-bold rounded-lg transition ${currentSubFilter === opt.key ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+          ${escapeHtml(opt.label)}
+        </button>
+      `).join('');
+    }
+
+    function setSubFilter(key) {
+      currentSubFilter = key;
+      renderCurrentBoard();
+    }
+
+    function renderCurrentBoard() {
+      if (currentBoard === 'schedule') {
+        renderSchedules();
+        return;
+      }
+      renderSubFilterChips();
+
+      const container = document.getElementById('post-list-section');
+      const query = (document.getElementById('board-search-input')?.value || '').trim().toLowerCase();
+
+      const filtered = posts.filter(p => {
+        if (p.board !== currentBoard) return false;
+        if (currentSubFilter !== 'all') {
+          if (currentBoard === 'qna') {
+            const hasAns = (p.comments || []).length > 0;
+            if (currentSubFilter === 'answered' && !hasAns) return false;
+            if (currentSubFilter === 'unanswered' && hasAns) return false;
+          } else if (p.step1 !== currentSubFilter) {
+            return false;
+          }
         }
-        if (activeBoard === 'qna' && activeSubFilter !== 'all') {
-          var answered = !!(p.officialAnswer && p.officialAnswer.trim());
-          if (activeSubFilter === 'waiting' && answered) return false;
-          if (activeSubFilter === 'answered' && !answered) return false;
+        if (query) {
+          const hay = [p.title, p.content, p.authorName, p.authorBranch, p.step1, p.step2].join(' ').toLowerCase();
+          if (!hay.includes(query)) return false;
         }
-        if (!q) return true;
-        return [p.title, p.content, p.authorBranch, p.authorName].join(' ').toLowerCase().indexOf(q) >= 0;
+        return true;
       });
 
-      if (posts.length === 0) {
-        container.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-xs text-slate-400">등록된 게시글이 없습니다.</div>';
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">등록된 게시글이 없습니다.</div>`;
         return;
       }
 
-      container.innerHTML = posts.map(function(p) {
-        var canRead = !p.isSecret || isAdminUser() || (currentUser && currentUser.id === p.authorId);
-        var authorDisplay = p.isAnonymous ? ('익명 (' + escapeHtml(p.authorBranch || '조합원') + ')') : (escapeHtml(p.authorName) + ' · ' + escapeHtml(p.authorRole || '') + ' (' + escapeHtml(p.authorBranch || '') + ')');
-        var badgeHtml = '';
-        if (p.board === 'notice') {
-          badgeHtml = '<span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold ' + (p.stage === '1단계' ? 'bg-rose-100 text-rose-800' : 'bg-blue-100 text-blue-800') + '">' + escapeHtml(p.stage || '1단계') + '</span>';
-        } else if (p.board === 'condolence') {
-          var isHappy = (p.subCategory === '기쁜 일' || p.subCategory === '결혼' || p.subCategory === '기타 경사');
-          badgeHtml = '<span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold ' + (isHappy ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-800') + '">' + escapeHtml(p.subCategory || '경조사') + '</span>';
-        } else if (p.board === 'qna') {
-          var ans = !!(p.officialAnswer && p.officialAnswer.trim());
-          badgeHtml = '<span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold ' + (ans ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900') + '">' + (ans ? '답변완료' : '답변대기') + '</span>';
-          if (p.isSecret) badgeHtml += ' <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-800 text-white">비밀글</span>';
-        }
+      container.innerHTML = filtered.map(p => {
+        const canViewSecret = !p.isSecret || (currentUser && (currentUser.isAdmin || currentUser.id === p.authorId));
+        const badgeHtml = p.board === 'notice'
+          ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-emerald-100 text-emerald-800">${escapeHtml(p.step1)}</span>
+             ${p.step2 ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-slate-100 text-slate-700">${escapeHtml(p.step2)}</span>` : ''}`
+          : p.board === 'event'
+          ? `<span class="px-2 py-0.5 text-[11px] font-bold rounded-md ${p.step1 === '기쁜 일' ? 'bg-rose-100 text-rose-700' : 'bg-slate-200 text-slate-800'}">${escapeHtml(p.step1)}</span>`
+          : `<span class="px-2 py-0.5 text-[11px] font-bold rounded-md ${(p.comments || []).length > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${(p.comments || []).length > 0 ? '답변완료' : '답변대기'}</span>`;
 
-        return '<article onclick="openPostDetail(\'' + p.id + '\')" class="bg-white rounded-2xl border border-slate-200 hover:border-emerald-400 p-4 sm:p-5 shadow-xs cursor-pointer transition space-y-1.5">' +
-          '<div class="flex items-center justify-between gap-2">' +
-            '<div class="flex items-center gap-1.5 flex-wrap">' + badgeHtml + '<span class="text-xs text-slate-500">' + authorDisplay + '</span></div>' +
-            '<span class="text-[11px] text-slate-400 shrink-0">' + escapeHtml(p.createdAt || '') + '</span>' +
-          '</div>' +
-          '<h3 class="text-sm sm:text-base font-extrabold text-slate-900">' + (canRead ? escapeHtml(p.title) : '비밀글입니다. (작성자 및 본부 관리자만 열람 가능)') + '</h3>' +
-          '<p class="text-xs text-slate-600 line-clamp-2">' + (canRead ? escapeHtml(p.content) : '비밀글로 보호된 문의입니다.') + '</p>' +
-          '<div class="pt-1 flex items-center gap-3 text-[11px] text-slate-400 font-bold"><span>댓글 ' + (p.comments || []).length + '</span></div>' +
-        '</article>';
+        return `
+          <article onclick="openDetailModal('${p.id}')"
+            class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs hover:border-emerald-300 cursor-pointer transition space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                ${badgeHtml}
+                ${p.isSecret ? '<span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-slate-800 text-white">비밀글</span>' : ''}
+              </div>
+              <span class="text-xs text-slate-400">${escapeHtml(p.createdAt)}</span>
+            </div>
+
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">
+              ${canViewSecret ? escapeHtml(p.title) : '🔒 비밀글입니다. (작성자와 본부 관리자만 열람 가능)'}
+            </h3>
+
+            ${canViewSecret ? `<p class="text-xs sm:text-sm text-slate-600 line-clamp-2 whitespace-pre-line">${escapeHtml(p.content)}</p>` : ''}
+
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span>${p.isAnonymous ? '익명' : `${escapeHtml(p.authorName)} · ${escapeHtml(p.authorBranch)}`}</span>
+              <span class="inline-flex items-center gap-1 font-bold text-slate-600">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> ${(p.comments || []).length}
+              </span>
+            </div>
+          </article>
+        `;
       }).join('');
+      if (window.lucide) lucide.createIcons();
     }
 
-    function handleNewEntryClick() {
-      if (!currentUser) {
-        showToast('먼저 가입신청 또는 로그인을 진행해 주세요.', 'info');
-        openJoinModal('register');
-        return;
-      }
-      if (!isApprovedMember()) {
-        showToast('본부 관리자 가입 승인 완료 후 글을 작성할 수 있습니다.', 'error');
-        return;
-      }
-      if (activeBoard === 'schedule') {
-        document.getElementById('sch-date').value = new Date().toISOString().split('T')[0];
-        document.getElementById('schedule-modal').classList.remove('hidden');
-        refreshIcons();
-        return;
-      }
-      document.getElementById('post-form').reset();
-      document.getElementById('post-stage-wrap').classList.toggle('hidden', activeBoard !== 'notice');
-      document.getElementById('post-condolence-wrap').classList.toggle('hidden', activeBoard !== 'condolence');
-      document.getElementById('post-qna-options').classList.toggle('hidden', activeBoard !== 'qna');
-      var titles = { notice: '알립니다 공지 작성', condolence: '경조사 소식 등록', qna: 'Q&A 질문 등록' };
-      document.getElementById('post-modal-title').textContent = titles[activeBoard] || '새 글 작성';
-      document.getElementById('post-modal').classList.remove('hidden');
-      refreshIcons();
+    /* ==================== 글쓰기 & 상세 모달 ==================== */
+    function openWriteModal() {
+      document.getElementById('write-board').value = currentBoard === 'schedule' ? 'notice' : currentBoard;
+      updateWriteFormFields();
+      document.getElementById('write-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
     }
 
-    function closePostModal() { var el = document.getElementById('post-modal'); if (el) el.classList.add('hidden'); }
+    function closeWriteModal() {
+      document.getElementById('write-modal').classList.add('hidden');
+    }
+
+    function updateWriteFormFields() {
+      const board = document.getElementById('write-board').value;
+      const subWrap = document.getElementById('write-subcat-wrap');
+      const subLabel = document.getElementById('write-subcat-label');
+      const subSel = document.getElementById('write-subcat');
+      const step2Wrap = document.getElementById('write-step2-wrap');
+      const qnaOpts = document.getElementById('write-qna-options');
+
+      if (board === 'notice') {
+        subWrap.classList.remove('hidden');
+        step2Wrap.classList.remove('hidden');
+        qnaOpts.classList.add('hidden');
+        subLabel.textContent = '1단계 구분';
+        subSel.innerHTML = '<option value="본부 알림">본부 알림</option><option value="본조 알림">본조 알림</option><option value="본조 지침">본조 지침</option>';
+      } else if (board === 'event') {
+        subWrap.classList.remove('hidden');
+        step2Wrap.classList.add('hidden');
+        qnaOpts.classList.add('hidden');
+        subLabel.textContent = '경조사 구분';
+        subSel.innerHTML = '<option value="기쁜 일">기쁜 일 (결혼·출산 등)</option><option value="슬픈 일">슬픈 일 (부고·조의)</option>';
+      } else {
+        subWrap.classList.add('hidden');
+        step2Wrap.classList.add('hidden');
+        qnaOpts.classList.remove('hidden');
+      }
+    }
 
     function handlePostSubmit(event) {
       event.preventDefault();
-      if (!isApprovedMember()) return;
-      var title = document.getElementById('post-title').value.trim();
-      var content = document.getElementById('post-content').value.trim();
-      if (!title || !content) return;
+      const board = document.getElementById('write-board').value;
+      const step1 = board === 'qna' ? '질문' : document.getElementById('write-subcat').value;
+      const step2 = board === 'notice' ? document.getElementById('write-step2').value : '';
+      const title = document.getElementById('write-title').value.trim();
+      const content = document.getElementById('write-content').value.trim();
+      const isAnonymous = board === 'qna' && document.getElementById('write-anonymous').checked;
+      const isSecret = board === 'qna' && document.getElementById('write-secret').checked;
 
-      var nowStr = new Date().toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
-      state.posts.unshift({
+      const authorName = isAnonymous ? '익명 질문자' : (currentUser ? currentUser.name : '방문 조합원');
+      const authorBranch = isAnonymous ? '비공개' : (currentUser ? currentUser.branch : '대전충남본부');
+      const nowStr = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+      posts.unshift({
         id: 'POST-' + Date.now(),
-        board: activeBoard,
-        stage: activeBoard === 'notice' ? document.getElementById('post-stage').value : '',
-        subCategory: activeBoard === 'condolence' ? document.getElementById('post-condolence-type').value : '',
-        isAnonymous: activeBoard === 'qna' ? document.getElementById('post-is-anonymous').checked : false,
-        isSecret: activeBoard === 'qna' ? document.getElementById('post-is-secret').checked : false,
-        title: title,
-        content: content,
-        authorId: currentUser.id,
-        authorName: currentUser.name,
-        authorRole: currentUser.role,
-        authorBranch: currentUser.branch,
-        authorEmpNo: currentUser.empNo || '',
-        officialAnswer: '',
+        board,
+        step1,
+        step2,
+        title,
+        content,
+        authorId: currentUser ? currentUser.id : 'GUEST',
+        authorName,
+        authorBranch,
+        authorRole: currentUser ? currentUser.role : '조합원',
+        isAnonymous,
+        isSecret,
         comments: [],
         createdAt: nowStr
       });
-      saveState(true);
-      closePostModal();
-      renderActiveBoard();
+
+      notifications.unshift({
+        id: 'NTF-' + Date.now(),
+        label: board === 'notice' ? '알립니다' : board === 'event' ? '경조사' : 'Q&A',
+        message: `새 글 "${title}"이 등록되었습니다.`,
+        read: false,
+        createdAt: nowStr
+      });
+
+      saveLocalAll();
+      pushToCloud();
+      document.getElementById('write-form').reset();
+      closeWriteModal();
+      switchBoard(board);
+      updateBoardBadges();
+      renderNotifications();
       showToast('게시글이 등록되었습니다.', 'success');
     }
 
-    function openPostDetail(postId) {
-      var p = state.posts.find(function(item) { return item.id === postId; });
+    function openDetailModal(postId) {
+      const p = posts.find(x => x.id === postId);
       if (!p) return;
-      var canRead = !p.isSecret || isAdminUser() || (currentUser && currentUser.id === p.authorId);
-      if (!canRead) { showToast('비밀글은 작성자와 본부 관리자만 열람할 수 있습니다.', 'error'); return; }
-      activeDetailPostId = postId;
-      var authorDisplay = p.isAnonymous ? ('익명 (' + escapeHtml(p.authorBranch || '조합원') + ')') : (escapeHtml(p.authorName) + ' · ' + escapeHtml(p.authorRole || '') + ' (' + escapeHtml(p.authorBranch || '') + ')');
-      var canDelete = isAdminUser() || (currentUser && currentUser.id === p.authorId);
-
-      document.getElementById('detail-header-meta').innerHTML =
-        '<div class="flex items-center gap-2 flex-wrap">' +
-          '<span class="text-xs font-bold text-emerald-700">' + authorDisplay + '</span>' +
-          '<span class="text-xs text-slate-400">· ' + escapeHtml(p.createdAt || '') + '</span>' +
-          (canDelete ? '<button type="button" onclick="deletePost(\'' + p.id + '\')" class="text-xs font-bold text-rose-600 hover:underline ml-2">글 삭제</button>' : '') +
-        '</div>' +
-        '<h3 class="text-base sm:text-lg font-extrabold text-slate-900">' + escapeHtml(p.title) + '</h3>';
-      document.getElementById('detail-body-content').textContent = p.content;
-
-      var ansBox = document.getElementById('detail-official-answer-box');
-      if (p.board === 'qna') {
-        ansBox.classList.remove('hidden');
-        ansBox.innerHTML =
-          (p.officialAnswer
-            ? '<div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1"><p class="text-xs font-extrabold text-emerald-900">본부 공식 답변 (' + escapeHtml(p.answeredBy || '대전충남본부') + ' · ' + escapeHtml(p.answeredAt || '') + ')</p><p class="text-xs sm:text-sm text-slate-800 whitespace-pre-line">' + escapeHtml(p.officialAnswer) + '</p></div>'
-            : '<p class="text-xs text-amber-800 bg-amber-50 px-3 py-2 rounded-xl font-bold">아직 본부 공식 답변이 등록되지 않았습니다.</p>') +
-          (isAdminUser()
-            ? '<div class="pt-2 space-y-2"><textarea id="official-answer-input" rows="3" placeholder="본부 공식 답변을 입력하세요..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl">' + escapeHtml(p.officialAnswer || '') + '</textarea><button type="button" onclick="saveOfficialAnswer(\'' + p.id + '\')" class="px-4 py-1.5 text-xs font-extrabold bg-emerald-600 text-white rounded-xl">공식 답변 저장 및 질문자 알림</button></div>'
-            : '');
-      } else {
-        ansBox.classList.add('hidden');
+      const canViewSecret = !p.isSecret || (currentUser && (currentUser.isAdmin || currentUser.id === p.authorId));
+      if (!canViewSecret) {
+        showToast('비밀글은 작성자와 본부 관리자만 열람할 수 있습니다.', 'error');
+        return;
       }
 
-      renderDetailComments(p);
+      const body = document.getElementById('detail-modal-body');
+      body.innerHTML = `
+        <div class="space-y-2 border-b border-slate-200 pb-4">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span class="font-bold text-emerald-700">${escapeHtml(p.step1)} ${p.step2 ? '· ' + escapeHtml(p.step2) : ''}</span>
+            <span>${escapeHtml(p.createdAt)}</span>
+          </div>
+          <h2 class="text-lg font-extrabold text-slate-900">${escapeHtml(p.title)}</h2>
+          <p class="text-xs text-slate-500">작성자: <strong class="text-slate-700">${p.isAnonymous ? '익명' : escapeHtml(p.authorName)}</strong> (${escapeHtml(p.authorBranch)})</p>
+        </div>
+
+        <div class="text-sm text-slate-800 whitespace-pre-line leading-relaxed py-2">
+          ${escapeHtml(p.content)}
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 space-y-3">
+          <h4 class="text-xs font-extrabold text-slate-700">댓글 / 답변 (${(p.comments || []).length})</h4>
+          <div class="space-y-2">
+            ${(p.comments || []).map(c => `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                <div class="flex justify-between font-bold text-slate-800">
+                  <span>${escapeHtml(c.authorName)} <span class="font-normal text-slate-500">(${escapeHtml(c.authorBranch)})</span></span>
+                  <span class="text-[10px] text-slate-400">${escapeHtml(c.createdAt)}</span>
+                </div>
+                <p class="text-slate-700 whitespace-pre-line">${escapeHtml(c.text)}</p>
+              </div>
+            `).join('') || '<p class="text-xs text-slate-400">등록된 댓글이 없습니다.</p>'}
+          </div>
+
+          <div class="flex gap-2 pt-1">
+            <input type="text" id="detail-comment-input" placeholder="댓글 또는 답변을 입력하세요..."
+              class="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="button" onclick="addComment('${p.id}')"
+              class="px-4 py-2 text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition shrink-0">
+              등록
+            </button>
+          </div>
+        </div>
+      `;
       document.getElementById('detail-modal').classList.remove('hidden');
-      refreshIcons();
     }
 
-    function closeDetailModal() { var el = document.getElementById('detail-modal'); if (el) el.classList.add('hidden'); activeDetailPostId = null; }
-
-    function renderDetailComments(p) {
-      var box = document.getElementById('detail-comments-list');
-      var comments = p.comments || [];
-      if (comments.length === 0) { box.innerHTML = '<p class="text-xs text-slate-400">첫 댓글을 남겨보세요.</p>'; return; }
-      box.innerHTML = comments.map(function(c) {
-        return '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-0.5"><div class="flex items-center justify-between text-[11px] text-slate-500 font-bold"><span>' + escapeHtml(c.author) + '</span><span>' + escapeHtml(c.createdAt) + '</span></div><p class="text-slate-800">' + escapeHtml(c.text) + '</p></div>';
-      }).join('');
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
     }
 
-    function handleAddComment(event) {
-      event.preventDefault();
-      if (!isApprovedMember()) { showToast('승인된 회원만 댓글을 작성할 수 있습니다.', 'error'); return; }
-      var p = state.posts.find(function(item) { return item.id === activeDetailPostId; });
-      var inp = document.getElementById('detail-comment-input');
-      var text = (inp ? inp.value : '').trim();
-      if (!p || !text) return;
-      if (!Array.isArray(p.comments)) p.comments = [];
+    function addComment(postId) {
+      const input = document.getElementById('detail-comment-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const p = posts.find(x => x.id === postId);
+      if (!p) return;
+      const nowStr = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      p.comments = p.comments || [];
       p.comments.push({
         id: 'CMT-' + Date.now(),
-        author: currentUser.name + ' (' + currentUser.branch + ')',
-        text: text,
-        createdAt: new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+        authorName: currentUser ? (currentUser.isAdmin && p.board === 'qna' ? `${currentUser.name} (본부 답변)` : currentUser.name) : '조합원',
+        authorBranch: currentUser ? currentUser.branch : '대전충남본부',
+        text,
+        createdAt: nowStr
       });
-      inp.value = '';
-      saveState(true);
-      renderDetailComments(p);
-      renderActiveBoard();
+      saveLocalAll();
+      pushToCloud();
+      openDetailModal(postId);
+      renderCurrentBoard();
+      showToast('댓글이 등록되었습니다.', 'success');
     }
 
-    function saveOfficialAnswer(postId) {
-      var p = state.posts.find(function(item) { return item.id === postId; });
-      var inp = document.getElementById('official-answer-input');
-      var ansText = (inp ? inp.value : '').trim();
-      if (!p || !ansText) return;
-      p.officialAnswer = ansText;
-      p.answeredBy = currentUser.name + ' (' + currentUser.role + ')';
-      p.answeredAt = new Date().toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
-      if (p.authorId) {
-        state.notifications.unshift({
-          id: 'NTF-' + Date.now(),
-          targetMemberId: p.authorId,
-          message: '등록하신 Q&A "' + p.title + '"에 본부 공식 답변이 등록되었습니다.',
-          read: false,
-          createdAt: p.answeredAt
-        });
-      }
-      saveState(true);
-      openPostDetail(postId);
-      renderActiveBoard();
-      showToast('공식 답변이 등록되었습니다.', 'success');
+    /* ==================== 일정 & Google 캘린더 ==================== */
+    function openScheduleModal() {
+      const dateEl = document.getElementById('sched-date');
+      if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().split('T')[0];
+      document.getElementById('schedule-modal').classList.remove('hidden');
     }
 
-    function deletePost(postId) {
-      state.posts = state.posts.filter(function(p) { return p.id !== postId; });
-      if (!Array.isArray(state.deletedPostIds)) state.deletedPostIds = [];
-      state.deletedPostIds.push(postId);
-      saveState(true);
-      closeDetailModal();
-      renderActiveBoard();
-      showToast('게시글이 삭제되었습니다.', 'info');
+    function closeScheduleModal() {
+      document.getElementById('schedule-modal').classList.add('hidden');
     }
-
-    function closeScheduleModal() { var el = document.getElementById('schedule-modal'); if (el) el.classList.add('hidden'); }
 
     function handleScheduleSubmit(event) {
       event.preventDefault();
-      if (!isApprovedMember()) return;
-      var title = document.getElementById('sch-title').value.trim();
-      var date = document.getElementById('sch-date').value;
-      if (!title || !date) return;
-      state.schedules.unshift({
+      schedules.unshift({
         id: 'SCH-' + Date.now(),
-        category: document.getElementById('sch-category').value,
-        title: title,
-        date: date,
-        startTime: document.getElementById('sch-time').value,
-        location: document.getElementById('sch-location').value.trim(),
-        description: document.getElementById('sch-desc').value.trim(),
-        author: currentUser.name
+        title: document.getElementById('sched-title').value.trim(),
+        category: document.getElementById('sched-category').value,
+        location: document.getElementById('sched-location').value.trim(),
+        date: document.getElementById('sched-date').value,
+        startTime: document.getElementById('sched-start').value || '14:00',
+        endTime: document.getElementById('sched-end').value || '16:00',
+        description: document.getElementById('sched-desc').value.trim(),
+        author: currentUser ? currentUser.name : '대충본부'
       });
-      saveState(true);
+      saveLocalAll();
+      pushToCloud();
+      document.getElementById('schedule-form').reset();
       closeScheduleModal();
-      renderActiveBoard();
-      showToast('일정이 등록되었습니다.', 'success');
+      renderSchedules();
+      updateBoardBadges();
+      showToast('새 일정이 등록되었습니다.', 'success');
     }
 
-    function deleteSchedule(schId) {
-      state.schedules = state.schedules.filter(function(s) { return s.id !== schId; });
-      if (!Array.isArray(state.deletedScheduleIds)) state.deletedScheduleIds = [];
-      state.deletedScheduleIds.push(schId);
-      saveState(true);
-      renderActiveBoard();
-      showToast('일정이 삭제되었습니다.', 'info');
-    }
-
-    function buildGoogleCalendarUrl(s) {
-      var d = String(s.date || '').replace(/-/g, '');
-      var t = String(s.startTime || '09:00').replace(/:/g, '') + '00';
-      var params = new URLSearchParams({
-        action: 'TEMPLATE',
-        text: s.title || '',
-        dates: d + 'T' + t + '/' + d + 'T' + t,
-        location: s.location || '',
-        details: s.description || ''
-      });
-      return 'https://calendar.google.com/calendar/render?' + params.toString();
-    }
-
-    function downloadScheduleIcs(schId) {
-      var s = state.schedules.find(function(item) { return item.id === schId; });
+    function openInGoogleCalendar(schedId) {
+      const s = schedules.find(x => x.id === schedId);
       if (!s) return;
-      var d = String(s.date || '').replace(/-/g, '');
-      var t = String(s.startTime || '09:00').replace(/:/g, '') + '00';
-      var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NHIS DC Union//Community//KO', 'BEGIN:VEVENT', 'UID:' + s.id + '@nhis-dc-union', 'DTSTART:' + d + 'T' + t, 'DTEND:' + d + 'T' + t, 'SUMMARY:' + s.title, 'LOCATION:' + (s.location || ''), 'DESCRIPTION:' + (s.description || '').replace(/\n/g, '\\n'), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-      var blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
+      const d = (s.date || '').replace(/-/g, '');
+      const st = (s.startTime || '09:00').replace(':', '') + '00';
+      const et = (s.endTime || '10:00').replace(':', '') + '00';
+      const params = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: `[건보노조 대충본부] ${s.title}`,
+        dates: `${d}T${st}/${d}T${et}`,
+        details: `[${s.category}]\n${s.description || ''}`,
+        location: s.location || ''
+      });
+      window.open(`https://calendar.google.com/calendar/render?${params.toString()}`, '_blank', 'noopener');
+    }
+
+    function exportSchedulesToICS() {
+      if (schedules.length === 0) {
+        showToast('내보낼 일정이 없습니다.', 'error');
+        return;
+      }
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NHIS-DC//Community//KO'];
+      schedules.forEach(s => {
+        const d = (s.date || '').replace(/-/g, '');
+        const st = (s.startTime || '09:00').replace(':', '') + '00';
+        const et = (s.endTime || '10:00').replace(':', '') + '00';
+        lines.push('BEGIN:VEVENT', `UID:${s.id}@nhis-dc`, `DTSTART:${d}T${st}`, `DTEND:${d}T${et}`, `SUMMARY:[대충본부] ${s.title}`, `LOCATION:${s.location || ''}`, 'END:VEVENT');
+      });
+      lines.push('END:VCALENDAR');
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
       a.href = url;
-      a.download = s.title + '.ics';
+      a.download = `대충본부_커뮤니티_일정.ics`;
       a.click();
       URL.revokeObjectURL(url);
+      showToast('.ics 일정 파일이 저장되었습니다.', 'success');
     }
 
-    function openNotifModal() {
-      var box = document.getElementById('notif-list-box');
-      var mine = currentUser ? (state.notifications || []).filter(function(n) { return n.targetMemberId === currentUser.id; }) : [];
-      mine.forEach(function(n) { n.read = true; });
-      saveState(false);
+    function renderSchedules() {
+      const container = document.getElementById('schedule-list-container');
+      if (!container) return;
+      if (schedules.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">등록된 일정이 없습니다.</div>`;
+        return;
+      }
+      const sorted = [...schedules].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      container.innerHTML = sorted.map(s => `
+        <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-md bg-emerald-100 text-emerald-800">${escapeHtml(s.category)}</span>
+              <span class="text-xs font-extrabold text-slate-800">${escapeHtml(s.date)} · ${escapeHtml(s.startTime)} ~ ${escapeHtml(s.endTime)}</span>
+              ${s.location ? `<span class="text-xs text-slate-500">· ${escapeHtml(s.location)}</span>` : ''}
+            </div>
+            <h4 class="text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(s.title)}</h4>
+            ${s.description ? `<p class="text-xs text-slate-600 whitespace-pre-line">${escapeHtml(s.description)}</p>` : ''}
+          </div>
+          <button type="button" onclick="openInGoogleCalendar('${s.id}')"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition shrink-0">
+            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+            <span>Google 캘린더 추가</span>
+          </button>
+        </article>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    /* ==================== 가입신청 / 로그인 ==================== */
+    function openJoinModal(tab = 'login') {
+      switchAuthTab(tab);
+      document.getElementById('join-modal').classList.remove('hidden');
+    }
+
+    function closeJoinModal() {
+      document.getElementById('join-modal').classList.add('hidden');
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('register-form').classList.toggle('hidden', isLogin);
+      document.getElementById('auth-tab-login').className = isLogin
+        ? 'py-2 text-xs font-extrabold rounded-lg bg-white text-slate-900 shadow-xs'
+        : 'py-2 text-xs font-bold rounded-lg text-slate-600';
+      document.getElementById('auth-tab-register').className = !isLogin
+        ? 'py-2 text-xs font-extrabold rounded-lg bg-white text-slate-900 shadow-xs'
+        : 'py-2 text-xs font-bold rounded-lg text-slate-600';
+    }
+
+    function quickLogin(empNo) {
+      document.getElementById('login-empno').value = empNo;
+      handleLogin({ preventDefault: () => {} });
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const val = document.getElementById('login-empno').value.trim();
+      const found = members.find(m => m.empNo === val || m.name === val);
+      if (!found) {
+        showToast('등록되지 않은 회원입니다. 먼저 가입신청을 진행해 주세요.', 'error');
+        return;
+      }
+      if (found.status !== 'approved') {
+        showToast('관리자 승인 대기 중인 계정입니다.', 'info');
+        return;
+      }
+      currentUser = found;
+      localStorage.setItem(BAND_SESSION_KEY, JSON.stringify(currentUser));
+      closeJoinModal();
       renderHeaderBars();
-      box.innerHTML = mine.length === 0
-        ? '<p class="text-slate-400 py-6 text-center">새로운 알림이 없습니다.</p>'
-        : mine.map(function(n) { return '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1"><p class="font-bold text-slate-800">' + escapeHtml(n.message) + '</p><p class="text-[11px] text-slate-400">' + escapeHtml(n.createdAt || '') + '</p></div>'; }).join('');
-      document.getElementById('notif-modal').classList.remove('hidden');
-      refreshIcons();
+      renderCurrentBoard();
+      showToast(`${found.name}님 환영합니다!`, 'success');
     }
-    function closeNotifModal() { var el = document.getElementById('notif-modal'); if (el) el.classList.add('hidden'); }
 
+    function handleLogout() {
+      currentUser = null;
+      localStorage.removeItem(BAND_SESSION_KEY);
+      renderHeaderBars();
+      renderCurrentBoard();
+      showToast('로그아웃되었습니다.', 'info');
+    }
+
+    function handleRegister(event) {
+      event.preventDefault();
+      const code = document.getElementById('reg-invite').value.trim();
+      if (code !== INVITE_CODE) {
+        showToast('초대코드가 일치하지 않습니다.', 'error');
+        return;
+      }
+      const empNo = document.getElementById('reg-empno').value.trim();
+      const name = document.getElementById('reg-name').value.trim();
+      const branch = document.getElementById('reg-branch').value;
+      const type = document.getElementById('reg-type').value;
+      const matched = ROLE_ROSTER[empNo];
+
+      members.unshift({
+        id: 'MEM-' + Date.now(),
+        empNo,
+        name,
+        branch,
+        type,
+        role: matched ? matched.role : type,
+        isAdmin: matched ? matched.isAdmin : false,
+        status: 'pending'
+      });
+      saveLocalAll();
+      pushToCloud();
+      document.getElementById('register-form').reset();
+      document.getElementById('reg-invite').value = INVITE_CODE;
+      closeJoinModal();
+      showToast('가입신청이 접수되었습니다. 본부 관리자 승인 후 로그인할 수 있습니다.', 'success');
+    }
+
+    /* ==================== 관리자 도구 ==================== */
     function openAdminModal() {
-      if (!isAdminUnlocked) {
-        var entered = prompt('본부 관리자 비밀번호를 입력해 주세요. (초기값: 2026)');
-        if (entered === null) return;
-        if (entered.trim() !== getAdminPin()) {
-          showToast('관리자 비밀번호가 일치하지 않습니다.', 'error');
-          return;
-        }
-        isAdminUnlocked = true;
-      }
-      document.getElementById('admin-member-count-input').value = state.memberCountInfo || '';
       document.getElementById('admin-webapp-url').value = getWebAppUrl();
-      renderAdminMembersTable();
-      renderTestAccountSelector();
+      renderAdminMemberList();
       document.getElementById('admin-modal').classList.remove('hidden');
-      refreshIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
-    function closeAdminModal() { var el = document.getElementById('admin-modal'); if (el) el.classList.add('hidden'); }
-
-    function changeAdminPin() {
-      var nextPin = prompt('새 관리자 비밀번호를 입력해 주세요 (4자리 이상):');
-      if (!nextPin || nextPin.trim().length < 4) { showToast('비밀번호는 4자리 이상 입력해 주세요.', 'error'); return; }
-      try { localStorage.setItem(ADMIN_PIN_KEY, nextPin.trim()); } catch (e) {}
-      showToast('관리자 비밀번호가 변경되었습니다.', 'success');
-    }
-
-    function copyInviteLink() {
-      var baseUrl = window.location.href.split('?')[0];
-      var inviteUrl = baseUrl + '?invite=' + INVITE_CODE;
-      var temp = document.createElement('textarea');
-      temp.value = inviteUrl;
-      document.body.appendChild(temp);
-      temp.select();
-      try {
-        document.execCommand('copy');
-        showToast('초대 링크가 복사되었습니다: ' + inviteUrl, 'success');
-      } catch (e) {
-        showToast('초대 링크: ' + inviteUrl, 'info');
-      } finally {
-        temp.remove();
-      }
-    }
-
-    function saveMemberCountText() {
-      var val = document.getElementById('admin-member-count-input').value.trim();
-      if (!val) return;
-      state.memberCountInfo = val;
-      saveState(true);
-      renderHeaderBars();
-      showToast('현원 문구가 수정되었습니다.', 'success');
+    function closeAdminModal() {
+      document.getElementById('admin-modal').classList.add('hidden');
     }
 
     function saveWebAppUrl() {
-      var val = document.getElementById('admin-webapp-url').value.trim();
-      try { localStorage.setItem(WEBAPP_URL_KEY, val); } catch (e) {}
-      renderHeaderBars();
-      if (val) syncFromCloud(true);
-      else showToast('로컬 저장 모드로 전환되었습니다.', 'info');
+      const val = document.getElementById('admin-webapp-url').value.trim();
+      localStorage.setItem(BAND_WEBAPP_URL_KEY, val);
+      updateCloudSyncButtonStatus(Boolean(val) && navigator.onLine);
+      showToast(val ? '클라우드 동기화 URL이 저장되었습니다. (상단 동기화 버튼 녹색 전환)' : '로컬 저장 모드로 전환되었습니다. (상단 동기화 버튼 회색 전환)', 'success');
     }
 
-    function setAdminMemberFilter(mode) {
-      adminMemberFilter = mode;
-      document.getElementById('adm-mem-all').className = 'px-2.5 py-1 text-xs font-bold rounded-lg ' + (mode === 'all' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700');
-      document.getElementById('adm-mem-pending').className = 'px-2.5 py-1 text-xs font-bold rounded-lg ' + (mode === 'pending' ? 'bg-amber-600 text-white' : 'bg-amber-100 text-amber-900');
-      renderAdminMembersTable();
+    function renderAdminMemberList() {
+      const el = document.getElementById('admin-member-list');
+      if (!el) return;
+      el.innerHTML = members.map(m => `
+        <div class="p-3 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <p class="font-bold text-slate-900">${escapeHtml(m.name)} <span class="text-slate-400 font-normal">(${escapeHtml(m.empNo)})</span></p>
+            <p class="text-[11px] text-slate-500">${escapeHtml(m.branch)} · ${escapeHtml(m.role)}</p>
+          </div>
+          ${m.status === 'pending'
+            ? `<button type="button" onclick="approveMember('${m.id}')" class="px-3 py-1.5 font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg">승인</button>`
+            : `<span class="px-2.5 py-1 font-bold bg-slate-100 text-slate-600 rounded-lg">승인됨</span>`}
+        </div>
+      `).join('');
     }
 
-    function renderAdminMembersTable() {
-      var tbody = document.getElementById('admin-members-tbody');
-      if (!tbody) return;
-      var list = (state.members || []).filter(function(m) { return adminMemberFilter === 'all' || m.status === 'pending'; });
-      if (list.length === 0) { tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-400">해당 회원이 없습니다.</td></tr>'; return; }
-      tbody.innerHTML = list.map(function(m) {
-        return '<tr>' +
-          '<td class="py-2 px-3 font-bold">' + escapeHtml(m.memberType || '조합원') + '</td>' +
-          '<td class="py-2 px-3">' + escapeHtml(m.branch || '-') + '</td>' +
-          '<td class="py-2 px-3 font-extrabold">' + escapeHtml(m.name) + ' <span class="text-slate-400 font-normal">(' + escapeHtml(m.empNo || '퇴직') + ')</span></td>' +
-          '<td class="py-2 px-3">' + escapeHtml(m.role || '조합원') + '</td>' +
-          '<td class="py-2 px-3 text-slate-500">' + escapeHtml(m.memo || '-') + '</td>' +
-          '<td class="py-2 px-3"><span class="px-2 py-0.5 rounded font-bold ' + (m.status === 'approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900') + '">' + (m.status === 'approved' ? '승인완료' : '승인대기') + '</span></td>' +
-          '<td class="py-2 px-3 text-right space-x-1">' +
-            (m.status !== 'approved' ? '<button type="button" onclick="approveMember(\'' + m.id + '\')" class="px-2 py-1 bg-emerald-600 text-white rounded font-bold">승인</button>' : '') +
-            '<button type="button" onclick="removeMember(\'' + m.id + '\')" class="px-2 py-1 bg-rose-50 text-rose-600 rounded font-bold">삭제</button>' +
-          '</td>' +
-        '</tr>';
-      }).join('');
-    }
-
-    function approveMember(memberId) {
-      var m = state.members.find(function(item) { return item.id === memberId; });
+    function approveMember(id) {
+      const m = members.find(x => x.id === id);
       if (!m) return;
       m.status = 'approved';
-      if (currentUser && currentUser.id === m.id) currentUser = m;
-      saveState(true);
-      renderAdminMembersTable();
-      renderTestAccountSelector();
-      renderAll();
-      showToast(m.name + ' (' + m.branch + ') 님의 가입이 승인되었습니다.', 'success');
+      saveLocalAll();
+      pushToCloud();
+      renderAdminMemberList();
+      showToast(`${m.name}님의 가입이 승인되었습니다.`, 'success');
     }
 
-    function removeMember(memberId) {
-      state.members = state.members.filter(function(m) { return m.id !== memberId; });
-      if (!Array.isArray(state.deletedMemberIds)) state.deletedMemberIds = [];
-      state.deletedMemberIds.push(memberId);
-      if (currentUser && currentUser.id === memberId) currentUser = null;
-      saveState(true);
-      renderAdminMembersTable();
-      renderTestAccountSelector();
-      renderAll();
-      showToast('회원 정보가 삭제되었습니다.', 'info');
-    }
-
-    function renderTestAccountSelector() {
-      var sel = document.getElementById('admin-test-account-select');
-      if (!sel) return;
-      sel.innerHTML = '<option value="">-- 비로그인(외부 방문자) --</option>' +
-        state.members.map(function(m) {
-          var selected = (currentUser && currentUser.id === m.id) ? ' selected' : '';
-          return '<option value="' + escapeHtml(m.id) + '"' + selected + '>' + escapeHtml(m.name) + ' (' + escapeHtml(m.branch) + ' · ' + (m.status === 'approved' ? '승인' : '대기') + ')</option>';
-        }).join('');
-    }
-
-    function switchTestAccount(memberId) {
-      currentUser = memberId ? (state.members.find(function(m) { return m.id === memberId; }) || null) : null;
-      saveState(false);
-      renderAll();
-      showToast(currentUser ? (currentUser.name + ' 계정으로 전환되었습니다.') : '비로그인 상태로 전환되었습니다.', 'info');
-    }
-
-    function importBulkRoleRoster() {
-      var el = document.getElementById('admin-roster-bulk');
-      var raw = (el ? el.value : '').trim();
-      if (!raw) return;
-      var count = 0;
-      raw.split(/\r?\n/).forEach(function(line) {
-        var parts = line.split(/[,\t]/).map(function(s) { return s.trim(); });
-        if (parts.length >= 2 && parts[0]) {
-          state.roleRoster[parts[0]] = { role: parts[1] || '조합원', branch: parts[2] || '', name: parts[3] || '' };
-          count += 1;
-        }
-      });
-      saveState(true);
-      showToast(count + '건의 사번-직책 명부가 반영되었습니다.', 'success');
-    }
-
-    function downloadBackupJson() {
-      var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
+    function exportCommunityJSON() {
+      const blob = new Blob([JSON.stringify({ posts, schedules, members, notifications }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
       a.href = url;
-      a.download = '대충본부_커뮤니티_백업_' + new Date().toISOString().split('T')[0] + '.json';
+      a.download = `대충본부_커뮤니티_백업_${new Date().toISOString().split('T')[0]}.json`;
       a.click();
       URL.revokeObjectURL(url);
+      showToast('백업 파일이 저장되었습니다.', 'success');
     }
 
-    function restoreBackupJson(event) {
-      var file = event.target.files && event.target.files[0];
+    function importCommunityJSON(event) {
+      const file = event.target.files[0];
       if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function(e) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
         try {
-          var parsed = JSON.parse(e.target.result);
-          state = Object.assign({}, state, parsed);
-          saveState(true);
-          renderAll();
-          showToast('백업 파일이 복원되었습니다.', 'success');
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.posts)) posts = parsed.posts;
+          if (Array.isArray(parsed.schedules)) schedules = parsed.schedules;
+          if (Array.isArray(parsed.members)) members = parsed.members;
+          if (Array.isArray(parsed.notifications)) notifications = parsed.notifications;
+          saveLocalAll();
+          renderCurrentBoard();
+          updateBoardBadges();
+          renderAdminMemberList();
+          showToast('백업 데이터가 복원되었습니다.', 'success');
         } catch (err) {
-          showToast('올바른 JSON 백업 파일이 아닙니다.', 'error');
+          showToast('올바른 JSON 파일이 아닙니다.', 'error');
         }
+        event.target.value = '';
       };
       reader.readAsText(file);
     }
 
-    function renderHeaderBars() {
-      var countBadge = document.getElementById('member-count-badge');
-      if (countBadge) countBadge.textContent = state.memberCountInfo || '1,059명(2026년 12월 1일 현재)';
+    /* ==================== 알림 & 유틸리티 ==================== */
+    function toggleNotifDropdown() {
+      document.getElementById('notif-dropdown').classList.toggle('hidden');
+      renderNotifications();
+    }
 
-      var cloudPill = document.getElementById('cloud-status-pill');
-      if (cloudPill) {
-        cloudPill.innerHTML = getWebAppUrl()
-          ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>클라우드 연동됨'
-          : '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>로컬 저장';
-      }
-
-      var bar = document.getElementById('user-status-bar');
-      var authBtn = document.getElementById('header-auth-btn');
-      var banner = document.getElementById('invite-status-banner');
-
-      if (currentUser) {
-        var isOk = currentUser.status === 'approved';
-        bar.innerHTML =
-          '<span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ' + (isOk ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300') + '">' + (isOk ? '승인회원' : '승인대기') + '</span> ' +
-          '<strong>' + escapeHtml(currentUser.name) + '</strong> ' +
-          '<span class="text-slate-400">(' + escapeHtml(currentUser.branch) + ' · ' + escapeHtml(currentUser.role) + ' · ' + escapeHtml(currentUser.memberType) + ')</span> ' +
-          '<button type="button" onclick="logoutUser()" class="text-slate-400 hover:text-white underline ml-1">로그아웃</button>';
-        if (authBtn) authBtn.innerHTML = '<i data-lucide="user-check" class="w-3.5 h-3.5"></i><span>' + escapeHtml(currentUser.name) + '</span>';
-        if (!isOk && banner) {
-          banner.className = 'rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs sm:text-sm text-amber-950 flex items-center justify-between gap-3';
-          banner.innerHTML = '<div><strong>가입 승인 대기 중입니다.</strong> 본부 관리자가 소속 지부 확인 후 승인하면 글쓰기와 댓글 작성이 활성화됩니다.</div>';
-          banner.classList.remove('hidden');
-        } else if (banner) {
-          banner.classList.add('hidden');
-        }
+    function renderNotifications() {
+      const unread = notifications.filter(n => !n.read).length;
+      const badge = document.getElementById('notif-unread-badge');
+      if (unread > 0) {
+        badge.textContent = unread;
+        badge.classList.remove('hidden');
       } else {
-        bar.innerHTML = '<span>로그인하지 않았습니다. 초대 링크를 통해 가입신청 또는 로그인해 주세요.</span>';
-        if (authBtn) authBtn.innerHTML = '<i data-lucide="user-plus" class="w-3.5 h-3.5"></i><span>가입신청 / 로그인</span>';
-        if (banner) {
-          banner.className = 'rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs sm:text-sm text-emerald-950 flex flex-wrap items-center justify-between gap-3';
-          banner.innerHTML =
-            '<div><strong>국민건강보험노동조합 대전충남본부 조합원·퇴직자 커뮤니티입니다.</strong><p class="text-xs text-emerald-800 mt-0.5">소속 지부를 선택하여 가입신청을 완료해 주세요.</p></div>' +
-            '<button type="button" onclick="openJoinModal(\'register\')" class="px-4 py-2 text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shrink-0">지금 가입신청하기</button>';
-          banner.classList.remove('hidden');
-        }
+        badge.classList.add('hidden');
       }
-
-      var unreadCount = currentUser
-        ? (state.notifications || []).filter(function(n) { return n.targetMemberId === currentUser.id && !n.read; }).length
-        : 0;
-      var notifBadge = document.getElementById('notif-unread-badge');
-      if (notifBadge) {
-        notifBadge.textContent = unreadCount;
-        notifBadge.classList.toggle('hidden', unreadCount === 0);
-      }
+      const list = document.getElementById('notif-list');
+      if (!list) return;
+      list.innerHTML = notifications.map(n => `
+        <div class="p-3 text-xs ${n.read ? 'bg-white opacity-70' : 'bg-emerald-50/60'}">
+          <div class="flex justify-between mb-1">
+            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-800 text-white">${escapeHtml(n.label)}</span>
+            <span class="text-[10px] text-slate-400">${escapeHtml(n.createdAt)}</span>
+          </div>
+          <p class="text-slate-800">${escapeHtml(n.message)}</p>
+        </div>
+      `).join('') || '<div class="p-5 text-center text-xs text-slate-400">알림이 없습니다.</div>';
     }
 
-    function refreshIcons() {
-      try { if (window.lucide) lucide.createIcons(); } catch (e) {}
-    }
-
-    function renderAll() {
-      populateBranchSelect();
-      renderHeaderBars();
-      renderFilterButtons();
-      renderActiveBoard();
-      refreshIcons();
+    function markAllNotifsRead() {
+      notifications.forEach(n => { n.read = true; });
+      saveLocalAll();
+      renderNotifications();
     }
 
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
     }
 
-    function showToast(message, type) {
-      var container = document.getElementById('toast-container');
-      if (!container) return;
-      var toast = document.createElement('div');
-      var colors = {
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
         success: 'bg-slate-900 text-white border-emerald-500',
         error: 'bg-rose-600 text-white border-rose-800',
         info: 'bg-slate-800 text-white border-amber-400'
       };
-      toast.className = 'px-4 py-3 rounded-xl shadow-lg border-l-4 text-xs sm:text-sm font-medium transition-all duration-300 ' + (colors[type] || colors.info);
+      toast.className = `px-4 py-3 rounded-xl shadow-lg border-l-4 text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
       toast.textContent = message;
       container.appendChild(toast);
-      setTimeout(function() {
+      setTimeout(() => {
         toast.style.opacity = '0';
-        setTimeout(function() { toast.remove(); }, 300);
+        setTimeout(() => toast.remove(), 300);
       }, 3000);
-    }
-
-    function initApp() {
-      loadState();
-      renderAll();
-      if (hasValidInviteParam() && !currentUser) openJoinModal('register');
-      if (getWebAppUrl()) syncFromCloud(false);
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initApp);
-    } else {
-      initApp();
     }
   </script>
 </body>
