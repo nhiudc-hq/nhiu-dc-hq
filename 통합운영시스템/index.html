@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>대충본부 통합운영시스템</title>
+  <title>건보노조 대충본부 통합운영시스템</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Noto Sans KR & Inter -->
@@ -64,21 +64,18 @@
   <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-sm sm:text-base shrink-0 shadow-sm">
-          대충
+        <div class="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-blue-600 text-white flex flex-col items-center justify-center font-extrabold text-[11px] sm:text-xs leading-tight tracking-wider shrink-0 shadow-sm">
+          <span>건보노조</span>
+          <span>대충본부</span>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight truncate">
-              대충본부 통합운영시스템
+              통합운영시스템
             </h1>
-            <span id="central-sync-pill" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
-              <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-              로컬 저장 모드
-            </span>
           </div>
           <p class="text-[11px] text-slate-400 truncate">
-            활동보고 · 토론 · 건의 · Q&amp;A · 일정/구글캘린더
+            활동보고 · 토론 · 건의 · Q&amp;A · 일정
           </p>
         </div>
       </div>
@@ -112,8 +109,8 @@
           </div>
         </div>
 
-        <button type="button" onclick="openDriveHubModal()"
-          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition shadow-xs">
+        <button type="button" id="drive-sync-btn" onclick="openDriveHubModal()"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-300 border border-slate-600 rounded-xl transition shadow-xs">
           <i data-lucide="hard-drive-upload" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
           <span class="hidden sm:inline">구글 드라이브 연동</span>
           <span class="sm:hidden">드라이브</span>
@@ -1068,17 +1065,29 @@
       return (localStorage.getItem(CENTRAL_URL_KEY) || DEFAULT_CENTRAL_WEBAPP_URL || '').trim();
     }
 
+    function updateDriveButtonStatus(isConnected) {
+      const btn = document.getElementById('drive-sync-btn');
+      if (!btn) return;
+      if (isConnected) {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white border border-transparent rounded-xl transition shadow-xs';
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-300 border border-slate-600 rounded-xl transition shadow-xs';
+      }
+    }
+
     function loadCentralSyncConfig() {
       const url = getCentralWebAppUrl();
       const input = document.getElementById('central-webapp-url-input');
       if (input) input.value = url;
-      const pill = document.getElementById('central-sync-pill');
-      if (pill) {
-        pill.innerHTML = url
-          ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>구글 드라이브 연동됨'
-          : '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>로컬 저장 모드';
-      }
+      updateDriveButtonStatus(Boolean(url) && navigator.onLine);
     }
+
+    window.addEventListener('online', () => {
+      updateDriveButtonStatus(Boolean(getCentralWebAppUrl()));
+    });
+    window.addEventListener('offline', () => {
+      updateDriveButtonStatus(false);
+    });
 
     function openDriveHubModal() {
       loadCentralSyncConfig();
@@ -1163,7 +1172,7 @@
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'report', report: reports[0] })
-        }).catch(() => {});
+        }).then(() => updateDriveButtonStatus(true)).catch(() => updateDriveButtonStatus(false));
       }
     }
 
@@ -1174,7 +1183,7 @@
         mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'delete_item', docId })
-      }).catch(() => {});
+      }).then(() => updateDriveButtonStatus(true)).catch(() => updateDriveButtonStatus(false));
     }
 
     function loadCommunityState() {
@@ -1273,7 +1282,7 @@
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'sync_community', community: stateObj })
-        }).catch(() => {});
+        }).then(() => updateDriveButtonStatus(true)).catch(() => updateDriveButtonStatus(false));
       }
     }
 
@@ -1644,7 +1653,7 @@
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'publish_to_band', post: bandPost })
-        }).catch(() => {});
+        }).then(() => updateDriveButtonStatus(true)).catch(() => updateDriveButtonStatus(false));
       }
     }
 
