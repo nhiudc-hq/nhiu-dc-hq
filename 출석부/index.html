@@ -374,8 +374,19 @@
       padding: 6px;
       background: #fff;
     }
+    .qr-box img, .qr-box canvas {
+      width: 112px !important;
+      height: 112px !important;
+    }
+    .qr-name-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
     .qr-name { font-weight: 800; font-size: 1rem; }
-    .qr-pos { color: var(--green); font-weight: 700; font-size: 0.82rem; }
+    .qr-pos { color: var(--green); font-weight: 700; font-size: 0.85rem; }
     .qr-meta { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
     .qr-actions {
       display: grid;
@@ -563,7 +574,7 @@
     <div class="main-tab" id="tab-btn-sheet" onclick="switchMainTab('sheet')">3. 출석·대리참석 서명부 (여비정산)</div>
   </div>
 
-  <!-- TAB 1: QR 출석 스캔 (카메라 QR 스캐너 + 전·후면 전환 + USB/직접 입력 병행) -->
+  <!-- TAB 1: QR 출석 스캔 (전면 카메라 기본 + 전·후면 전환 + USB/직접 입력 병행) -->
   <div class="tab-panel active" id="panel-scan">
     <div class="card">
       <div class="card-header">
@@ -576,8 +587,8 @@
         <div class="camera-box-wrap">
           <div class="camera-select-bar">
             <select id="qr-camera-select" onchange="onCameraSelectChange()" aria-label="카메라 선택">
-              <option value="facing:environment">후면 카메라 (기본)</option>
-              <option value="facing:user">전면 카메라 (셀카)</option>
+              <option value="facing:user" selected>전면 카메라 (기본)</option>
+              <option value="facing:environment">후면 카메라</option>
             </select>
             <button type="button" class="btn btn-blue" onclick="toggleFrontRearCamera()" title="전면/후면 카메라 전환">🔄 전·후면 전환</button>
           </div>
@@ -686,7 +697,7 @@
       <!-- 우측: 생성된 QR 코드 카드 목록 -->
       <div>
         <div style="font-size:0.84rem; color:var(--muted); margin-bottom:10px; text-align:right;">
-          ※ 참석대상자별 전용 QR이 성명 가나다순으로 자동 생성됩니다. (지역본부·세종지부·대충본부는 동일 청사로 관내 0원 적용)
+          ※ 참석대상자별 전용 QR이 성명 가나다순으로 자동 생성되며, [이미지 저장] 시 이름·직책·소속·사번이 포함된 이미지로 저장됩니다. (지역본부·세종지부·대충본부는 동일 청사로 관내 0원 적용)
         </div>
         <div class="qr-grid" id="qr-cards-container"></div>
       </div>
@@ -928,11 +939,11 @@
   };
   let IS_NEW_MEETING_MODE = false;
 
-  // QR 카메라 스캐너 상태
+  // QR 카메라 스캐너 상태 (전면카메라 기본)
   let html5QrCode = null;
   let isScannerRunning = false;
   let isCameraBusy = false;
-  let currentFacingMode = 'environment'; // 'environment'(후면) | 'user'(전면)
+  let currentFacingMode = 'user'; // 'user'(전면) | 'environment'(후면)
   let cameraDevicesLoaded = false;
   let lastScannedCode = '';
   let lastScannedTime = 0;
@@ -994,18 +1005,18 @@
     alert(err && err.message ? err.message : String(err));
   }
 
-  /* ================= 카메라 QR 스캐너 (전·후면 및 기기 선택) ================= */
+  /* ================= 카메라 QR 스캐너 (전면 카메라 기본 + 전·후면 및 기기 선택) ================= */
   function getSelectedCameraConfig() {
     const sel = document.getElementById('qr-camera-select');
-    const val = sel ? sel.value : 'facing:environment';
+    const val = sel ? sel.value : 'facing:user';
     if (val.startsWith('device:')) {
       const optText = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '선택된 카메라';
       return { config: val.slice(7), label: optText };
     }
-    if (val === 'facing:user') {
-      return { config: { facingMode: 'user' }, label: '전면 카메라' };
+    if (val === 'facing:environment') {
+      return { config: { facingMode: 'environment' }, label: '후면 카메라' };
     }
-    return { config: { facingMode: 'environment' }, label: '후면 카메라' };
+    return { config: { facingMode: 'user' }, label: '전면 카메라' };
   }
 
   function populateCameraDevices() {
@@ -1103,7 +1114,7 @@
   }
 
   function toggleFrontRearCamera() {
-    currentFacingMode = (currentFacingMode === 'environment') ? 'user' : 'environment';
+    currentFacingMode = (currentFacingMode === 'user') ? 'environment' : 'user';
     document.getElementById('qr-camera-select').value = `facing:${currentFacingMode}`;
     if (isScannerRunning) {
       stopQrCamera(() => startQrCamera());
@@ -1195,7 +1206,7 @@
     renderAttendanceTable();
   }
 
-  /* 성명 가나다순 정렬 적용 */
+  /* 성명 가나다순 정렬 + 상단 의결권-수정-삭제 순서 + 직책을 이름 왼쪽 배치 */
   function renderQrCards() {
     const wrap = document.getElementById('qr-cards-container');
     if (!STATE.members.length) {
@@ -1213,17 +1224,19 @@
       <div class="qr-card">
         <div class="qr-card-top">
           <span class="pill-cat">${m.category}</span>
-          <button class="btn btn-blue btn-sm" onclick="editMember('${m.memberId}')">수정</button>
           <span class="pill-vote ${m.hasVote ? '' : 'no'}">의결권${m.hasVote ? 'O' : 'X'}</span>
+          <button class="btn btn-blue btn-sm" onclick="editMember('${m.memberId}')">수정</button>
           <button class="btn btn-danger btn-sm" onclick="removeMember('${m.memberId}')">삭제</button>
         </div>
         <div class="qr-box" id="qr-${m.memberId}"></div>
-        <div class="qr-name">${m.name}</div>
-        <div class="qr-pos">${m.position || '-'}</div>
+        <div class="qr-name-row">
+          ${m.position ? `<span class="qr-pos">${m.position}</span>` : ''}
+          <span class="qr-name">${m.name}</span>
+        </div>
         <div class="qr-meta">${m.branch} · ${m.empId}</div>
         <div style="font-size:0.74rem; color:#94a3b8;">${m.memberId}${m.manualFee !== '' ? ' · 수동여비' : ''}</div>
         <div class="qr-actions">
-          <button class="btn btn-dark btn-sm" onclick="downloadQrImage('${m.memberId}', '${m.name}')">이미지 저장</button>
+          <button class="btn btn-dark btn-sm" onclick="downloadQrImage('${m.memberId}')">이미지 저장</button>
           <button class="btn btn-green btn-sm" onclick="quickAttendFromCard('${m.memberId}')">즉시 출석</button>
         </div>
       </div>
@@ -1233,9 +1246,105 @@
       const box = document.getElementById(`qr-${m.memberId}`);
       if (box) {
         box.innerHTML = '';
-        new QRCode(box, { text: m.memberId, width: 112, height: 112 });
+        new QRCode(box, { text: m.memberId, width: 240, height: 240 });
       }
     });
+  }
+
+  /* 이름, 직책, 소속, 사번, 구분, 의결권을 포함한 QR 코드 이미지 생성 */
+  function buildLabeledQrDataUrl(m) {
+    const qrCanvas = document.querySelector(`#qr-${m.memberId} canvas`);
+    const qrImg = document.querySelector(`#qr-${m.memberId} img`);
+    const source = qrCanvas || qrImg;
+    if (!source) return null;
+
+    const W = 440;
+    const H = 560;
+    const out = document.createElement('canvas');
+    out.width = W;
+    out.height = H;
+    const ctx = out.getContext('2d');
+
+    // 배경 및 외곽 테두리
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(12, 12, W - 24, H - 24);
+
+    // 상단 구분 · 의결권 영역
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(14, 14, W - 28, 54);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(14, 68);
+    ctx.lineTo(W - 14, 68);
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#334155';
+    ctx.font = 'bold 20px "Malgun Gothic", "Pretendard", sans-serif';
+    ctx.fillText(String(m.category || ''), 30, 42);
+
+    const voteText = m.hasVote ? '의결권 O' : '의결권 X';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = m.hasVote ? '#166534' : '#64748b';
+    ctx.fillText(voteText, W - 30, 42);
+
+    // 중앙 QR 코드 영역
+    const qrSize = 250;
+    const qrX = (W - qrSize) / 2;
+    const qrY = 92;
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(qrX - 12, qrY - 12, qrSize + 24, qrSize + 24);
+    ctx.drawImage(source, qrX, qrY, qrSize, qrSize);
+
+    // 직책(왼쪽) + 이름(오른쪽)
+    const posText = String(m.position || '').trim();
+    const nameText = String(m.name || '').trim();
+    const centerY = 398;
+
+    ctx.textBaseline = 'middle';
+    if (posText) {
+      ctx.font = 'bold 28px "Malgun Gothic", "Pretendard", sans-serif';
+      const posW = ctx.measureText(posText).width;
+      ctx.font = 'bold 34px "Malgun Gothic", "Pretendard", sans-serif';
+      const nameW = ctx.measureText(nameText).width;
+      const gap = 12;
+      const totalW = posW + gap + nameW;
+      const startX = (W - totalW) / 2;
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#059669';
+      ctx.font = 'bold 28px "Malgun Gothic", "Pretendard", sans-serif';
+      ctx.fillText(posText, startX, centerY);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 34px "Malgun Gothic", "Pretendard", sans-serif';
+      ctx.fillText(nameText, startX + posW + gap, centerY);
+    } else {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 34px "Malgun Gothic", "Pretendard", sans-serif';
+      ctx.fillText(nameText, W / 2, centerY);
+    }
+
+    // 소속 · 사번
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#334155';
+    ctx.font = 'bold 22px "Malgun Gothic", "Pretendard", sans-serif';
+    ctx.fillText(`${m.branch || ''} · 사번 ${m.empId || ''}`, W / 2, 448);
+
+    // 멤버 ID
+    ctx.fillStyle = '#64748b';
+    ctx.font = '600 18px "Malgun Gothic", "Pretendard", sans-serif';
+    const subNote = m.manualFee !== '' ? `${m.memberId} · 수동여비` : String(m.memberId || '');
+    ctx.fillText(subNote, W / 2, 492);
+
+    return out.toDataURL('image/png');
   }
 
   function renderAttendanceTable() {
@@ -1454,12 +1563,18 @@
     callBackend('deleteMember', [memberId, STATE.activeMeeting && STATE.activeMeeting.meetingId], renderAll);
   }
 
-  function downloadQrImage(memberId, name) {
-    const canvas = document.querySelector(`#qr-${memberId} canvas`);
-    if (!canvas) return;
+  function downloadQrImage(memberId) {
+    const m = STATE.members.find(x => x.memberId === memberId);
+    if (!m) return;
+    const dataUrl = buildLabeledQrDataUrl(m);
+    if (!dataUrl) return;
     const link = document.createElement('a');
-    link.download = `QR_${name}_${memberId}.png`;
-    link.href = canvas.toDataURL('image/png');
+    const safeBranch = String(m.branch || '').replace(/\s+/g, '');
+    const safePos = String(m.position || '').replace(/\s+/g, '');
+    const safeName = String(m.name || '').replace(/\s+/g, '');
+    const safeEmp = String(m.empId || '').replace(/\s+/g, '');
+    link.download = `QR_${safeBranch}_${safePos ? safePos + '_' : ''}${safeName}_${safeEmp}.png`;
+    link.href = dataUrl;
     link.click();
   }
 
