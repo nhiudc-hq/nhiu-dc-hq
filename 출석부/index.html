@@ -693,11 +693,11 @@
         <input type="hidden" id="edit-member-id" />
         <div class="form-group">
           <label>구분 *</label>
-          <select id="mem-category">
+          <select id="mem-category" onchange="onMemberCategoryChange()">
             <option value="상무집행위원">상무집행위원</option>
-            <option value="운영위원">운영위원</option>
-            <option value="대의원">대의원</option>
+            <option value="운영위원">운영위원 (지부장 + 상무집행위원)</option>
             <option value="지부장">지부장</option>
+            <option value="대의원">대의원</option>
             <option value="참관인">참관인</option>
           </select>
         </div>
@@ -709,23 +709,9 @@
           <label>소속지부 * (출장소는 개별 지부 표기)</label>
           <input type="text" id="mem-branch" list="unit-datalist" placeholder="예: 지역본부, 대충본부, 보령지부, 서천지부" />
         </div>
-        <div class="form-group">
+        <div class="form-group" id="mem-position-group">
           <label>직책 *</label>
-          <select id="mem-position">
-            <option value="">-- 직책 선택 --</option>
-            <option value="본부장">본부장</option>
-            <option value="수석부본부장">수석부본부장</option>
-            <option value="부본부장">부본부장</option>
-            <option value="사무처장">사무처장</option>
-            <option value="지부장">지부장</option>
-            <option value="지부운영위원">지부운영위원</option>
-            <option value="분회장">분회장</option>
-            <option value="대의원">대의원</option>
-            <option value="정책부장">정책부장</option>
-            <option value="총무부장">총무부장</option>
-            <option value="사무국장">사무국장</option>
-            <option value="국장">국장</option>
-          </select>
+          <select id="mem-position"></select>
         </div>
         <div class="form-group">
           <label>성명 *</label>
@@ -1038,6 +1024,41 @@
 <script>
   const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbx1ciEmpkNtpe1immcgbHHD2oXUyo9YL1bV69ObbtswEeW-ed3dcPuiuGsKSs60-eYi/exec';
 
+  // 상무집행위원 상단 고정 직책 (본부장, 수석부본부장, 부본부장, 사무국장)
+  const FIXED_EXEC_POSITIONS = [
+    '본부장',
+    '수석부본부장',
+    '부본부장',
+    '사무국장'
+  ];
+
+  // 상무집행위원 나머지 직책 (가나다순 정렬)
+  const SORTED_EXEC_DEPT_POSITIONS = [
+    '교육부장',
+    '문화부장',
+    '미디어소통부장',
+    '법규부장',
+    '복리후생부장',
+    '선전부장',
+    '여성부장',
+    '연대사업부장',
+    '장기요양부장',
+    '쟁의부장',
+    '정보통신부장',
+    '정책부장',
+    '조사통계부장',
+    '조직부장',
+    '청년부장',
+    '총무부장',
+    '편집부장'
+  ].sort((a, b) => a.localeCompare(b, 'ko-KR'));
+
+  // 상무집행위원 전체 직책 목록 (21개)
+  const EXEC_POSITIONS = [...FIXED_EXEC_POSITIONS, ...SORTED_EXEC_DEPT_POSITIONS];
+
+  // 운영위원 전체 직책 목록 (지부장 + 상무집행위원)
+  const STEERING_POSITIONS = ['지부장', ...EXEC_POSITIONS];
+
   let STATE = {
     spreadsheetUrl: '',
     meetings: [],
@@ -1067,8 +1088,6 @@
     return parts[0].trim() || str;
   }
 
-  // 회의 제목·날짜·시간·장소 통합 포맷 생성
-  // 예: 2026년 제12차 운영위원회 (2026-1-12, 10시 30분) 지역본부 2층 회의실
   function formatMeetingFullHeader(m) {
     if (!m) return '2026년 제12차 운영위원회 (2026-1-12, 10시 30분) 지역본부 2층 회의실';
     const rawTitle = String(m.meetingTitle || '').trim();
@@ -1090,7 +1109,6 @@
     return `${baseTitle}${dateTimePart ? ` (${dateTimePart})` : ''}${place ? ` ${place}` : ''}`.trim();
   }
 
-  // 산출식(왕복 OOOkm × ...)을 제외한 순수 예외사유만 추출
   function extractExceptionReasonOnly(r) {
     if (!r) return '';
     if (r.exceptionReason && String(r.exceptionReason).trim()) {
@@ -1101,17 +1119,13 @@
     }
     const note = String(r.feeNote || '').trim();
     if (!note) return '';
-    // 자동 산출 문구 및 관내 0원 문구 제외
     if (/^왕복\s*[\d.,]+\s*km/i.test(note) || /^관내\s*0원/.test(note) || note === '자동계산') {
       return '';
     }
-    // "수동조정 (사유)" 또는 "수동여비 (사유)" 형태인 경우 사유 부분만 추출
     const manualParenMatch = note.match(/^수동(?:조정|여비)?\s*\((.+)\)$/);
     if (manualParenMatch) return manualParenMatch[1].trim();
-    // "수동여비: 25,000원 (사유)" 형태인 경우 괄호 안 사유만 추출
     const manualColonParenMatch = note.match(/^수동(?:조정|여비)?\s*:[^(]+\((.+)\)$/);
     if (manualColonParenMatch) return manualColonParenMatch[1].trim();
-    // "수동조정: 사유" 형태인 경우 사유만 추출
     const manualColonMatch = note.match(/^수동(?:조정|여비)?\s*:\s*(.+)$/);
     if (manualColonMatch) {
       const extracted = manualColonMatch[1].trim();
@@ -1126,7 +1140,7 @@
   let html5QrCode = null;
   let isScannerRunning = false;
   let isCameraBusy = false;
-  let currentFacingMode = 'user'; // 'user'(전면) | 'environment'(후면)
+  let currentFacingMode = 'user';
   let cameraDevicesLoaded = false;
   let lastScannedCode = '';
   let lastScannedTime = 0;
@@ -1174,6 +1188,7 @@
   }
 
   window.onload = function() {
+    onMemberCategoryChange('');
     syncData();
     setTimeout(startQrCamera, 400);
   };
@@ -1188,7 +1203,7 @@
     alert(err && err.message ? err.message : String(err));
   }
 
-  /* ================= 카메라 QR 스캐너 (전면 카메라 기본 + 전·후면 및 기기 선택) ================= */
+  /* ================= 카메라 QR 스캐너 ================= */
   function getSelectedCameraConfig() {
     const sel = document.getElementById('qr-camera-select');
     const val = sel ? sel.value : 'facing:user';
@@ -1394,7 +1409,7 @@
     renderAttendanceTable();
   }
 
-  /* 성명 가나다순 정렬 + 상단 의결권-수정-삭제 순서 + 직책을 이름 왼쪽 배치 */
+  /* 성명 가나다순 정렬 (부본부장 3명 포함) + 상단 의결권-수정-삭제 순서 + 직책을 이름 왼쪽 배치 */
   function renderQrCards() {
     const wrap = document.getElementById('qr-cards-container');
     if (!STATE.members.length) {
@@ -1453,14 +1468,12 @@
     out.height = H;
     const ctx = out.getContext('2d');
 
-    // 배경 및 외곽 테두리
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = '#cbd5e1';
     ctx.lineWidth = 4;
     ctx.strokeRect(12, 12, W - 24, H - 24);
 
-    // 상단 구분 · 의결권 영역
     ctx.fillStyle = '#f8fafc';
     ctx.fillRect(14, 14, W - 28, 54);
     ctx.strokeStyle = '#e2e8f0';
@@ -1481,7 +1494,6 @@
     ctx.fillStyle = m.hasVote ? '#166534' : '#64748b';
     ctx.fillText(voteText, W - 30, 42);
 
-    // 중앙 QR 코드 영역
     const qrSize = 250;
     const qrX = (W - qrSize) / 2;
     const qrY = 92;
@@ -1490,7 +1502,6 @@
     ctx.strokeRect(qrX - 12, qrY - 12, qrSize + 24, qrSize + 24);
     ctx.drawImage(source, qrX, qrY, qrSize, qrSize);
 
-    // 직책(왼쪽) + 이름(오른쪽)
     const posText = String(m.position || '').trim();
     const nameText = String(m.name || '').trim();
     const centerY = 398;
@@ -1520,13 +1531,11 @@
       ctx.fillText(nameText, W / 2, centerY);
     }
 
-    // 소속 · 사번
     ctx.textAlign = 'center';
     ctx.fillStyle = '#334155';
     ctx.font = 'bold 22px "Malgun Gothic", "Pretendard", sans-serif';
     ctx.fillText(`${m.branch || ''} · 사번 ${m.empId || ''}`, W / 2, 448);
 
-    // 멤버 ID
     ctx.fillStyle = '#64748b';
     ctx.font = '600 18px "Malgun Gothic", "Pretendard", sans-serif';
     const subNote = m.manualFee !== '' ? `${m.memberId} · 수동여비` : String(m.memberId || '');
@@ -1772,15 +1781,77 @@
     });
   }
 
-  /* ================= 명단 관리 ================= */
+  /* ================= 명단 관리 (구분별 직책 제어) ================= */
+  function onMemberCategoryChange(preservePosition) {
+    const category = document.getElementById('mem-category').value;
+    const posGroup = document.getElementById('mem-position-group');
+    const posSelect = document.getElementById('mem-position');
+    const currentVal = preservePosition !== undefined ? String(preservePosition || '').trim() : posSelect.value;
+
+    // 구분이 지부장이면 직책은 입력 불필요
+    if (category === '지부장') {
+      posGroup.style.display = 'none';
+      posSelect.innerHTML = '<option value="">-- 입력 불필요 --</option>';
+      posSelect.value = '';
+      return;
+    }
+
+    posGroup.style.display = 'block';
+
+    let options = [];
+    if (category === '상무집행위원') {
+      // 본부장, 수석부본부장, 부본부장, 사무국장 고정 + 나머지 직책 가나다순 정렬 (사무처장·지부장·지부운영위원·분회장·대의원·국장 제외)
+      options = EXEC_POSITIONS;
+    } else if (category === '운영위원') {
+      // 운영위원 = 지부장 + 상무집행위원
+      options = STEERING_POSITIONS;
+    } else if (category === '대의원') {
+      options = ['대의원', '분회장', '지부운영위원'];
+    } else {
+      options = ['참관인'];
+    }
+
+    let html = '<option value="">-- 직책 선택 --</option>' +
+      options.map(pos => `<option value="${pos}">${pos}</option>`).join('');
+
+    // 기존 저장 데이터 수정 시 목록에 없는 과거 직책이 있으면 임시 보존하여 표시
+    if (currentVal && !options.includes(currentVal)) {
+      html += `<option value="${currentVal}">${currentVal} (기존 직책)</option>`;
+    }
+
+    posSelect.innerHTML = html;
+    if (currentVal) {
+      posSelect.value = currentVal;
+    } else if (category === '대의원' || category === '참관인') {
+      posSelect.value = category;
+    } else {
+      posSelect.value = '';
+    }
+  }
+
   function handleSaveMember() {
+    const category = document.getElementById('mem-category').value;
+    const empId = document.getElementById('mem-empId').value.trim();
+    const branch = document.getElementById('mem-branch').value.trim();
+    const position = category === '지부장' ? '' : document.getElementById('mem-position').value;
+    const name = document.getElementById('mem-name').value.trim();
+
+    if (!empId || !branch || !name) {
+      alert('사번, 소속지부, 성명은 필수 입력 항목입니다.');
+      return;
+    }
+    if (category !== '지부장' && !position) {
+      alert('직책을 선택해 주세요.');
+      return;
+    }
+
     const member = {
       memberId: document.getElementById('edit-member-id').value,
-      category: document.getElementById('mem-category').value,
-      empId: document.getElementById('mem-empId').value.trim(),
-      branch: document.getElementById('mem-branch').value.trim(),
-      position: document.getElementById('mem-position').value,
-      name: document.getElementById('mem-name').value.trim(),
+      category: category,
+      empId: empId,
+      branch: branch,
+      position: position,
+      name: name,
       hasVote: document.getElementById('mem-vote').value === 'O',
       manualFee: document.getElementById('mem-manual-fee').value,
       exceptionReason: document.getElementById('mem-exception-reason').value.trim()
@@ -1797,9 +1868,9 @@
     document.getElementById('member-form-title').textContent = '회의참석대상 수정';
     document.getElementById('edit-member-id').value = m.memberId;
     document.getElementById('mem-category').value = m.category;
+    onMemberCategoryChange(m.position || '');
     document.getElementById('mem-empId').value = m.empId;
     document.getElementById('mem-branch').value = m.branch;
-    document.getElementById('mem-position').value = m.position;
     document.getElementById('mem-name').value = m.name;
     document.getElementById('mem-vote').value = m.hasVote ? 'O' : 'X';
     document.getElementById('mem-manual-fee').value = m.manualFee;
@@ -1810,10 +1881,12 @@
   function resetMemberForm() {
     document.getElementById('member-form-title').textContent = '회의참석대상 등록';
     document.getElementById('edit-member-id').value = '';
+    document.getElementById('mem-category').value = '상무집행위원';
+    onMemberCategoryChange('');
     ['mem-empId', 'mem-branch', 'mem-name', 'mem-manual-fee', 'mem-exception-reason'].forEach(id => {
       document.getElementById(id).value = '';
     });
-    document.getElementById('mem-position').value = '';
+    document.getElementById('mem-vote').value = 'O';
     document.getElementById('cancel-edit-btn').style.display = 'none';
   }
 
