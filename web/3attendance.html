@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>건보노조대충본부 전자서명부</title>
+  <title>전자서명부 및 여비 정산</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
@@ -118,19 +118,20 @@
     .top-sub-item strong { color: #ffffff; }
 
     .btn-nav-top {
-      background: rgba(255, 255, 255, 0.1);
+      background: #0f172a;
       color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 0.82rem;
+      border: 1px solid #475569;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.15s ease;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
     }
     .btn-nav-top:hover {
-      background: rgba(255, 255, 255, 0.18);
+      background: #334155;
       color: #ffffff;
     }
     .btn-admin-top {
@@ -607,7 +608,7 @@
     <div class="top-banner-right">
       <button type="button" class="btn-nav-top" onclick="navigateToSystem('system')">📋 통합운영</button>
       <button type="button" class="btn-nav-top" onclick="navigateToSystem('community')">💬 커뮤니티</button>
-      <button type="button" class="btn-nav-top" onclick="navigateToSystem('docgen')">📄 공문작성</button>
+      <button type="button" class="btn-nav-top" onclick="navigateToSystem('docgen')">📝 문서작성</button>
       <span class="top-sync-pill" id="top-sync-pill">• 시트 연결 중...</span>
       <button type="button" class="btn-admin-top" onclick="openAdminSettingsEntry()">⚙️ 관리자 설정</button>
     </div>
@@ -1028,7 +1029,7 @@
     <!-- 섹션 D: 시스템 간 이동 경로 설정 -->
     <div class="modal-box">
       <div class="admin-section-title">
-        <span>🔗 타 시스템 이동 경로 (통합운영 · 커뮤니티 · 공문작성)</span>
+        <span>🔗 타 시스템 이동 경로 (통합운영 · 커뮤니티 · 문서작성)</span>
       </div>
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:10px;">
         <div>

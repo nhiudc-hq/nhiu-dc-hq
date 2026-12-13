@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>공문작성</title>
+  <title>건보노조 대충본부 문서작성</title>
   <style>
     /* ==========================================================================
        1. 기본 디자인 토큰 및 전체 Noto Sans KR 통일 (100% 오프라인/망분리 호환)
@@ -1399,7 +1399,7 @@
   <!-- 상단 툴바 -->
   <header class="app-topbar" style="padding:12px 18px 10px;">
     <div class="topbar-inner" style="max-width:1400px; width:100%; margin:0 auto; display:flex; flex-direction:column; align-items:stretch; gap:10px;">
-      <!-- 1행: 좌측 [건보노조 대충본부 · 공문작성] / 우측 [시스템 전환 버튼 + 구글 시트 연동] -->
+      <!-- 1행: 좌측 [건보노조 대충본부 · 문서작성] / 우측 [시스템 전환 버튼 + 구글 시트 연동] -->
       <div style="display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:16px; width:100%; flex-wrap:wrap;">
         <div class="brand-area" style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
           <span class="brand-badge" aria-label="건보노조 대충본부"><span>건보노조</span><span>대충본부</span></span>
@@ -1448,9 +1448,9 @@
 
   <!-- 상단 우측 슬롯 이동용 소스 -->
   <div id="moved-sys-nav-source" style="display:none;">
-    <button type="button" class="sys-nav-btn" onclick="navigateToSystem('system')">📋 통합운영시스템</button>
-    <button type="button" class="sys-nav-btn" onclick="navigateToSystem('community')">💬 조합원 커뮤니티</button>
-    <button type="button" class="sys-nav-btn" onclick="navigateToSystem('attendance')">📱 QR 전자서명부·여비</button>
+    <button type="button" class="sys-nav-btn" onclick="navigateToSystem('system')">📋 통합운영</button>
+    <button type="button" class="sys-nav-btn" onclick="navigateToSystem('community')">💬 커뮤니티</button>
+    <button type="button" class="sys-nav-btn" onclick="navigateToSystem('attendance')">📱 전자서명부</button>
   </div>
   <div id="moved-ledger-source" style="display:none;">
     <span id="central-cloud-badge" class="cloud-badge">● 구글 시트 중앙연동 활성</span>
@@ -3192,8 +3192,6 @@
       document.getElementById('pv-phone').textContent = s.phone || '044-251-7197';
       document.getElementById('pv-fax').textContent = s.fax || '044-862-9471';
       document.getElementById('pv-public').textContent = s.publicStatus || '공개';
-
-      updateRecommendedDocumentTitle(s);
     }
 
     function getRecommendedFileBaseName(s) {
@@ -3229,8 +3227,15 @@
     }
 
     function printOrSavePdf() {
+      const prevTitle = document.title;
       updateRecommendedDocumentTitle(APP_DATA.current);
+      const restoreTitle = () => {
+        document.title = prevTitle;
+        window.removeEventListener('afterprint', restoreTitle);
+      };
+      window.addEventListener('afterprint', restoreTitle);
       window.print();
+      setTimeout(restoreTitle, 1000);
       if (APP_DATA.current.autoIncrement) {
         setTimeout(() => {
           incrementDocSeq(true);
