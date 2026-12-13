@@ -54,18 +54,18 @@
       background: #0f172a;
       color: #f8fafc;
       border-bottom: 1px solid #334155;
-      padding: 10px 16px;
+      padding: 14px 18px 12px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
     }
 
     .topbar-inner {
-      max-width: 1680px;
+      max-width: 1400px;
+      width: 100%;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 24px;
     }
 
     .brand-area {
@@ -73,25 +73,60 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
+      flex-shrink: 0;
     }
 
     .brand-badge {
       background: linear-gradient(135deg, #1d4ed8, #0284c7);
       color: #ffffff;
       font-weight: 900;
-      font-size: 12px;
-      padding: 5px 9px;
+      font-size: 11.5px;
+      line-height: 1.22;
+      padding: 6px 9px;
       border-radius: 7px;
       letter-spacing: -0.02em;
       white-space: nowrap;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
       border: 1px solid rgba(255, 255, 255, 0.2);
     }
 
     .brand-title {
-      font-size: 15px;
+      font-size: 20px;
       font-weight: 700;
       color: #ffffff;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
       white-space: nowrap;
+    }
+
+    .topbar-right-col {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .topbar-upper-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 44px;
+      width: 100%;
+      min-height: 28px;
+      flex-wrap: wrap;
+    }
+
+    .header-ledger-slot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     .brand-sub {
@@ -103,24 +138,27 @@
     .toolbar-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px;
+      flex-wrap: nowrap;
+      width: 100%;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      padding: 8px 12px;
-      border-radius: 8px;
+      gap: 3px;
+      padding: 5px 7px;
+      border-radius: 7px;
       border: 1px solid transparent;
-      font-size: 13px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.15s ease;
-      min-height: 36px;
+      min-height: 30px;
+      flex-shrink: 0;
     }
 
     .btn:active {
@@ -241,12 +279,12 @@
        4. 메인 2단 분할 워크스페이스
        ========================================================================== */
     .workspace {
-      max-width: 1680px;
+      max-width: 1400px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: minmax(460px, 590px) 1fr;
       gap: 20px;
-      padding: 18px 16px 60px;
+      padding: 18px 20px 60px;
       align-items: start;
     }
 
@@ -629,6 +667,11 @@
       color: #000000;
       font-size: 12pt;
       line-height: 1.65;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
     /* 공문 최상단 로고와 조직명 가로 중앙 정렬 & 영문명 완전 삭제 */
     .doc-org-header {
       display: flex;
@@ -1245,12 +1288,12 @@
     .sys-nav-strip {
       background: #1e293b;
       border-bottom: 1px solid #334155;
-      padding: 6px 16px;
+      padding: 6px 20px;
       color: #cbd5e1;
       font-size: 12px;
     }
     .sys-nav-inner {
-      max-width: 1680px;
+      max-width: 1400px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -1269,10 +1312,12 @@
       color: #e2e8f0;
       border: 1px solid #475569;
       border-radius: 7px;
-      padding: 4px 10px;
+      padding: 5px 10px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: all 0.15s ease;
     }
     .sys-nav-btn:hover { background: #334155; color: #ffffff; }
@@ -1281,10 +1326,12 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 3px 10px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
       background: rgba(16, 185, 129, 0.16);
       border: 1px solid rgba(16, 185, 129, 0.45);
       color: #6ee7b7;
@@ -1350,65 +1397,64 @@
 <body>
 
   <!-- 상단 툴바 -->
-  <header class="app-topbar">
-    <div class="topbar-inner">
-      <div class="brand-area">
-        <span class="brand-badge">NHIU 대전충남</span>
-        <div>
-          <div class="brand-title">노동조합 공문서 자동 작성기 (통합연동판)</div>
-          <div class="brand-sub">A4 규격(상25/좌우하20mm) · 구글 시트 중앙 채번 · 발송대장 · 커뮤니티 동시 게시</div>
+  <header class="app-topbar" style="padding:12px 18px 10px;">
+    <div class="topbar-inner" style="max-width:1400px; width:100%; margin:0 auto; display:flex; flex-direction:column; align-items:stretch; gap:10px;">
+      <!-- 1행: 좌측 [건보노조 대충본부 · 문서작성] / 우측 [시스템 전환 버튼 + 구글 시트 연동] -->
+      <div style="display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:16px; width:100%; flex-wrap:wrap;">
+        <div class="brand-area" style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
+          <span class="brand-badge" aria-label="건보노조 대충본부"><span>건보노조</span><span>대충본부</span></span>
+          <div class="brand-title">문서작성</div>
+        </div>
+        <div class="topbar-upper-row" style="display:flex; flex-direction:row; align-items:center; justify-content:flex-end; gap:18px; width:auto; min-height:auto; flex-wrap:wrap;">
+          <div class="sys-nav-links" id="header-sys-nav-slot" style="display:flex; align-items:center; gap:6px; flex-wrap:nowrap;"></div>
+          <div id="header-ledger-slot" class="header-ledger-slot" style="display:flex; align-items:center; gap:6px; flex-wrap:nowrap;"></div>
         </div>
       </div>
-
-      <div class="toolbar-actions">
-        <button type="button" class="btn btn-indigo" onclick="openIssueModal()">
+      <!-- 2행: 좌측 '건보노조 대충본부' 시작점부터 우측 '시트 URL / 발송대장' 끝점까지 전체 폭 균등 배치 -->
+      <div class="toolbar-actions" style="display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:6px; width:100%; flex-wrap:nowrap;">
+        <button type="button" class="btn btn-indigo" style="padding:6px 10px; font-size:12px; min-height:32px;" onclick="openIssueModal()">
           🏛️ 대장등록·시행게시
         </button>
-        <button type="button" class="btn btn-dark-outline" onclick="reserveCentralDocNumber()">
+        <button type="button" class="btn btn-dark-outline" style="padding:6px 10px; font-size:12px; min-height:32px;" onclick="reserveCentralDocNumber()">
           🔢 중앙 채번
         </button>
-        <button type="button" class="btn btn-dark-outline" onclick="openLedgerModal()">
+        <button type="button" class="btn btn-dark-outline" style="padding:6px 10px; font-size:12px; min-height:32px;" onclick="openLedgerModal()">
           📒 발송대장
         </button>
-        <button type="button" class="btn btn-primary" onclick="printOrSavePdf()">
+        <button type="button" class="btn btn-primary" style="padding:6px 10px; font-size:12px; min-height:32px;" onclick="printOrSavePdf()">
           🖨️ 인쇄 / PDF 저장
         </button>
-        <button type="button" class="btn btn-dark-outline" onclick="saveCurrentDocToBox()">
+        <button type="button" class="btn btn-dark-outline" style="padding:6px 10px; font-size:12px; min-height:32px;" onclick="saveCurrentDocToBox()">
           📥 문서함 저장
         </button>
-        <button type="button" class="btn btn-dark-outline" onclick="openDocBoxModal()">
+        <button type="button" class="btn btn-dark-outline" style="padding:6px 10px; font-size:12px; min-height:32px;" onclick="openDocBoxModal()">
           🗂️ 문서함 열기/백업 (<span id="saved-doc-count">0</span>)
         </button>
-        <button type="button" class="btn btn-emerald" onclick="downloadStandaloneHtml()">
+        <button type="button" class="btn btn-emerald" style="padding:6px 10px; font-size:12px; min-height:32px;" onclick="downloadStandaloneHtml()">
           💾 단일 HTML <span class="hide-xs">파일</span> 다운로드
         </button>
-        <button type="button" class="btn btn-dark-outline" onclick="openPathGuideModal()">
+        <button type="button" class="btn btn-dark-outline" style="padding:6px 10px; font-size:12px; min-height:32px;" onclick="openPathGuideModal()">
           📂 저장 경로 안내
         </button>
-        <button type="button" class="btn btn-dark-outline" onclick="copyEmailText()">
+        <button type="button" class="btn btn-dark-outline" style="padding:6px 10px; font-size:12px; min-height:32px;" onclick="copyEmailText()">
           📋 텍스트 복사
         </button>
-        <button type="button" class="btn btn-dark-outline" onclick="resetCurrentDocument()">
+        <button type="button" class="btn btn-dark-outline" style="padding:6px 10px; font-size:12px; min-height:32px;" onclick="resetCurrentDocument()">
           🔄 초기화
         </button>
       </div>
     </div>
   </header>
 
-  <!-- 4개 시스템 상호 이동 바 -->
-  <div class="sys-nav-strip">
-    <div class="sys-nav-inner">
-      <div class="sys-nav-links">
-        <button type="button" class="sys-nav-btn" onclick="navigateToSystem('system')">📋 통합운영시스템</button>
-        <button type="button" class="sys-nav-btn" onclick="navigateToSystem('community')">💬 조합원 커뮤니티</button>
-        <button type="button" class="sys-nav-btn" onclick="navigateToSystem('attendance')">📱 QR 전자서명부·여비</button>
-        <button type="button" class="sys-nav-btn active">📄 공문서 자동작성기</button>
-      </div>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <span id="central-cloud-badge" class="cloud-badge">● 구글 시트 중앙연동 준비</span>
-        <button type="button" class="sys-nav-btn" onclick="openLedgerModal()">⚙️ 시트 URL / 발송대장</button>
-      </div>
-    </div>
+  <!-- 상단 우측 슬롯 이동용 소스 -->
+  <div id="moved-sys-nav-source" style="display:none;">
+    <button type="button" class="sys-nav-btn" onclick="navigateToSystem('system')">📋 통합운영시스템</button>
+    <button type="button" class="sys-nav-btn" onclick="navigateToSystem('community')">💬 조합원 커뮤니티</button>
+    <button type="button" class="sys-nav-btn" onclick="navigateToSystem('attendance')">📱 QR 전자서명부·여비</button>
+  </div>
+  <div id="moved-ledger-source" style="display:none;">
+    <span id="central-cloud-badge" class="cloud-badge">● 구글 시트 중앙연동 활성</span>
+    <button type="button" class="sys-nav-btn" onclick="openLedgerModal()">⚙️ 시트 URL / 발송대장</button>
   </div>
 
   <!-- 모바일/태블릿 뷰 전환 탭 -->
@@ -3903,6 +3949,20 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      const navSrc = document.getElementById('moved-sys-nav-source');
+      const navDst = document.getElementById('header-sys-nav-slot');
+      if (navSrc && navDst) {
+        while (navSrc.firstChild) {
+          navDst.appendChild(navSrc.firstChild);
+        }
+      }
+      const ledSrc = document.getElementById('moved-ledger-source');
+      const ledDst = document.getElementById('header-ledger-slot');
+      if (ledSrc && ledDst) {
+        while (ledSrc.firstChild) {
+          ledDst.appendChild(ledSrc.firstChild);
+        }
+      }
       consumeSystemDocgenHandoff();
       if (navigator.onLine) {
         updateCentralCloudBadge(true, '● 구글 시트 중앙연동 활성');
@@ -3911,5 +3971,6 @@
       }
     });
   </script>
+
 </body>
 </html>
