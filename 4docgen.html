@@ -1,0 +1,3915 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026-001(2026.12.13.)_공문서</title>
+  <style>
+    /* ==========================================================================
+       1. 기본 디자인 토큰 및 전체 Noto Sans KR 통일 (100% 오프라인/망분리 호환)
+       ========================================================================== */
+    :root {
+      --bg-app: #eef2f6;
+      --bg-panel: #ffffff;
+      --bg-sub: #f8fafc;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --accent: #059669;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 10px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif !important;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. 상단 툴바
+       ========================================================================== */
+    .app-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #0f172a;
+      color: #f8fafc;
+      border-bottom: 1px solid #334155;
+      padding: 10px 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    .topbar-inner {
+      max-width: 1680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 12px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      min-height: 36px;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-emerald {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-emerald:hover { background: #047857; }
+
+    .btn-dark-outline {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+    .btn-dark-outline:hover {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { background: #f1f5f9; }
+
+    .btn-soft-blue {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+    .btn-soft-blue:hover { background: #dbeafe; }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    .btn-danger-soft:hover { background: #fee2e2; }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      min-height: 30px;
+      border-radius: 6px;
+    }
+
+    .btn-preset-active {
+      background: var(--primary) !important;
+      color: #ffffff !important;
+      border-color: var(--primary) !important;
+    }
+
+    /* ==========================================================================
+       3. 모바일/태블릿 뷰 전환 탭 및 하단 고정 액션바
+       ========================================================================== */
+    .mobile-view-tabs {
+      display: none;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      gap: 8px;
+      position: sticky;
+      top: 56px;
+      z-index: 90;
+    }
+
+    .mobile-tab-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-sub);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .mobile-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+
+    .mobile-bottom-bar {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 95;
+      background: rgba(15, 23, 42, 0.96);
+      border-top: 1px solid #334155;
+      padding: 8px 12px;
+      gap: 8px;
+      backdrop-filter: blur(6px);
+    }
+
+    .mobile-bottom-bar .btn {
+      flex: 1;
+      min-height: 42px;
+      font-size: 13px;
+    }
+
+    /* ==========================================================================
+       4. 메인 2단 분할 워크스페이스
+       ========================================================================== */
+    .workspace {
+      max-width: 1680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(460px, 590px) 1fr;
+      gap: 20px;
+      padding: 18px 16px 60px;
+      align-items: start;
+    }
+
+    .editor-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .form-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .form-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 5px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: var(--text-main);
+      background: #ffffff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      min-height: 38px;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 74px;
+      line-height: 1.5;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sub-box {
+      background: var(--bg-sub);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+
+    .toggle-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    .toggle-check input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      min-height: auto;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* 조사 자동 선택 토글 배지 */
+    .particle-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .particle-toggle button {
+      border: none;
+      background: #f8fafc;
+      color: var(--text-sub);
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 0 11px;
+      height: 36px;
+      cursor: pointer;
+    }
+    .particle-toggle button.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* 추가 본문 위치 선택 라디오 그룹 */
+    .radio-card-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .radio-card-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .radio-card-label.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .radio-card-label input[type="radio"] {
+      accent-color: var(--primary);
+      margin: 0;
+      cursor: pointer;
+    }
+
+    /* 복수 일자 리스트 행 */
+    .mtg-date-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .mtg-date-row:last-child {
+      margin-bottom: 0;
+    }
+    .mtg-date-row input[type="date"] {
+      width: 146px;
+      flex-shrink: 0;
+      padding: 6px 8px;
+      font-size: 12.5px;
+    }
+    .mtg-date-row input[type="text"] {
+      flex: 1;
+      font-size: 13px;
+    }
+    .btn-icon-del {
+      width: 34px;
+      height: 36px;
+      padding: 0;
+      flex-shrink: 0;
+      border-radius: 7px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #dc2626;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-icon-del:hover {
+      background: #fee2e2;
+    }
+
+    /* 칩(빠른 선택 태그) */
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .chip:hover {
+      background: #e2e8f0;
+    }
+    .chip .chip-del {
+      color: #94a3b8;
+      font-weight: 700;
+      padding-left: 2px;
+    }
+    .chip .chip-del:hover {
+      color: var(--danger);
+    }
+
+    /* 표 양식 선택 버튼 그룹 */
+    .table-template-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+    }
+
+    /* 표 편집기 미니 테이블 */
+    .mini-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      margin-top: 8px;
+    }
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .mini-table th,
+    .mini-table td {
+      border: 1px solid var(--border-light);
+      padding: 3px;
+      min-width: 64px;
+    }
+    .mini-table th {
+      background: #f1f5f9;
+    }
+    .mini-table input {
+      border: none;
+      border-radius: 4px;
+      padding: 4px 6px;
+      min-height: 28px;
+      font-size: 12px;
+      background: transparent;
+      text-align: center;
+    }
+    .mini-table th input {
+      font-weight: 700;
+    }
+    .mini-table input:focus {
+      background: #eff6ff;
+      box-shadow: none;
+    }
+
+    /* ==========================================================================
+       5. 우측 실시간 A4 미리보기 패널 및 정밀 A4 용지 규격
+       ========================================================================== */
+    .preview-pane {
+      position: sticky;
+      top: 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .preview-control-bar {
+      width: 100%;
+      max-width: 210mm;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .preview-spec-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preview-scroll-stage {
+      width: 100%;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+      padding-bottom: 20px;
+    }
+
+    /* 실제 A4 용지 컨테이너 (210mm x 297mm, 여백: 상 25mm, 좌우하 20mm) */
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      padding: 25mm 20mm 20mm 20mm;
+      box-shadow: var(--shadow-md);
+      border: 1px solid #cbd5e1;
+      color: #000000;
+      font-size: 12pt;
+      line-height: 1.65;
+    /* 공문 최상단 로고와 조직명 가로 중앙 정렬 & 영문명 완전 삭제 */
+    .doc-org-header {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 14px;
+      text-align: center;
+    }
+
+    .doc-logo-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .doc-logo-box img {
+      width: 58px;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .doc-org-titles {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .doc-org-ko {
+      font-size: 19.5pt;
+      font-weight: 700;
+      color: #000000;
+      letter-spacing: -0.5px;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    /* 수신자 / (경유) / 제목 블록: 13.5pt & 라벨 고정폭 19mm 좌우 끝선 정렬 */
+    .doc-meta-block {
+      margin-top: 6px;
+      border-bottom: 1.5px solid #000000;
+      padding-bottom: 9px;
+    }
+
+    .doc-meta-row {
+      display: flex;
+      align-items: flex-start;
+      line-height: 1.55;
+      margin-bottom: 4px;
+      font-size: 13.5pt;
+    }
+    .doc-meta-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .doc-meta-label {
+      width: 19mm;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: #000000;
+      margin-right: 12px;
+      user-select: none;
+    }
+
+    .doc-meta-value {
+      flex: 1;
+      color: #000000;
+      word-break: keep-all;
+      font-size: 13.5pt;
+    }
+
+    .doc-meta-value.doc-subject-val {
+      font-weight: 700;
+    }
+
+    /* 본문 영역 (12pt) */
+    .doc-body-area {
+      padding-top: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      font-size: 12pt;
+    }
+
+    .doc-para {
+      margin: 0 0 8px 0;
+      text-align: left;
+      word-break: keep-all;
+      white-space: pre-wrap;
+      font-size: 12pt;
+    }
+
+    .doc-extra-block {
+      margin: 4px 0 8px 0;
+    }
+
+    /* 회의/총회/교육 안내 블록 */
+    .doc-meeting-block {
+      margin: 8px 0 12px 24px;
+      line-height: 1.75;
+      font-size: 12pt;
+    }
+    .doc-meeting-line {
+      margin: 2px 0;
+      white-space: pre-wrap;
+      word-break: keep-all;
+    }
+    .doc-meeting-note {
+      margin-top: 4px;
+      font-size: 11.5pt;
+      color: #000000;
+      word-break: keep-all;
+    }
+
+    /* 본문 내 삽입 표 */
+    .doc-table-section {
+      margin: 12px 0 14px 0;
+    }
+    .doc-table-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 11.5pt;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .doc-table-unit {
+      font-size: 10pt;
+      font-weight: 400;
+    }
+    .doc-data-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1.5px solid #000000;
+      font-size: 10.5pt;
+    }
+    .doc-data-table th,
+    .doc-data-table td {
+      border: 1px solid #000000;
+      padding: 5px 6px;
+      text-align: center;
+      vertical-align: middle;
+      word-break: keep-all;
+    }
+    .doc-data-table th {
+      background: #f2f3f5;
+      font-weight: 700;
+    }
+
+    /* 본문 '끝.' 및 붙임 영역 */
+    .doc-end-line {
+      margin-top: 10px;
+      white-space: pre-wrap;
+      word-break: keep-all;
+      font-size: 12pt;
+    }
+
+    .doc-attach-line {
+      margin-top: 10px;
+      white-space: pre-wrap;
+      word-break: keep-all;
+      font-size: 12pt;
+    }
+
+    /* 발신명의 및 직인 영역 */
+    .doc-sender-wrap {
+      margin-top: 32px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 76px;
+    }
+
+    .doc-sender-title {
+      font-size: 17pt;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #000000;
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+
+    .doc-seal-overlay {
+      position: relative;
+      margin-left: -14px;
+      width: 72px;
+      height: 72px;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .doc-seal-overlay img {
+      max-width: 72px;
+      max-height: 72px;
+      object-fit: contain;
+    }
+
+    /* ==========================================================================
+       하단 결재라인 및 시행정보 블록
+       ========================================================================== */
+    .doc-bottom-section {
+      width: 100%;
+      margin-top: auto;
+      color: #000000;
+    }
+
+    .doc-bottom-recipient-label {
+      font-size: 11pt;
+      font-weight: 400;
+      color: #222222;
+      padding-bottom: 4px;
+      line-height: 1.4;
+    }
+
+    .doc-single-thick-divider {
+      width: 100%;
+      height: 7px;
+      background-color: #c8cbd0;
+      margin-bottom: 8px;
+    }
+
+    .doc-approval-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      align-items: baseline;
+      column-gap: 24px;
+      padding: 2px 0 14px 0;
+      font-size: 9.8pt;
+    }
+
+    .doc-app-cell {
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-start;
+    }
+
+    .doc-app-cell.app-center {
+      justify-content: center;
+    }
+
+    .doc-app-cell.app-right {
+      justify-content: flex-end;
+    }
+
+    .doc-app-role {
+      font-weight: 400;
+      color: #222222;
+      min-width: 68px;
+      margin-right: 22px;
+      white-space: nowrap;
+    }
+
+    .doc-app-name {
+      font-weight: 900;
+      color: #000000;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .doc-admin-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 9.5pt;
+      line-height: 1.5;
+      color: #111111;
+    }
+
+    .doc-admin-row-1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .doc-admin-row-1 .col-left {
+      min-width: 210px;
+    }
+
+    .doc-admin-row-1 .col-mid {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+
+    .doc-admin-row-1 .col-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .doc-admin-row-2 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 16px;
+    }
+
+    .doc-admin-row-2 .col-addr {
+      flex: 1;
+      word-break: keep-all;
+    }
+
+    .doc-admin-row-2 .col-web {
+      min-width: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .doc-admin-row-3 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .doc-admin-row-3 .col-tel {
+      min-width: 185px;
+    }
+
+    .doc-admin-row-3 .col-fax {
+      min-width: 195px;
+    }
+
+    .doc-admin-row-3 .col-pub {
+      min-width: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .doc-lbl {
+      display: inline-block;
+      margin-right: 12px;
+      color: #222222;
+    }
+
+    /* ==========================================================================
+       6. 모달 & 토스트 메시지
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 300;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-dialog {
+      background: #ffffff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 650px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .modal-close-btn {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 2px 6px;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: #f8fafc;
+    }
+
+    .info-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+    .info-card h4 {
+      margin: 0 0 6px 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .info-card p, .info-card li {
+      margin: 0 0 4px 0;
+      font-size: 13px;
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+    .info-card ul {
+      margin: 4px 0 0 0;
+      padding-left: 18px;
+    }
+    .path-badge {
+      display: inline-block;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .saved-doc-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+    }
+    .saved-doc-item:hover {
+      border-color: var(--primary);
+      background: #f8fafc;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 400;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       7. 태블릿 및 스마트폰 반응형 미디어 쿼리
+       ========================================================================== */
+    @media (max-width: 1180px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding-bottom: 84px;
+      }
+      .mobile-view-tabs {
+        display: flex;
+      }
+      .mobile-bottom-bar {
+        display: flex;
+      }
+      .editor-pane.mobile-hidden,
+      .preview-pane.mobile-hidden {
+        display: none;
+      }
+      .preview-pane {
+        position: static;
+        width: 100%;
+      }
+      .preview-scroll-stage {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .brand-sub {
+        display: none;
+      }
+      .grid-2, .grid-3, .radio-card-group {
+        grid-template-columns: 1fr;
+      }
+      .table-template-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .toolbar-actions .btn span.hide-xs {
+        display: none;
+      }
+      .mtg-date-row {
+        flex-wrap: wrap;
+      }
+      .mtg-date-row input[type="date"] {
+        width: 100%;
+      }
+      .toast {
+        bottom: 68px;
+        max-width: 92vw;
+        white-space: normal;
+        text-align: center;
+      }
+    }
+
+    /* ==========================================================================
+       8. A4 세로형 인쇄 및 PDF 출력 전용 스타일 (상 25mm, 좌우하 20mm)
+       ========================================================================== */
+    @page {
+      size: A4 portrait;
+      margin: 25mm 20mm 20mm 20mm;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif !important;
+      }
+
+      .app-topbar,
+      .mobile-view-tabs,
+      .mobile-bottom-bar,
+      .editor-pane,
+      .preview-control-bar,
+      .modal-backdrop,
+      .toast {
+        display: none !important;
+      }
+
+      .workspace {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: none !important;
+      }
+
+      .preview-pane,
+      .preview-pane.mobile-hidden {
+        display: block !important;
+        position: static !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+      }
+
+      .preview-scroll-stage {
+        display: block !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .a4-sheet {
+        width: 100% !important;
+        min-height: 252mm !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .doc-single-thick-divider {
+        background-color: #c8cbd0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+
+    /* === 4시스템 통합 내비게이션 & 중앙 발송대장 모달 스타일 === */
+    .sys-nav-strip {
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      padding: 6px 16px;
+      color: #cbd5e1;
+      font-size: 12px;
+    }
+    .sys-nav-inner {
+      max-width: 1680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sys-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .sys-nav-btn {
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sys-nav-btn:hover { background: #334155; color: #ffffff; }
+    .sys-nav-btn.active { background: #4f46e5; border-color: #6366f1; color: #ffffff; }
+    .cloud-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .cloud-badge.offline {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+    .btn-indigo {
+      background: #4f46e5;
+      color: #ffffff;
+      border-color: #4f46e5;
+    }
+    .btn-indigo:hover { background: #4338ca; }
+    .central-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .central-modal-backdrop.open { display: flex; }
+    .central-modal-card {
+      width: 100%;
+      max-width: 780px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+      color: #0f172a;
+    }
+    .central-modal-head {
+      padding: 14px 18px;
+      background: #0f172a;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 14px 14px 0 0;
+    }
+    .central-modal-body { padding: 18px; }
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .ledger-table th, .ledger-table td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 8px;
+      text-align: left;
+    }
+    .ledger-table th { background: #f1f5f9; font-weight: 700; text-align: center; }
+    @media print {
+      .sys-nav-strip, .central-modal-backdrop { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 툴바 -->
+  <header class="app-topbar">
+    <div class="topbar-inner">
+      <div class="brand-area">
+        <span class="brand-badge">NHIU 대전충남</span>
+        <div>
+          <div class="brand-title">노동조합 공문서 자동 작성기 (통합연동판)</div>
+          <div class="brand-sub">A4 규격(상25/좌우하20mm) · 구글 시트 중앙 채번 · 발송대장 · 커뮤니티 동시 게시</div>
+        </div>
+      </div>
+
+      <div class="toolbar-actions">
+        <button type="button" class="btn btn-indigo" onclick="openIssueModal()">
+          🏛️ 대장등록·시행게시
+        </button>
+        <button type="button" class="btn btn-dark-outline" onclick="reserveCentralDocNumber()">
+          🔢 중앙 채번
+        </button>
+        <button type="button" class="btn btn-dark-outline" onclick="openLedgerModal()">
+          📒 발송대장
+        </button>
+        <button type="button" class="btn btn-primary" onclick="printOrSavePdf()">
+          🖨️ 인쇄 / PDF 저장
+        </button>
+        <button type="button" class="btn btn-dark-outline" onclick="saveCurrentDocToBox()">
+          📥 문서함 저장
+        </button>
+        <button type="button" class="btn btn-dark-outline" onclick="openDocBoxModal()">
+          🗂️ 문서함 열기/백업 (<span id="saved-doc-count">0</span>)
+        </button>
+        <button type="button" class="btn btn-emerald" onclick="downloadStandaloneHtml()">
+          💾 단일 HTML <span class="hide-xs">파일</span> 다운로드
+        </button>
+        <button type="button" class="btn btn-dark-outline" onclick="openPathGuideModal()">
+          📂 저장 경로 안내
+        </button>
+        <button type="button" class="btn btn-dark-outline" onclick="copyEmailText()">
+          📋 텍스트 복사
+        </button>
+        <button type="button" class="btn btn-dark-outline" onclick="resetCurrentDocument()">
+          🔄 초기화
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 4개 시스템 상호 이동 바 -->
+  <div class="sys-nav-strip">
+    <div class="sys-nav-inner">
+      <div class="sys-nav-links">
+        <button type="button" class="sys-nav-btn" onclick="navigateToSystem('system')">📋 통합운영시스템</button>
+        <button type="button" class="sys-nav-btn" onclick="navigateToSystem('community')">💬 조합원 커뮤니티</button>
+        <button type="button" class="sys-nav-btn" onclick="navigateToSystem('attendance')">📱 QR 전자서명부·여비</button>
+        <button type="button" class="sys-nav-btn active">📄 공문서 자동작성기</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span id="central-cloud-badge" class="cloud-badge">● 구글 시트 중앙연동 준비</span>
+        <button type="button" class="sys-nav-btn" onclick="openLedgerModal()">⚙️ 시트 URL / 발송대장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모바일/태블릿 뷰 전환 탭 -->
+  <nav class="mobile-view-tabs" aria-label="화면 전환">
+    <button type="button" class="mobile-tab-btn active" id="tab-edit-btn" onclick="switchMobileView('edit')">
+      1. 공문 작성
+    </button>
+    <button type="button" class="mobile-tab-btn" id="tab-preview-btn" onclick="switchMobileView('preview')">
+      2. A4 미리보기
+    </button>
+  </nav>
+
+  <!-- 메인 2단 작업 영역 -->
+  <main class="workspace">
+    <!-- ==================== 좌측: 공문 작성 입력 패널 ==================== -->
+    <section class="editor-pane" id="editor-pane">
+
+      <!-- 카드 1: 상단 헤더 및 수신·경유 -->
+      <div class="form-card">
+        <div class="form-card-header">
+          <h2 class="form-card-title"><span class="step-badge">1</span> 발신기관 · 수신자 · 경유</h2>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleOrgBrandSettings()">로고·기관명 설정</button>
+        </div>
+
+        <div class="sub-box" id="org-brand-settings" style="display:none; margin-top:0; margin-bottom:12px;">
+          <div class="field-group">
+            <label class="field-label">상단 메인 조직명 (가운데 정렬)</label>
+            <input type="text" id="in-org-ko" value="국민건강보험노동조합 대전충남본부" oninput="syncStateFromInputs()" />
+          </div>
+          <div class="input-row" style="justify-content:space-between; flex-wrap:wrap;">
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+              🖼️ 로고 이미지 업로드
+              <input type="file" id="in-logo-file" accept="image/*" style="display:none;" onchange="handleImageUpload(event, 'logoDataUrl')" />
+            </label>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="resetCustomImage('logoDataUrl')">기본 조합 심볼 로고 복원</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">
+            <span>수신자 선택 및 입력 *</span>
+            <button type="button" class="btn btn-soft-blue btn-sm" onclick="addCurrentRecipientAsPreset()">+ 수신자 상용구 저장</button>
+          </label>
+          <select id="in-recipient-preset" onchange="onRecipientPresetChange()" style="margin-bottom:7px;"></select>
+          <input type="text" id="in-recipient-text" value="대전지역본부장(행정지원부장)" placeholder="수신자를 입력하세요" oninput="syncStateFromInputs()" />
+          <div id="custom-recipient-chips-wrap" style="display:none; margin-top:6px;">
+            <div class="field-hint" style="margin-bottom:4px;">저장된 수신자 상용구:</div>
+            <div class="chip-list" id="custom-recipient-chips"></div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">
+            <span>(경유)</span>
+            <span class="field-hint">필요 시 입력 (기본 빈칸)</span>
+          </label>
+          <input type="text" id="in-via" placeholder="예: 운영지원부장 (없으면 비워두세요)" oninput="syncStateFromInputs()" />
+        </div>
+      </div>
+
+      <!-- 카드 2: 공문 제목 (프리셋 + 차수 + 사용자 상용구) -->
+      <div class="form-card">
+        <div class="form-card-header">
+          <h2 class="form-card-title"><span class="step-badge">2</span> 공문 제목 설정</h2>
+          <button type="button" class="btn btn-soft-blue btn-sm" onclick="addCurrentTitleAsPreset()">+ 현재 제목 상용구 저장</button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label">제목 접두어</label>
+            <input type="text" id="in-title-prefix" value="대전충남본부" placeholder="예: 대전충남본부 또는 대충본부" oninput="onTitlePresetOrPrefixChange()" />
+          </div>
+          <div>
+            <label class="field-label">제목 유형 선택</label>
+            <select id="in-title-preset" onchange="onTitlePresetOrPrefixChange()"></select>
+          </div>
+        </div>
+
+        <!-- 차수 입력칸 ('제O차운영위원회 통보' 선택 시 표시) -->
+        <div class="field-group" id="session-num-box" style="display:none;">
+          <label class="field-label">운영위원회 차수 입력</label>
+          <div class="input-row">
+            <span style="font-weight:700;">제</span>
+            <input type="number" id="in-session-num" value="1" min="1" style="width:90px; text-align:center;" oninput="onTitlePresetOrPrefixChange()" />
+            <span style="font-weight:700;">차 운영위원회 통보</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">
+            <span>최종 공문 제목 (직접 수정 가능) *</span>
+            <span class="field-hint">본문 2항·안내블록·표 자동 연동</span>
+          </label>
+          <input type="text" id="in-subject" placeholder="공문 제목을 입력하세요" oninput="onSubjectManualInput()" />
+        </div>
+
+        <div id="custom-title-chips-wrap" style="display:none; margin-top:8px;">
+          <div class="field-hint" style="margin-bottom:4px;">저장된 제목 상용구 (클릭하여 적용):</div>
+          <div class="chip-list" id="custom-title-chips"></div>
+        </div>
+      </div>
+
+      <!-- 카드 3: 본문 조립기 · 회의/교육 안내 · 표 · 추가 본문 · 붙임 -->
+      <div class="form-card">
+        <div class="form-card-header">
+          <h2 class="form-card-title"><span class="step-badge">3</span> 본문 내용 · 회의/교육안내 · 표 · 붙임</h2>
+        </div>
+
+        <!-- 1항 -->
+        <div class="field-group">
+          <label class="field-label">
+            <span>1항 (상단 기본 구호 · 상황별 추천 선택)</span>
+            <span class="field-hint">선택 후 직접 수정 가능</span>
+          </label>
+          <select id="in-line1-preset" onchange="onLine1PresetChange()" style="margin-bottom:7px;">
+            <option value="1. 노사 신뢰 이행 및 확보!!">1. 노사 신뢰 이행 및 확보!! (기본값 - 사측 통보·협약 이행)</option>
+            <option value="1. 단체협약 성실 이행과 건강한 노사관계 확립!!">1. 단체협약 성실 이행과 건강한 노사관계 확립!! (사측 통보·인사/임면)</option>
+            <option value="1. 단체협약 준수 및 노동기본권 보장!!">1. 단체협약 준수 및 노동기본권 보장!! (근무시간 중 조합활동·단협 이행)</option>
+            <option value="1. 조합원 권익 향상과 민주노조 사수!!">1. 조합원 권익 향상과 민주노조 사수!! (총회·운영위·상집위·조합원 교육)</option>
+            <option value="1. 함께하는 조합원, 행동하는 노동조합!!">1. 함께하는 조합원, 행동하는 노동조합!! (조합원 교육·총회·조직 강화)</option>
+            <option value="1. 현장 중심의 소통과 단결로 하나되는 노동조합!!">1. 현장 중심의 소통과 단결로 하나되는 노동조합!! (지부장 선출·변경·조직 정비)</option>
+            <option value="1. 국민건강보험 공공성 강화와 노동존중 사회 실현!!">1. 국민건강보험 공공성 강화와 노동존중 사회 실현!! (상급단체·대외 공문)</option>
+            <option value="1. 건강보험 보장성 강화 및 노사 상생 실현!!">1. 건강보험 보장성 강화 및 노사 상생 실현!! (대내외 공문 범용)</option>
+            <option value="__CUSTOM__">(직접입력)</option>
+          </select>
+          <input type="text" id="in-line1" value="1. 노사 신뢰 이행 및 확보!!" oninput="onLine1ManualInput()" />
+        </div>
+
+        <!-- 2항 스마트 문장 조립기 -->
+        <div class="field-group">
+          <label class="field-label">
+            <span>2항 문장 조립 (근거조항 + 대상 + 조사 을/를 + 맺음말)</span>
+          </label>
+
+          <div style="margin-bottom:7px;">
+            <select id="in-clause-preset" onchange="onClausePresetChange()">
+              <option value="단체협약 제11조(통지의무)와 관련,">단체협약 제11조(통지의무)와 관련,</option>
+              <option value="단체협약 제11조(통지의무), 제17조(근무시간 중 노동조합 활동)과 관련,">단체협약 제11조(통지의무), 제17조(근무시간 중 노동조합 활동)과 관련,</option>
+              <option value="__CUSTOM__">근거 조항 직접입력</option>
+            </select>
+          </div>
+          <div id="clause-custom-wrap" style="display:none; margin-bottom:7px;">
+            <input type="text" id="in-clause-custom" placeholder="예: 단체협약 제15조와 관련," oninput="syncStateFromInputs()" />
+          </div>
+
+          <div class="input-row" style="margin-bottom:7px;">
+            <input type="text" id="in-target-obj" placeholder="통보 대상 (예: 대충본부 상무집행위원 임명)" oninput="onTargetObjInput()" />
+            <div class="particle-toggle" title="마지막 글자 받침에 따라 자동 선택되며 수동 변경도 가능합니다">
+              <button type="button" id="btn-particle-eul" class="active" onclick="setParticleManual('을')">을</button>
+              <button type="button" id="btn-particle-reul" onclick="setParticleManual('를')">를</button>
+            </div>
+          </div>
+
+          <div style="margin-bottom:7px;">
+            <select id="in-ending-preset" onchange="onEndingPresetChange()">
+              <option value="아래와 같이 통보합니다.">아래와 같이 통보합니다.</option>
+              <option value="붙임과 같이 통보합니다.">붙임과 같이 통보합니다.</option>
+              <option value="__CUSTOM__">맺음말 직접입력</option>
+            </select>
+          </div>
+          <div id="ending-custom-wrap" style="display:none; margin-bottom:7px;">
+            <input type="text" id="in-ending-custom" placeholder="맺음말을 직접 입력하세요" oninput="syncStateFromInputs()" />
+          </div>
+        </div>
+
+        <!-- [신규 2 & 3] 회의·총회·교육 안내 블록 토글 (일시=일자 전용 다중 입력 & 지부 통보 문구 선택) -->
+        <div class="sub-box">
+          <label class="toggle-check">
+            <input type="checkbox" id="chk-meeting-info" onchange="toggleMeetingBlock()" />
+            <span>📅 회의 · 총회 · 교육 안내 블록 삽입 (○ 일시 / ○ 장소 / ○ 대상)</span>
+          </label>
+
+          <div id="meeting-fields-wrap" style="display:none; margin-top:10px;">
+            <div class="field-group">
+              <div class="field-label">
+                <span>○ 일시 (일자만 표기 · 복수 일자 추가 가능)</span>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <select id="in-mtg-date-sep" onchange="syncStateFromInputs()" style="min-height:28px; padding:2px 8px; font-size:11.5px; width:auto;" title="여러 일자 표기 방식">
+                    <option value="comma">쉼표(,) 한 줄 연결</option>
+                    <option value="newline">줄바꿈 세로 나열</option>
+                  </select>
+                  <button type="button" class="btn btn-soft-blue btn-sm" onclick="addMeetingDateRow()">+ 일자 추가</button>
+                </div>
+              </div>
+              <div id="mtg-dates-container"></div>
+              <div class="field-hint" style="margin-top:4px;">날짜 선택 시 'YYYY. MM. DD.(요일)'로 자동 변환되며, 기간 등 직접 수정도 가능합니다.</div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">○ 장소</label>
+              <input type="text" id="in-mtg-place" value="노동조합 지정 장소" oninput="syncStateFromInputs()" />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">
+                <span>○ 대상</span>
+                <button type="button" class="btn btn-soft-blue btn-sm" onclick="toggleSuspensionWord()">제외 / 포함 전환</button>
+              </label>
+              <input type="text" id="in-mtg-target" value="대전충남본부 조합원(자격일시정지자 제외)" oninput="syncStateFromInputs()" />
+            </div>
+
+            <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--border);">
+              <label class="toggle-check">
+                <input type="checkbox" id="chk-edu-branch-note" onchange="syncStateFromInputs()" />
+                <span style="font-size:12.5px;">※일자별 교육 대상은 지부에서 각 지사 행지로 직접 통보 문구 표시</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 본문 표(Table) 편집기 토글 -->
+        <div class="sub-box">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <label class="toggle-check">
+              <input type="checkbox" id="chk-use-table" onchange="toggleTableEditor()" />
+              <span>📊 본문 표(Table) 만들기</span>
+            </label>
+            <span class="field-hint">제목 유형(임명/면직/임면) 자동 연동</span>
+          </div>
+
+          <div id="table-editor-wrap" style="display:none; margin-top:8px;">
+            <div class="table-template-grid" id="table-preset-btns">
+              <button type="button" class="btn btn-outline btn-sm" id="tpl-btn-appoint" onclick="loadTableTemplate('appoint', true)">임명 명단 양식</button>
+              <button type="button" class="btn btn-outline btn-sm" id="tpl-btn-dismiss" onclick="loadTableTemplate('dismiss', true)">면직 명단 양식</button>
+              <button type="button" class="btn btn-outline btn-sm" id="tpl-btn-both" onclick="loadTableTemplate('both', true)">임면 명단 양식</button>
+              <button type="button" class="btn btn-outline btn-sm" id="tpl-btn-schedule" onclick="loadTableTemplate('schedule', true)">일정표 양식</button>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:8px;">
+              <div>
+                <label class="field-label">표 제목 (직접 수정 가능)</label>
+                <input type="text" id="in-table-caption" placeholder="예: 임명 대상자 명단" oninput="syncStateFromInputs()" />
+              </div>
+              <div>
+                <label class="field-label">우측 단위 표시 (선택)</label>
+                <input type="text" id="in-table-unit" placeholder="예: (단위: 명, 원)" oninput="syncStateFromInputs()" />
+              </div>
+            </div>
+
+            <div class="input-row" style="flex-wrap:wrap; margin-bottom:6px;">
+              <button type="button" class="btn btn-soft-blue btn-sm" onclick="addTableRow()">+ 행 추가</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="removeTableRow()">- 마지막 행 삭제</button>
+              <button type="button" class="btn btn-soft-blue btn-sm" onclick="addTableCol()">+ 열 추가</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="removeTableCol()">- 마지막 열 삭제</button>
+            </div>
+
+            <div class="mini-table-wrap" id="mini-table-container"></div>
+          </div>
+        </div>
+
+        <!-- 추가 본문 내용 및 표시 위치 선택 라디오 -->
+        <div class="sub-box">
+          <div class="field-label">
+            <span>📝 추가 본문 내용 (선택)</span>
+            <button type="button" class="btn btn-soft-blue btn-sm" onclick="insertThirdClausePrefix()">+ '3. ' 접두어 삽입</button>
+          </div>
+          <textarea id="in-extra-body" placeholder="추가로 기재할 본문 내용(예: 3. 협조 요청 사항 등)을 입력하세요. 줄바꿈이 그대로 반영됩니다." oninput="syncStateFromInputs()"></textarea>
+
+          <div style="margin-top:8px;">
+            <div class="field-hint" style="font-weight:700; color:var(--text-sub);">추가 본문 표시 위치 선택:</div>
+            <div class="radio-card-group">
+              <label class="radio-card-label active" id="lbl-extra-pos-below">
+                <input type="radio" name="extraBodyPos" value="below_table" checked onchange="setExtraBodyPosition('below_table')" />
+                <span>표·회의안내 아래 표시 (3항 위치)</span>
+              </label>
+              <label class="radio-card-label" id="lbl-extra-pos-above">
+                <input type="radio" name="extraBodyPos" value="above_table" onchange="setExtraBodyPosition('above_table')" />
+                <span>2항 바로 아래 표시 (표·회의안내 위)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 붙임 및 '끝.' 규칙 -->
+        <div class="sub-box">
+          <label class="toggle-check">
+            <input type="checkbox" id="chk-has-attach" onchange="toggleAttachInput()" />
+            <span>📎 붙임 자료 있음 ('붙임  [자료명]  끝.' 표기)</span>
+          </label>
+          <div id="attach-input-wrap" style="display:none; margin-top:8px;">
+            <input type="text" id="in-attach-text" placeholder="예: 상무집행위원 임명자 명단 1부" oninput="syncStateFromInputs()" />
+            <div class="field-hint" style="margin-top:4px;">
+              미리보기 표시: <code id="attach-rule-preview" style="background:#e2e8f0; padding:1px 5px; border-radius:4px;">붙임  [자료명]  끝.</code>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 카드 4: 발신명의 · 직인 · 결재라인 · 시행번호 · 주소 -->
+      <div class="form-card">
+        <div class="form-card-header">
+          <h2 class="form-card-title"><span class="step-badge">4</span> 발신명의 · 결재라인 · 시행정보</h2>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">발신명의 및 직인 설정</label>
+          <div class="input-row" style="margin-bottom:8px;">
+            <input type="text" id="in-sender-title" value="국민건강보험노동조합 대전충남본부장" oninput="syncStateFromInputs()" />
+            <label class="toggle-check" style="white-space:nowrap;">
+              <input type="checkbox" id="chk-show-seal" checked onchange="syncStateFromInputs()" />
+              <span>직인 날인</span>
+            </label>
+          </div>
+          <div class="input-row" style="flex-wrap:wrap;">
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+              🔖 직인 이미지 업로드
+              <input type="file" id="in-seal-file" accept="image/*" style="display:none;" onchange="handleImageUpload(event, 'sealDataUrl')" />
+            </label>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="resetCustomImage('sealDataUrl')">기본 사각 직인 복원</button>
+          </div>
+        </div>
+
+        <!-- 결재라인 (협조자 제거, 3열 구성) -->
+        <div class="sub-box" style="margin-bottom:12px;">
+          <div class="field-label" style="margin-bottom:8px;">
+            <span>결재라인 (사무국장 / 수석부본부장 / 본부장)</span>
+            <span class="field-hint">직책·성명 수정 시 자동 저장</span>
+          </div>
+          <div class="grid-3">
+            <div>
+              <input type="text" id="in-app1-role" value="사무국장" style="margin-bottom:4px; font-size:12px; padding:5px 8px; min-height:30px;" oninput="syncStateFromInputs()" />
+              <input type="text" id="in-app1-name" value="강인규" oninput="syncStateFromInputs()" />
+            </div>
+            <div>
+              <input type="text" id="in-app2-role" value="수석부본부장" style="margin-bottom:4px; font-size:12px; padding:5px 8px; min-height:30px;" oninput="syncStateFromInputs()" />
+              <input type="text" id="in-app2-name" value="이충구" oninput="syncStateFromInputs()" />
+            </div>
+            <div>
+              <input type="text" id="in-app3-role" value="본부장" style="margin-bottom:4px; font-size:12px; padding:5px 8px; min-height:30px;" oninput="syncStateFromInputs()" />
+              <input type="text" id="in-app3-name" value="박진우" oninput="syncStateFromInputs()" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 시행번호 및 날짜 -->
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label">
+              <span>시행번호 (자동증가)</span>
+              <button type="button" class="btn btn-soft-blue btn-sm" onclick="incrementDocSeq()">다음 번호 (+1)</button>
+            </label>
+            <div class="input-row">
+              <input type="text" id="in-doc-prefix" value="대전충남본부" style="width:110px;" oninput="syncStateFromInputs()" />
+              <input type="text" id="in-doc-year" value="2026" style="width:68px; text-align:center;" oninput="syncStateFromInputs()" />
+              <span>-</span>
+              <input type="text" id="in-doc-seq" value="001" style="width:68px; text-align:center; font-weight:700;" oninput="syncStateFromInputs()" />
+            </div>
+          </div>
+          <div>
+            <label class="field-label">시행일자 (파일명 반영)</label>
+            <input type="date" id="in-doc-date" value="2026-12-13" oninput="syncStateFromInputs()" />
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label class="toggle-check">
+            <input type="checkbox" id="chk-auto-inc" checked onchange="syncStateFromInputs()" />
+            <span>인쇄/PDF 저장 또는 문서함 저장 시 시행번호 자동 +1 증가</span>
+          </label>
+        </div>
+
+        <!-- 우편번호 / 주소 / 홈페이지 -->
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <label class="field-label">우편번호 및 주소 (우)</label>
+            <input type="text" id="in-zip" value="(30100) 세종특별자치시 세종로 1234-5 (아름동)" oninput="syncStateFromInputs()" />
+          </div>
+          <div>
+            <label class="field-label">홈페이지</label>
+            <input type="text" id="in-homepage" value="nhiu.or.kr" oninput="syncStateFromInputs()" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label class="field-label">전화</label>
+            <input type="text" id="in-phone" value="044-251-7197" oninput="syncStateFromInputs()" />
+          </div>
+          <div>
+            <label class="field-label">전송(FAX)</label>
+            <input type="text" id="in-fax" value="044-862-9471" oninput="syncStateFromInputs()" />
+          </div>
+          <div>
+            <label class="field-label">공개구분</label>
+            <select id="in-public" onchange="syncStateFromInputs()">
+              <option value="공개">공개</option>
+              <option value="부분공개">부분공개</option>
+              <option value="비공개">비공개</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== 우측: 실시간 A4 용지 미리보기 패널 ==================== -->
+    <section class="preview-pane" id="preview-pane">
+      <div class="preview-control-bar">
+        <div class="preview-spec-tag">
+          <span>📄 A4 세로 (210×297mm)</span>
+          <span>·</span>
+          <span>여백: 위 25mm / 좌·우·아래 20mm</span>
+          <span>·</span>
+          <span>글꼴: Noto Sans KR</span>
+        </div>
+      </div>
+
+      <div class="preview-scroll-stage">
+        <article class="a4-sheet" id="a4-sheet">
+          <!-- 상단 및 본문 영역 -->
+          <div class="doc-top-section">
+            <!-- [신규 1] 공문 최상단 로고와 조직명 가로 중앙 정렬 & 영문명 삭제 -->
+            <div class="doc-org-header">
+              <div class="doc-logo-box" id="pv-logo-box"></div>
+              <div class="doc-org-titles">
+                <div class="doc-org-ko" id="pv-org-ko">국민건강보험노동조합 대전충남본부</div>
+              </div>
+            </div>
+
+            <!-- 수신자 / (경유) / 제목 (19mm 고정폭 균등배분 좌우 끝선 정렬 + 13.5pt) -->
+            <div class="doc-meta-block">
+              <div class="doc-meta-row">
+                <div class="doc-meta-label"><span>수</span><span>신</span><span>자</span></div>
+                <div class="doc-meta-value" id="pv-recipient">대전지역본부장(행정지원부장)</div>
+              </div>
+              <div class="doc-meta-row">
+                <div class="doc-meta-label"><span>(</span><span>경</span><span>유</span><span>)</span></div>
+                <div class="doc-meta-value" id="pv-via"></div>
+              </div>
+              <div class="doc-meta-row">
+                <div class="doc-meta-label"><span>제</span><span>목</span></div>
+                <div class="doc-meta-value doc-subject-val" id="pv-subject">대전충남본부 상무집행위원 임명 통보</div>
+              </div>
+            </div>
+
+            <!-- 본문 내용 (12pt) -->
+            <div class="doc-body-area">
+              <p class="doc-para" id="pv-line1">1. 노사 신뢰 이행 및 확보!!</p>
+              <p class="doc-para" id="pv-line2">2. 단체협약 제11조(통지의무)와 관련, 대충본부 상무집행위원 임명을 아래와 같이 통보합니다.</p>
+
+              <!-- 추가 본문 (위치: 2항 바로 아래 선택 시 표시) -->
+              <div class="doc-extra-block" id="pv-extra-body-above" style="display:none;"></div>
+
+              <!-- 회의/총회/교육 안내 블록 (○ 일시: 일자만 표기 / ○ 장소 / ○ 대상 / ※지부 통보 안내 문구) -->
+              <div class="doc-meeting-block" id="pv-meeting-block" style="display:none;">
+                <div class="doc-meeting-line" id="pv-mtg-datetime">○ 일시 : 2026. 12. 15.(화)</div>
+                <div class="doc-meeting-line" id="pv-mtg-place">○ 장소 : 노동조합 지정 장소</div>
+                <div class="doc-meeting-line" id="pv-mtg-target">○ 대상 : 대전충남본부 조합원(자격일시정지자 제외)</div>
+                <div class="doc-meeting-note" id="pv-edu-branch-note" style="display:none;">※일자별 교육 대상은 지부에서 각 지사 행지로 직접 통보</div>
+              </div>
+
+              <!-- 본문 삽입 표 -->
+              <div class="doc-table-section" id="pv-table-section" style="display:none;">
+                <div class="doc-table-caption">
+                  <span id="pv-table-caption"></span>
+                  <span class="doc-table-unit" id="pv-table-unit"></span>
+                </div>
+                <table class="doc-data-table" id="pv-data-table"></table>
+              </div>
+
+              <!-- 추가 본문 (위치: 표·회의안내 아래(3항 위치) 선택 시 표시 - 기본값) -->
+              <div class="doc-extra-block" id="pv-extra-body-below" style="display:none;"></div>
+
+              <!-- 끝. 및 붙임 -->
+              <div class="doc-end-line" id="pv-end-line">  끝.</div>
+              <div class="doc-attach-line" id="pv-attach-line" style="display:none;"></div>
+
+              <!-- 발신명의 및 직인 -->
+              <div class="doc-sender-wrap">
+                <div class="doc-sender-title" id="pv-sender-title">국민건강보험노동조합 대전충남본부장</div>
+                <div class="doc-seal-overlay" id="pv-seal-box"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 하단 결재라인 및 시행정보 영역 -->
+          <div class="doc-bottom-section">
+            <div class="doc-bottom-recipient-label">수신자</div>
+            <div class="doc-single-thick-divider"></div>
+
+            <!-- 결재라인: 사무국장 / 수석부본부장 / 본부장 -->
+            <div class="doc-approval-grid">
+              <div class="doc-app-cell app-left">
+                <span class="doc-app-role" id="pv-app1-role">사무국장</span>
+                <span class="doc-app-name" id="pv-app1-name">강인규</span>
+              </div>
+              <div class="doc-app-cell app-center">
+                <span class="doc-app-role" id="pv-app2-role">수석부본부장</span>
+                <span class="doc-app-name" id="pv-app2-name">이충구</span>
+              </div>
+              <div class="doc-app-cell app-right">
+                <span class="doc-app-role" id="pv-app3-role">본부장</span>
+                <span class="doc-app-name" id="pv-app3-name">박진우</span>
+              </div>
+            </div>
+
+            <!-- 하단 행정정보 3행 -->
+            <div class="doc-admin-rows">
+              <div class="doc-admin-row-1">
+                <div class="col-left">
+                  <span class="doc-lbl">시행</span>
+                  <span id="pv-doc-number">대전충남본부 2026-001</span>
+                </div>
+                <div class="col-mid">
+                  <span>(전)</span>
+                  <span>(&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)</span>
+                  <span>접수</span>
+                </div>
+                <div class="col-right">
+                  <span>(전)</span>
+                  <span>(&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)</span>
+                </div>
+              </div>
+
+              <div class="doc-admin-row-2">
+                <div class="col-addr">
+                  <span class="doc-lbl">우</span>
+                  <span id="pv-zip">(30100) 세종특별자치시 세종로 1234-5 (아름동)</span>
+                </div>
+                <div class="col-web">
+                  <span>/</span>
+                  <span id="pv-homepage">nhiu.or.kr</span>
+                </div>
+              </div>
+
+              <div class="doc-admin-row-3">
+                <div class="col-tel">
+                  <span class="doc-lbl">전화</span>
+                  <span id="pv-phone">044-251-7197</span>
+                </div>
+                <div class="col-fax">
+                  <span class="doc-lbl">전송</span>
+                  <span id="pv-fax">044-862-9471</span>
+                </div>
+                <div class="col-pub">
+                  <span>/</span>
+                  <span id="pv-public">공개</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- 모바일 하단 고정 액션바 -->
+  <div class="mobile-bottom-bar">
+    <button type="button" class="btn btn-primary" onclick="printOrSavePdf()">🖨️ 인쇄 / PDF</button>
+    <button type="button" class="btn btn-dark-outline" onclick="saveCurrentDocToBox()">📥 문서함 저장</button>
+    <button type="button" class="btn btn-emerald" onclick="openPathGuideModal()">📂 저장 경로</button>
+  </div>
+
+  <!-- 문서함 모달 (백업/복원 포함) -->
+  <div class="modal-backdrop" id="docbox-modal" onclick="if(event.target===this) closeDocBoxModal()">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>🗂️ 임시저장 문서함 및 JSON 백업/복원</h3>
+        <button type="button" class="modal-close-btn" onclick="closeDocBoxModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--border-light);">
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveCurrentDocToBox()">+ 현재 공문 문서함에 저장</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-soft-blue btn-sm" onclick="exportDocBoxBackup()">📤 문서함 백업(.json)</button>
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+              📥 백업 불러오기
+              <input type="file" accept=".json,application/json" style="display:none;" onchange="importDocBoxBackup(event)" />
+            </label>
+          </div>
+        </div>
+        <div id="saved-doc-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeDocBoxModal()">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 저장 경로 안내 모달 -->
+  <div class="modal-backdrop" id="pathguide-modal" onclick="if(event.target===this) closePathGuideModal()">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>📂 PDF 파일 및 문서함 저장 경로 안내</h3>
+        <button type="button" class="modal-close-btn" onclick="closePathGuideModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-card">
+          <h4>1. [인쇄 / PDF 저장]으로 생성된 PDF 파일 저장 경로</h4>
+          <p>브라우저의 인쇄 창에서 <strong>대상(프린터)을 'PDF로 저장'</strong>으로 선택해 저장할 때 지정한 폴더에 파일이 저장됩니다.</p>
+          <ul>
+            <li><strong>Windows PC 기본 경로:</strong> <span class="path-badge">C:\Users\[사용자명]\Downloads (다운로드 폴더)</span> 또는 저장 대화상자에서 직접 지정한 폴더</li>
+            <li><strong>스마트폰 / 태블릿 기본 경로:</strong> 내 파일(파일 앱) → <strong>다운로드(Downloads)</strong> 폴더</li>
+            <li><strong>추천 파일명 자동 지정:</strong> <code>시행연도-번호(시행일자)_공문제목.pdf</code> 형식으로 자동 제안됩니다.</li>
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <h4>2. [문서함 저장]의 저장 위치 (브라우저 내부 저장소)</h4>
+          <p><strong>문서함은 일반 폴더(C:\ 등)에 별도 파일을 만드는 방식이 아니라, 현재 사용 중인 웹 브라우저 내부 저장소(localStorage)에 안전하게 보관</strong>됩니다.</p>
+          <ul>
+            <li>브라우저를 닫거나 PC를 재부팅해도 같은 PC·같은 브라우저로 이 HTML 파일을 열면 문서함 목록과 상용구·시행번호가 그대로 유지됩니다.</li>
+            <li><strong>주의사항:</strong> 다른 PC로 옮기거나 브라우저 캐시/인터넷 사용 기록을 모두 삭제하면 문서함 데이터가 초기화될 수 있습니다.</li>
+          </ul>
+        </div>
+
+        <div class="info-card" style="margin-bottom:0;">
+          <h4>3. 망분리·다른 PC 이동 시 안전 백업 방법</h4>
+          <p>상단 <strong>[문서함 열기/백업] → [📤 문서함 백업(.json)]</strong> 버튼을 누르면 문서함 전체와 사용자 상용구가 <code>.json</code> 파일로 다운로드 폴더에 저장되며, 다른 PC에서 <strong>[📥 백업 불러오기]</strong>로 즉시 복원할 수 있습니다.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="closePathGuideModal()">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 알림 토스트 -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ==========================================================================
+       1. 기본 프리셋 및 상태 데이터 정의
+       ========================================================================== */
+    const STORAGE_KEY = 'nhiu_dc_official_doc_state_v4';
+
+    const DEFAULT_RECIPIENT_PRESETS = [
+      '대전지역본부장(행정지원부장)',
+      '민주노총 공공운수노동조합 세종충남본부장',
+      '민주노총 공공운수노동조합 대전본부장'
+    ];
+
+    const DEFAULT_TITLE_PRESETS = [
+      { id: 'session_committee', label: '제O차운영위원회 통보', targetObj: '제1차 운영위원회 개최', tableTpl: 'schedule' },
+      { id: 'exec_committee', label: '상무집행위원회 통보', targetObj: '상무집행위원회 개최', tableTpl: 'schedule' },
+      { id: 'member_edu', label: '조합원교육 통보', targetObj: '조합원 교육', tableTpl: 'schedule' },
+      { id: 'member_assembly', label: '조합원 총회', targetObj: '조합원 총회 개최', tableTpl: 'schedule' },
+      { id: 'branch_head_elect', label: '지부장 선출 결과 통보', targetObj: '지부장 선출 결과', tableTpl: 'appoint' },
+      { id: 'branch_head_change', label: '지부장 변경 통보', targetObj: '지부장 변경', tableTpl: 'both' },
+      { id: 'branch_head_resign', label: '지부장 사퇴 통보', targetObj: '지부장 사퇴', tableTpl: 'dismiss' },
+      { id: 'exec_appoint', label: '상무집행위원 임명 통보', targetObj: '상무집행위원 임명', tableTpl: 'appoint' },
+      { id: 'exec_dismiss', label: '상무집행위원 면직 통보', targetObj: '상무집행위원 면직', tableTpl: 'dismiss' },
+      { id: 'exec_both', label: '상무집행위원 임면 통보', targetObj: '상무집행위원 임면', tableTpl: 'both' },
+      { id: 'policy_appoint', label: '정책위원 임명 통보', targetObj: '정책위원 임명', tableTpl: 'appoint' },
+      { id: 'policy_dismiss', label: '정책위원 면직 통보', targetObj: '정책위원 면직', tableTpl: 'dismiss' },
+      { id: 'policy_both', label: '정책위원 임면 통보', targetObj: '정책위원 임면', tableTpl: 'both' }
+    ];
+
+    /* 사용자 제공 기본 로고 (투명 배경 PNG Data URI) */
+    const DEFAULT_LOGO_DATA_URI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAANwAAACECAMAAADMWbUpAAAA/1BMVEUjICYfIFleDShnHlhgYGD/AP////9VVaoAAP8hIVqDCA1/f/8fL1+hCRL/AGo/P78AVVV+CxOZADOYDRbMAAAAAADkBRQsLoMuMYkpKnS1CRPPCRWoCBIlJmk8PHn/AAC1AAAlJml+AABkBwqQCA8iBwB0BwwkJmouBgZYBwoAAFQSEzsICCodHVQkJG2YAAEhIVxUAACSCBAcHVFnADIAAH+cCRG2ACQWF0QA//8NDi8jJGN3CA0eIVpNBgc2ADYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADLzhGdAAAAQHRSTlMTZA8HAgEBAwGRdQIFtQIEA84F+QUA/v7+8vP+0tEEAgOzA0+bHXF4KFADMBNkBgVvBK1TBQLOBzIBIYuEWTUECLz1XgAACRRJREFUeNrlnet62jgQhgWlJUmb7lHgIzY2McYlDYdCaEnI/d/VSrIdDLZk2R45JTs/uqXbx/DmmxmNRiOKcCu2dMgv/mRrULNWQUheusrfFbXCRtBmK8McpGaatwH5U+8dwBGG2fZIlvBZPhH04uEIweQcjeGtEPYuHG6J76xBsRkztXRIPVtoDHhm+krpkPJ4E7ARupnKpKkazsHWQGRGqFA7xXAuXg3EZimUDilmm5klcIOJOjr0pk7Jwi5UtpgjtdkkKBVuMFjRAuby4GSEIznlThWdSrglPkgINxgEqhImUppObmTY1PklUuqVWyk44zKzpSEFZx4U+aVCOA8jSThf0VKH3j6fqMsoSuG6knBPlwg3e89w4ft1S0c6W15gQiFmya1z4eUpR6RbScFZl7iIk03B+y2/ML4z5ELuAgtnSb80LnM/J7fSBcr6DKrbDKs3FE4xHCkvjbda5Npo7ZV1UVYX29orb1xa6pyyhbMCcdgpbTi3ACeis0KlR3QtnM85+MnkxZva48c2TlYdPCuqoI0AX/zhI8sqODDO1DMmSGUuaQ+OOV9wPPE3DesGtTDO0A5cAuIHk9XqdvLk00kN5bMM7cGR8Mo6oeN5Lbxle3DUOz3XcRzXc7123q9VuLbtfwi3dFVm6WjU/yT+G58qP/PTaLSRglNXNdAn95U9vS8BR7L2bGKpsO0dfiFvsN6PbXAbTwnKpgzOJcWSZKe4opkB7mK814eaEtP3xOPFcK7UIX0NMjot9AGvbU0bKjJN353SoZbYBjHbva4MLaHb8OFc7KvUbTFUyUbobBGcI9ner8c2VcxG6PZ4xINTJBxj6xLdlJumI8yHm6iLt45y3aitMznlPKFYCnVrg02bZvxSPVxr8ZYPOuVw7cVbGRx8skzY7odtwfHdUkFCSda31oyfUOSnK37DXBIvBVi0iG+hdaM+qbXmldf8RVxqKLl6zdWaicsvyMLZTNfu9tj0b0I4yblkeZ/s6K3Fm2afbgoKN6vhrQnE9gNPhWxtb1ZZm+EwWTVvKvj47w22hWz6GMz2z1iizXDWG27SY8b4JxLQ0RBpqUHknZjT3JImGpeOsv3xud/vfybWHzU2XmvP8xT0Kb2luyRBMOfQUbZRRD5UBP3GV/0oAxefJd0BWYgOS+wl51NOl6MdZft+9Kc5dOM3hXMwCiwDzsx/uhQt7PoH8p+vhXRxvKHO4nqxpp/lWocze0we2UuVCwzYmssnz5xYJjHj1i+MO9qnwruxzlK4vkc4GmuQC4O9JuUDRtJTkVXqEuwbx1vFIc7FHWNb6EkLk/CRH/UYcrHXhnuiHWJTMMD15On4gjHDH0+1Yz65yHRnNX0BTDfUFriHJAc+q9Ql5wXcOV3CdvJZwLWjT0R3BjTb19wVXELnHOmK2Gg9D+2ZNsmT0LmkaDdP6F6zSs4nk89yT3ZioHT6Gm2Bc4lXOHB/1K5QN/rnYzz6BEqn7ZEBq9vDXfF2N9WOx8YaBBtQOs2GhKNsdLfL+6oCh6wIPDbiRQhvQOlA4Rgbv4HGtBvveGzDeBfdg6ODhCPx9oBFdzkZHZdN02l56bzAaaeN0QqQLdrQTRy3xWT43gceG83cV5Qdjk67RyDdLpOtAZtkK2xwz8R7BWtApg9OMm2IX37C0JHwRjCNShpvCK93ZOvCrVXNgOuTNOR2dNLBMkLchaHTrknhfDCbl5bUJ0f4XrN/4chzip9I2Tqa4ACDlPFbNvX8A4KOxHAPNW9UmimbPmR0xYtBCZudsMV0zeOOnf0jelRsgOims2f+wvOi1UCaDUQ7sqH7RjbjbGAVrQyzUby5o3QIg2r34uToxPGm2fPs0SCNO6pd/Q6mvWCNBpS0UIJJbfOxl+jGpSvVDeNsYqN0GE/r2X463SUtTATQqPRG2eGZAjrGNpTUDeQuRS/bt/Q8N2cPrvv4+Eh/R359jC1+9Wr/0tfL0elgUI6uom4p3RfajPzyvcy+5DuYUckwaYUfXMYnT+hWGbapaE9J9ulWk3sw/ajSMCmNQnTwZ77QDn43YcttqzN0ZbmEsm25t3x2u29CI/8b5w8JRHD0koNlmKVGSmHikwWHVBnPrOGTR7oNuh6W9ynHz+fHOwI42ZUvXQMKP3RCV64bdzyE0l3Nx4IRRi09BrN3hXSFR1gyNQurlT0O25FOQjdLfP9MZjWnjc9IBk62HqO1MpctpmMHAB3h2v1RVLjL1yq5OVLOsbETGjKVdMom+OiE7kN93SrS2XOJ6XTJ7nqJbild3XjL1iqSdIvskAbPLWVv5ZexMbpFfZ+sqF26kxfPOJePk5oJ23PZoIKmc/+GlG7ZKro86n7lVjuUq0xu5HoKI5lhbK1CPSnSTipn5hNmXrmn5rlExofkxx9l6da549nKcKZcvJWlNpl4qxh35cp5pTEHpVuFxpRU5+HsTkExXGgoZ5sX7QMaaieTLcvWudZ9UjbuTocROXDi71mL2dYNffJj9WZpmXaaPr+Sqi0npbmkVZ+UodNIOunJ7QpWv08ukfNMbXhfwFa4n+N9mQKUbjUb+Fzt2KhHT3Yn7uBDQSczZus0yiW1dctW0SdGos3e40I2QQ/FD07tZibYm0qz/Vg2uLkQe2an83y0Tqezw5wuA6/7VdjJpGzNZidwt9k1L05PbFT5nrjreS7tZnoPDw/st8uma8Cc/ID5X44iTfcnQmhE+5WIWRTVvgSfkbB5Lomaj78TOrdMMFk4+qAZDTcHN18DorQ0b+6ZqLPmh5q0cixtkjy5hNFNtNJUoNvQoQ97j4qTpCwc+8c94h7eGkQ3gIsZVtLxI8tbR6ydCC6poVO2IYhuMJ4Z1yoanTusB8eKTPO1VoZjg8gqSa2idUR0gqWADpSk/RI4nwTRznrVTkdXdeDi22aZelKD0g1Iu5huL1gREP/bPegXFUP4ZHHGBog7VmfqdWKOfSEsRK0852Q0IO30HT9jIlE6gdl3R9x3CCDibs1nEMGluWSohA3CM8kOyJ7yg04AFwRSPfNaPgnomahmheJtlLI1XxGQ+PuSBHCO02OXoAuHdIbcl8PXV6VszbU7OMvateWu0X2hcjamXZMrUX8JBzr+A8BxLNuhZGkAAAAAAElFTkSuQmCC';
+
+    const DEFAULT_SVG_SEAL = `
+      <svg viewBox="0 0 80 80" width="70" height="70" xmlns="http://www.w3.org/2000/svg" aria-label="직인">
+        <rect x="4" y="4" width="72" height="72" rx="4" fill="none" stroke="#dc2626" stroke-width="3.5" />
+        <rect x="8" y="8" width="64" height="64" rx="2" fill="none" stroke="#dc2626" stroke-width="1.2" />
+        <text x="40" y="23" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="900">국민건강보험</text>
+        <text x="40" y="38" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="900">노동조합대전</text>
+        <text x="40" y="53" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="900">충남본부장</text>
+        <text x="40" y="67" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="900">의 &nbsp; 인</text>
+      </svg>`;
+
+    function getTodayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getOffsetIso(daysOffset) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOffset);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatIsoToKoreanDateOnly(isoStr) {
+      if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return '';
+      const [y, m, d] = isoStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+      const dayName = weekdays[dt.getDay()];
+      return `${y}. ${String(m).padStart(2, '0')}. ${String(d).padStart(2, '0')}.(${dayName})`;
+    }
+
+    function getTodayDotDate() {
+      const now = new Date();
+      return `${now.getFullYear()}.${now.getMonth() + 1}.${now.getDate()}.`;
+    }
+
+    function createDefaultDocState() {
+      const todayIso = getTodayIso();
+      const yearStr = todayIso.slice(0, 4);
+      const dotDate = getTodayDotDate();
+      const defaultMtgIso = getOffsetIso(2);
+      return {
+        orgKo: '국민건강보험노동조합 대전충남본부',
+        logoDataUrl: '',
+        recipientPreset: '대전지역본부장(행정지원부장)',
+        recipientText: '대전지역본부장(행정지원부장)',
+        via: '',
+        titlePrefix: '대전충남본부',
+        titlePreset: 'exec_appoint',
+        sessionNum: 1,
+        subject: '대전충남본부 상무집행위원 임명 통보',
+        line1: '1. 노사 신뢰 이행 및 확보!!',
+        clausePreset: '단체협약 제11조(통지의무)와 관련,',
+        clauseCustom: '',
+        targetObj: '대충본부 상무집행위원 임명',
+        particle: '을',
+        particleManual: false,
+        endingPreset: '아래와 같이 통보합니다.',
+        endingCustom: '',
+        extraBody: '',
+        extraBodyPosition: 'below_table',
+        useMeetingInfo: false,
+        mtgDates: [
+          { iso: defaultMtgIso, text: formatIsoToKoreanDateOnly(defaultMtgIso) }
+        ],
+        mtgDateSeparator: 'comma',
+        mtgPlace: '노동조합 지정 장소',
+        mtgTarget: '대전충남본부 조합원(자격일시정지자 제외)',
+        showEduBranchNote: false,
+        useTable: false,
+        tableTemplateType: 'appoint',
+        tableCaption: '임명 대상자 명단',
+        tableUnit: '',
+        tableData: [
+          ['구분', '사번', '소속', '성명', '직책', '임면일', '비고'],
+          ['임명', '', '대전서부지사', '홍길동', '정책부장', dotDate, '']
+        ],
+        hasAttach: false,
+        attachText: '',
+        senderTitle: '국민건강보험노동조합 대전충남본부장',
+        showSeal: true,
+        sealDataUrl: '',
+        app1Role: '사무국장',
+        app1Name: '강인규',
+        app2Role: '수석부본부장',
+        app2Name: '이충구',
+        app3Role: '본부장',
+        app3Name: '박진우',
+        docPrefix: '대전충남본부',
+        docYear: yearStr,
+        docSeq: '001',
+        docDate: todayIso,
+        autoIncrement: true,
+        zip: '(30100) 세종특별자치시 세종로 1234-5 (아름동)',
+        homepage: 'nhiu.or.kr',
+        phone: '044-251-7197',
+        fax: '044-862-9471',
+        publicStatus: '공개'
+      };
+    }
+
+    let APP_DATA = {
+      current: createDefaultDocState(),
+      customTitlePresets: [],
+      customRecipientPresets: [],
+      savedDocs: []
+    };
+
+    /* ==========================================================================
+       2. 한국어 받침 자동 판별 (조사 '을/를' 지능형 선택)
+       ========================================================================== */
+    function detectKoreanObjectParticle(phrase) {
+      const cleaned = String(phrase || '')
+        .trim()
+        .replace(/[\s"'”’)\]}>.,!?~]+$/g, '');
+      if (!cleaned) return '을';
+
+      const lastChar = cleaned.charAt(cleaned.length - 1);
+      const code = lastChar.charCodeAt(0);
+
+      if (code >= 0xAC00 && code <= 0xD7A3) {
+        const jongseong = (code - 0xAC00) % 28;
+        return jongseong > 0 ? '을' : '를';
+      }
+
+      if (/[013678]/.test(lastChar)) return '을';
+      if (/[2459]/.test(lastChar)) return '를';
+      if (/[lmnrLMNR]/.test(lastChar)) return '을';
+      return '를';
+    }
+
+    /* ==========================================================================
+       3. 초기화 및 localStorage 로드/저장 (구버전 데이터 마이그레이션 포함)
+       ========================================================================== */
+    function loadAppData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const merged = Object.assign(createDefaultDocState(), parsed.current || {});
+          // 구버전 단일 mtgDatetime 필드가 있다면 mtgDates 배열로 안전 변환
+          if ((!Array.isArray(merged.mtgDates) || merged.mtgDates.length === 0) && merged.mtgDatetime) {
+            const stripped = String(merged.mtgDatetime).replace(/\s*\d{1,2}:\d{2}.*$/, '').trim();
+            merged.mtgDates = [{ iso: '', text: stripped || formatIsoToKoreanDateOnly(getOffsetIso(2)) }];
+          }
+          APP_DATA.current = merged;
+          APP_DATA.customTitlePresets = Array.isArray(parsed.customTitlePresets) ? parsed.customTitlePresets : [];
+          APP_DATA.customRecipientPresets = Array.isArray(parsed.customRecipientPresets) ? parsed.customRecipientPresets : [];
+          APP_DATA.savedDocs = Array.isArray(parsed.savedDocs) ? parsed.savedDocs : [];
+        }
+      } catch (e) {
+        console.warn('저장된 데이터를 불러오는 중 오류 발생:', e);
+      }
+    }
+
+    function persistAppData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(APP_DATA));
+      } catch (e) {
+        console.warn('localStorage 저장 오류:', e);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAppData();
+      populateRecipientPresetsSelect();
+      renderCustomRecipientChips();
+      populateTitlePresetsSelect();
+      renderCustomTitleChips();
+      applyStateToForm(APP_DATA.current);
+      renderMeetingDatesEditor();
+      renderMiniTableEditor();
+      updateTableTemplateButtonsUI(APP_DATA.current.tableTemplateType || 'appoint');
+      updateExtraBodyPositionUI(APP_DATA.current.extraBodyPosition || 'below_table');
+      renderPreview();
+      updateSavedDocCount();
+    });
+
+    /* ==========================================================================
+       4. 수신자 & 제목 프리셋 · 사용자 상용구 관리
+       ========================================================================== */
+    function populateRecipientPresetsSelect() {
+      const sel = document.getElementById('in-recipient-preset');
+      let html = DEFAULT_RECIPIENT_PRESETS.map((r, i) =>
+        `<option value="${escapeHtmlAttr(r)}">${escapeHtmlText(r)}${i === 0 ? ' — 기본값' : ''}</option>`
+      ).join('');
+
+      if (APP_DATA.customRecipientPresets.length > 0) {
+        html += `<optgroup label="사용자 저장 수신자">`;
+        APP_DATA.customRecipientPresets.forEach(cr => {
+          html += `<option value="${escapeHtmlAttr(cr)}">${escapeHtmlText(cr)}</option>`;
+        });
+        html += `</optgroup>`;
+      }
+
+      html += `<option value="__CUSTOM__">(직접입력)</option>`;
+      sel.innerHTML = html;
+    }
+
+    function renderCustomRecipientChips() {
+      const wrap = document.getElementById('custom-recipient-chips-wrap');
+      const container = document.getElementById('custom-recipient-chips');
+      if (!APP_DATA.customRecipientPresets.length) {
+        wrap.style.display = 'none';
+        container.innerHTML = '';
+        return;
+      }
+      wrap.style.display = 'block';
+      container.innerHTML = APP_DATA.customRecipientPresets.map((item, idx) => `
+        <span class="chip" onclick="applyCustomRecipientPreset(${idx})">
+          <span>${escapeHtmlText(item)}</span>
+          <span class="chip-del" title="상용구 삭제" onclick="event.stopPropagation(); deleteCustomRecipientPreset(${idx})">✕</span>
+        </span>
+      `).join('');
+    }
+
+    function addCurrentRecipientAsPreset() {
+      const val = document.getElementById('in-recipient-text').value.trim();
+      if (!val) {
+        showToast('저장할 수신자를 먼저 입력해 주세요.');
+        return;
+      }
+      if (DEFAULT_RECIPIENT_PRESETS.includes(val) || APP_DATA.customRecipientPresets.includes(val)) {
+        showToast('이미 목록에 등록된 수신자입니다.');
+        return;
+      }
+      APP_DATA.customRecipientPresets.push(val);
+      persistAppData();
+      populateRecipientPresetsSelect();
+      renderCustomRecipientChips();
+      document.getElementById('in-recipient-preset').value = val;
+      showToast(`'${val}' 수신자 상용구가 저장되었습니다.`);
+    }
+
+    function applyCustomRecipientPreset(idx) {
+      const item = APP_DATA.customRecipientPresets[idx];
+      if (!item) return;
+      document.getElementById('in-recipient-preset').value = item;
+      document.getElementById('in-recipient-text').value = item;
+      syncStateFromInputs();
+      showToast('저장된 수신자 상용구를 적용했습니다.');
+    }
+
+    function deleteCustomRecipientPreset(idx) {
+      APP_DATA.customRecipientPresets.splice(idx, 1);
+      persistAppData();
+      populateRecipientPresetsSelect();
+      renderCustomRecipientChips();
+      showToast('수신자 상용구를 삭제했습니다.');
+    }
+
+    function populateTitlePresetsSelect() {
+      const sel = document.getElementById('in-title-preset');
+      let html = DEFAULT_TITLE_PRESETS.map(p =>
+        `<option value="${p.id}">${p.label}</option>`
+      ).join('');
+
+      if (APP_DATA.customTitlePresets.length > 0) {
+        html += `<optgroup label="사용자 저장 상용구">`;
+        APP_DATA.customTitlePresets.forEach((cp, idx) => {
+          html += `<option value="custom_${idx}">${escapeHtmlText(cp.title)}</option>`;
+        });
+        html += `</optgroup>`;
+      }
+
+      html += `<option value="__CUSTOM__">(직접입력)</option>`;
+      sel.innerHTML = html;
+    }
+
+    function renderCustomTitleChips() {
+      const wrap = document.getElementById('custom-title-chips-wrap');
+      const container = document.getElementById('custom-title-chips');
+      if (!APP_DATA.customTitlePresets.length) {
+        wrap.style.display = 'none';
+        container.innerHTML = '';
+        return;
+      }
+      wrap.style.display = 'block';
+      container.innerHTML = APP_DATA.customTitlePresets.map((item, idx) => `
+        <span class="chip" onclick="applyCustomTitlePreset(${idx})">
+          <span>${escapeHtmlText(item.title)}</span>
+          <span class="chip-del" title="상용구 삭제" onclick="event.stopPropagation(); deleteCustomTitlePreset(${idx})">✕</span>
+        </span>
+      `).join('');
+    }
+
+    function addCurrentTitleAsPreset() {
+      const title = document.getElementById('in-subject').value.trim();
+      const targetObj = document.getElementById('in-target-obj').value.trim();
+      if (!title) {
+        showToast('저장할 공문 제목을 먼저 입력해 주세요.');
+        return;
+      }
+      const exists = APP_DATA.customTitlePresets.some(x => x.title === title);
+      if (exists) {
+        showToast('이미 상용구에 등록된 제목입니다.');
+        return;
+      }
+      APP_DATA.customTitlePresets.push({ title, targetObj });
+      persistAppData();
+      populateTitlePresetsSelect();
+      renderCustomTitleChips();
+      showToast(`'${title}' 상용구가 저장되었습니다.`);
+    }
+
+    function applyCustomTitlePreset(idx) {
+      const item = APP_DATA.customTitlePresets[idx];
+      if (!item) return;
+      document.getElementById('in-title-preset').value = `custom_${idx}`;
+      document.getElementById('session-num-box').style.display = 'none';
+      document.getElementById('in-subject').value = item.title;
+      if (item.targetObj) {
+        document.getElementById('in-target-obj').value = item.targetObj;
+        APP_DATA.current.particleManual = false;
+        APP_DATA.current.particle = detectKoreanObjectParticle(item.targetObj);
+        updateParticleButtonsUI(APP_DATA.current.particle);
+      }
+      autoSyncTableTemplateFromKeyword(item.title);
+      syncStateFromInputs();
+      showToast('저장된 제목 상용구를 적용했습니다.');
+    }
+
+    function deleteCustomTitlePreset(idx) {
+      APP_DATA.customTitlePresets.splice(idx, 1);
+      persistAppData();
+      populateTitlePresetsSelect();
+      renderCustomTitleChips();
+      showToast('상용구를 삭제했습니다.');
+    }
+
+    /* ==========================================================================
+       5. 입력 이벤트 및 상태 동기화
+       ========================================================================== */
+    function applyStateToForm(s) {
+      document.getElementById('in-org-ko').value = s.orgKo || '';
+      document.getElementById('in-recipient-preset').value = s.recipientPreset || '__CUSTOM__';
+      document.getElementById('in-recipient-text').value = s.recipientText || '';
+      document.getElementById('in-via').value = s.via || '';
+
+      document.getElementById('in-title-prefix').value = s.titlePrefix ?? '대전충남본부';
+      document.getElementById('in-title-preset').value = s.titlePreset || 'exec_appoint';
+      document.getElementById('in-session-num').value = s.sessionNum || 1;
+      document.getElementById('session-num-box').style.display = s.titlePreset === 'session_committee' ? 'block' : 'none';
+      document.getElementById('in-subject').value = s.subject || '';
+
+      const line1Val = s.line1 || '1. 노사 신뢰 이행 및 확보!!';
+      document.getElementById('in-line1').value = line1Val;
+      const line1PresetEl = document.getElementById('in-line1-preset');
+      const hasPresetOpt = Array.from(line1PresetEl.options).some(opt => opt.value === line1Val);
+      line1PresetEl.value = hasPresetOpt ? line1Val : '__CUSTOM__';
+
+      document.getElementById('in-clause-preset').value = s.clausePreset || '단체협약 제11조(통지의무)와 관련,';
+      document.getElementById('in-clause-custom').value = s.clauseCustom || '';
+      document.getElementById('clause-custom-wrap').style.display = s.clausePreset === '__CUSTOM__' ? 'block' : 'none';
+
+      document.getElementById('in-target-obj').value = s.targetObj || '';
+      updateParticleButtonsUI(s.particle || '을');
+
+      document.getElementById('in-ending-preset').value = s.endingPreset || '아래와 같이 통보합니다.';
+      document.getElementById('in-ending-custom').value = s.endingCustom || '';
+      document.getElementById('ending-custom-wrap').style.display = s.endingPreset === '__CUSTOM__' ? 'block' : 'none';
+      document.getElementById('in-extra-body').value = s.extraBody || '';
+      updateExtraBodyPositionUI(s.extraBodyPosition || 'below_table');
+
+      document.getElementById('chk-meeting-info').checked = Boolean(s.useMeetingInfo);
+      document.getElementById('meeting-fields-wrap').style.display = s.useMeetingInfo ? 'block' : 'none';
+      document.getElementById('in-mtg-date-sep').value = s.mtgDateSeparator || 'comma';
+      document.getElementById('in-mtg-place').value = s.mtgPlace || '노동조합 지정 장소';
+      document.getElementById('in-mtg-target').value = s.mtgTarget || '대전충남본부 조합원(자격일시정지자 제외)';
+      document.getElementById('chk-edu-branch-note').checked = Boolean(s.showEduBranchNote);
+
+      document.getElementById('chk-use-table').checked = Boolean(s.useTable);
+      document.getElementById('table-editor-wrap').style.display = s.useTable ? 'block' : 'none';
+      document.getElementById('in-table-caption').value = s.tableCaption ?? '';
+      document.getElementById('in-table-unit').value = s.tableUnit || '';
+
+      document.getElementById('chk-has-attach').checked = Boolean(s.hasAttach);
+      document.getElementById('attach-input-wrap').style.display = s.hasAttach ? 'block' : 'none';
+      document.getElementById('in-attach-text').value = s.attachText || '';
+
+      document.getElementById('in-sender-title').value = s.senderTitle || '국민건강보험노동조합 대전충남본부장';
+      document.getElementById('chk-show-seal').checked = s.showSeal !== false;
+
+      document.getElementById('in-app1-role').value = s.app1Role || '사무국장';
+      document.getElementById('in-app1-name').value = s.app1Name || '강인규';
+      document.getElementById('in-app2-role').value = s.app2Role || '수석부본부장';
+      document.getElementById('in-app2-name').value = s.app2Name || '이충구';
+      document.getElementById('in-app3-role').value = s.app3Role || '본부장';
+      document.getElementById('in-app3-name').value = s.app3Name || '박진우';
+
+      document.getElementById('in-doc-prefix').value = s.docPrefix || '대전충남본부';
+      document.getElementById('in-doc-year').value = s.docYear || getTodayIso().slice(0, 4);
+      document.getElementById('in-doc-seq').value = s.docSeq || '001';
+      document.getElementById('in-doc-date').value = s.docDate || getTodayIso();
+      document.getElementById('chk-auto-inc').checked = s.autoIncrement !== false;
+
+      document.getElementById('in-zip').value = s.zip ?? '(30100) 세종특별자치시 세종로 1234-5 (아름동)';
+      document.getElementById('in-homepage').value = s.homepage || 'nhiu.or.kr';
+      document.getElementById('in-phone').value = s.phone || '044-251-7197';
+      document.getElementById('in-fax').value = s.fax || '044-862-9471';
+      document.getElementById('in-public').value = s.publicStatus || '공개';
+    }
+
+    function syncStateFromInputs() {
+      const s = APP_DATA.current;
+      s.orgKo = document.getElementById('in-org-ko').value;
+      s.recipientPreset = document.getElementById('in-recipient-preset').value;
+      s.recipientText = document.getElementById('in-recipient-text').value;
+      s.via = document.getElementById('in-via').value;
+
+      s.titlePrefix = document.getElementById('in-title-prefix').value;
+      s.titlePreset = document.getElementById('in-title-preset').value;
+      s.sessionNum = Number(document.getElementById('in-session-num').value) || 1;
+      s.subject = document.getElementById('in-subject').value;
+
+      s.line1 = document.getElementById('in-line1').value;
+      s.clausePreset = document.getElementById('in-clause-preset').value;
+      s.clauseCustom = document.getElementById('in-clause-custom').value;
+      s.targetObj = document.getElementById('in-target-obj').value;
+      s.endingPreset = document.getElementById('in-ending-preset').value;
+      s.endingCustom = document.getElementById('in-ending-custom').value;
+      s.extraBody = document.getElementById('in-extra-body').value;
+
+      s.useMeetingInfo = document.getElementById('chk-meeting-info').checked;
+      s.mtgDateSeparator = document.getElementById('in-mtg-date-sep').value;
+      s.mtgPlace = document.getElementById('in-mtg-place').value;
+      s.mtgTarget = document.getElementById('in-mtg-target').value;
+      s.showEduBranchNote = document.getElementById('chk-edu-branch-note').checked;
+
+      s.useTable = document.getElementById('chk-use-table').checked;
+      s.tableCaption = document.getElementById('in-table-caption').value;
+      s.tableUnit = document.getElementById('in-table-unit').value;
+
+      s.hasAttach = document.getElementById('chk-has-attach').checked;
+      s.attachText = document.getElementById('in-attach-text').value;
+
+      s.senderTitle = document.getElementById('in-sender-title').value;
+      s.showSeal = document.getElementById('chk-show-seal').checked;
+
+      s.app1Role = document.getElementById('in-app1-role').value;
+      s.app1Name = document.getElementById('in-app1-name').value;
+      s.app2Role = document.getElementById('in-app2-role').value;
+      s.app2Name = document.getElementById('in-app2-name').value;
+      s.app3Role = document.getElementById('in-app3-role').value;
+      s.app3Name = document.getElementById('in-app3-name').value;
+
+      s.docPrefix = document.getElementById('in-doc-prefix').value;
+      s.docYear = document.getElementById('in-doc-year').value;
+      s.docSeq = document.getElementById('in-doc-seq').value;
+      s.docDate = document.getElementById('in-doc-date').value;
+      s.autoIncrement = document.getElementById('chk-auto-inc').checked;
+
+      s.zip = document.getElementById('in-zip').value;
+      s.homepage = document.getElementById('in-homepage').value;
+      s.phone = document.getElementById('in-phone').value;
+      s.fax = document.getElementById('in-fax').value;
+      s.publicStatus = document.getElementById('in-public').value;
+
+      persistAppData();
+      renderPreview();
+    }
+
+    function onRecipientPresetChange() {
+      const preset = document.getElementById('in-recipient-preset').value;
+      const textEl = document.getElementById('in-recipient-text');
+      if (preset !== '__CUSTOM__') {
+        textEl.value = preset;
+      } else {
+        textEl.value = '';
+        textEl.focus();
+      }
+      syncStateFromInputs();
+    }
+
+    function autoSyncTableTemplateFromKeyword(titleText) {
+      const text = String(titleText || '');
+      if (text.includes('임면') || text.includes('변경')) {
+        loadTableTemplate('both', false);
+      } else if (text.includes('면직') || text.includes('사퇴')) {
+        loadTableTemplate('dismiss', false);
+      } else if (text.includes('임명') || text.includes('선출')) {
+        loadTableTemplate('appoint', false);
+      } else if (text.includes('위원회') || text.includes('교육') || text.includes('총회')) {
+        loadTableTemplate('schedule', false);
+      }
+    }
+
+    function onTitlePresetOrPrefixChange() {
+      const presetVal = document.getElementById('in-title-preset').value;
+      const prefix = document.getElementById('in-title-prefix').value.trim();
+      const sessionBox = document.getElementById('session-num-box');
+      const subjectEl = document.getElementById('in-subject');
+      const targetEl = document.getElementById('in-target-obj');
+
+      sessionBox.style.display = presetVal === 'session_committee' ? 'block' : 'none';
+
+      if (presetVal === '__CUSTOM__') {
+        subjectEl.focus();
+        syncStateFromInputs();
+        return;
+      }
+
+      if (presetVal.startsWith('custom_')) {
+        const idx = Number(presetVal.replace('custom_', ''));
+        const item = APP_DATA.customTitlePresets[idx];
+        if (item) {
+          subjectEl.value = item.title;
+          if (item.targetObj) {
+            targetEl.value = item.targetObj;
+            APP_DATA.current.particleManual = false;
+            APP_DATA.current.particle = detectKoreanObjectParticle(item.targetObj);
+            updateParticleButtonsUI(APP_DATA.current.particle);
+          }
+          autoSyncTableTemplateFromKeyword(item.title);
+        }
+        syncStateFromInputs();
+        return;
+      }
+
+      const found = DEFAULT_TITLE_PRESETS.find(p => p.id === presetVal);
+      if (found) {
+        let titleBody = found.label;
+        let objBody = found.targetObj;
+
+        if (presetVal === 'session_committee') {
+          const num = Number(document.getElementById('in-session-num').value) || 1;
+          titleBody = `제${num}차운영위원회 통보`;
+          objBody = `제${num}차 운영위원회 개최`;
+        }
+
+        const fullTitle = prefix ? `${prefix} ${titleBody}` : titleBody;
+        const shortPrefix = prefix === '대전충남본부' ? '대충본부' : prefix;
+        const fullTarget = shortPrefix ? `${shortPrefix} ${objBody}` : objBody;
+
+        subjectEl.value = fullTitle;
+        targetEl.value = fullTarget;
+
+        APP_DATA.current.particleManual = false;
+        APP_DATA.current.particle = detectKoreanObjectParticle(fullTarget);
+        updateParticleButtonsUI(APP_DATA.current.particle);
+
+        /* [신규 2 & 3] '조합원교육 통보' 선택 시 안내 블록 자동 활성화, 일자 2칸 기본 생성, 지부 통보 문구 자동 체크 */
+        if (presetVal === 'member_edu') {
+          document.getElementById('chk-meeting-info').checked = true;
+          document.getElementById('meeting-fields-wrap').style.display = 'block';
+          if (!Array.isArray(APP_DATA.current.mtgDates) || APP_DATA.current.mtgDates.length < 2) {
+            const d1 = getOffsetIso(2);
+            const d2 = getOffsetIso(3);
+            APP_DATA.current.mtgDates = [
+              { iso: d1, text: formatIsoToKoreanDateOnly(d1) },
+              { iso: d2, text: formatIsoToKoreanDateOnly(d2) }
+            ];
+            renderMeetingDatesEditor();
+          }
+          document.getElementById('chk-edu-branch-note').checked = true;
+        }
+
+        if (found.tableTpl) {
+          loadTableTemplate(found.tableTpl, false);
+        } else {
+          autoSyncTableTemplateFromKeyword(fullTitle);
+        }
+      }
+
+      syncStateFromInputs();
+    }
+
+    function onSubjectManualInput() {
+      const val = document.getElementById('in-subject').value;
+      autoSyncTableTemplateFromKeyword(val);
+      syncStateFromInputs();
+    }
+
+    function onTargetObjInput() {
+      const val = document.getElementById('in-target-obj').value;
+      if (!APP_DATA.current.particleManual) {
+        const autoP = detectKoreanObjectParticle(val);
+        APP_DATA.current.particle = autoP;
+        updateParticleButtonsUI(autoP);
+      }
+      syncStateFromInputs();
+    }
+
+    function setParticleManual(p) {
+      APP_DATA.current.particle = p;
+      APP_DATA.current.particleManual = true;
+      updateParticleButtonsUI(p);
+      persistAppData();
+      renderPreview();
+    }
+
+    function updateParticleButtonsUI(p) {
+      document.getElementById('btn-particle-eul').classList.toggle('active', p === '을');
+      document.getElementById('btn-particle-reul').classList.toggle('active', p === '를');
+    }
+
+    function onClausePresetChange() {
+      const val = document.getElementById('in-clause-preset').value;
+      document.getElementById('clause-custom-wrap').style.display = val === '__CUSTOM__' ? 'block' : 'none';
+      if (val === '__CUSTOM__') {
+        document.getElementById('in-clause-custom').focus();
+      }
+      syncStateFromInputs();
+    }
+
+    function onEndingPresetChange() {
+      const val = document.getElementById('in-ending-preset').value;
+      document.getElementById('ending-custom-wrap').style.display = val === '__CUSTOM__' ? 'block' : 'none';
+      if (val === '__CUSTOM__') {
+        document.getElementById('in-ending-custom').focus();
+      }
+      syncStateFromInputs();
+    }
+
+    function onLine1PresetChange() {
+      const val = document.getElementById('in-line1-preset').value;
+      const inputEl = document.getElementById('in-line1');
+      if (val !== '__CUSTOM__') {
+        inputEl.value = val;
+      } else {
+        inputEl.focus();
+      }
+      syncStateFromInputs();
+    }
+
+    function onLine1ManualInput() {
+      const val = document.getElementById('in-line1').value;
+      const presetEl = document.getElementById('in-line1-preset');
+      const matched = Array.from(presetEl.options).some(opt => opt.value === val && opt.value !== '__CUSTOM__');
+      presetEl.value = matched ? val : '__CUSTOM__';
+      syncStateFromInputs();
+    }
+
+    /* ==========================================================================
+       6. 복수 일자 동적 편집기 (시간 삭제, 일자만 표기) & 지부 통보 문구
+       ========================================================================== */
+    function renderMeetingDatesEditor() {
+      const container = document.getElementById('mtg-dates-container');
+      const list = Array.isArray(APP_DATA.current.mtgDates) && APP_DATA.current.mtgDates.length > 0
+        ? APP_DATA.current.mtgDates
+        : [{ iso: '', text: '' }];
+      APP_DATA.current.mtgDates = list;
+
+      container.innerHTML = list.map((item, idx) => `
+        <div class="mtg-date-row">
+          <input type="date" value="${escapeHtmlAttr(item.iso || '')}" onchange="onMeetingDateRowPicker(${idx}, this.value)" title="달력에서 날짜 선택" />
+          <input type="text" value="${escapeHtmlAttr(item.text || '')}" placeholder="예: 2026. 12. 15.(화) 또는 기간 직접 입력" oninput="onMeetingDateRowText(${idx}, this.value)" />
+          ${list.length > 1 ? `<button type="button" class="btn-icon-del" title="이 일자 삭제" onclick="removeMeetingDateRow(${idx})">✕</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function addMeetingDateRow() {
+      const list = APP_DATA.current.mtgDates || [];
+      let nextIso = getOffsetIso(2 + list.length);
+      // 직전 행에 유효한 ISO 날짜가 있으면 다음 날(+1일) 자동 제안
+      const lastItem = list[list.length - 1];
+      if (lastItem && /^\d{4}-\d{2}-\d{2}$/.test(lastItem.iso)) {
+        const [y, m, d] = lastItem.iso.split('-').map(Number);
+        const nextDt = new Date(y, m - 1, d + 1);
+        nextIso = `${nextDt.getFullYear()}-${String(nextDt.getMonth() + 1).padStart(2, '0')}-${String(nextDt.getDate()).padStart(2, '0')}`;
+      }
+      list.push({ iso: nextIso, text: formatIsoToKoreanDateOnly(nextIso) });
+      APP_DATA.current.mtgDates = list;
+      renderMeetingDatesEditor();
+      syncStateFromInputs();
+    }
+
+    function removeMeetingDateRow(idx) {
+      if (!Array.isArray(APP_DATA.current.mtgDates) || APP_DATA.current.mtgDates.length <= 1) return;
+      APP_DATA.current.mtgDates.splice(idx, 1);
+      renderMeetingDatesEditor();
+      syncStateFromInputs();
+    }
+
+    function onMeetingDateRowPicker(idx, isoVal) {
+      if (!APP_DATA.current.mtgDates[idx]) return;
+      APP_DATA.current.mtgDates[idx].iso = isoVal;
+      if (isoVal) {
+        APP_DATA.current.mtgDates[idx].text = formatIsoToKoreanDateOnly(isoVal);
+      }
+      renderMeetingDatesEditor();
+      syncStateFromInputs();
+    }
+
+    function onMeetingDateRowText(idx, textVal) {
+      if (!APP_DATA.current.mtgDates[idx]) return;
+      APP_DATA.current.mtgDates[idx].text = textVal;
+      persistAppData();
+      renderPreview();
+    }
+
+    function toggleMeetingBlock() {
+      const checked = document.getElementById('chk-meeting-info').checked;
+      document.getElementById('meeting-fields-wrap').style.display = checked ? 'block' : 'none';
+      if (checked) {
+        renderMeetingDatesEditor();
+      }
+      syncStateFromInputs();
+    }
+
+    function toggleSuspensionWord() {
+      const input = document.getElementById('in-mtg-target');
+      const cur = input.value;
+      if (cur.includes('자격일시정지자 제외')) {
+        input.value = cur.replace('자격일시정지자 제외', '자격일시정지자 포함');
+      } else if (cur.includes('자격일시정지자 포함')) {
+        input.value = cur.replace('자격일시정지자 포함', '자격일시정지자 제외');
+      } else {
+        input.value = '대전충남본부 조합원(자격일시정지자 제외)';
+      }
+      syncStateFromInputs();
+    }
+
+    /* ==========================================================================
+       7. 추가 본문 위치 선택 · '3. ' 접두어 삽입 · 붙임 규칙
+       ========================================================================== */
+    function setExtraBodyPosition(pos) {
+      APP_DATA.current.extraBodyPosition = pos;
+      updateExtraBodyPositionUI(pos);
+      persistAppData();
+      renderPreview();
+    }
+
+    function updateExtraBodyPositionUI(pos) {
+      const isAbove = pos === 'above_table';
+      const lblBelow = document.getElementById('lbl-extra-pos-below');
+      const lblAbove = document.getElementById('lbl-extra-pos-above');
+      lblBelow.classList.toggle('active', !isAbove);
+      lblAbove.classList.toggle('active', isAbove);
+      lblBelow.querySelector('input').checked = !isAbove;
+      lblAbove.querySelector('input').checked = isAbove;
+    }
+
+    function insertThirdClausePrefix() {
+      const ta = document.getElementById('in-extra-body');
+      const cur = ta.value;
+      if (!cur.trim()) {
+        ta.value = '3. ';
+      } else if (!cur.startsWith('3.')) {
+        ta.value = `3. ${cur}`;
+      } else {
+        ta.value = `${cur}\n3. `;
+      }
+      ta.focus();
+      syncStateFromInputs();
+    }
+
+    function toggleAttachInput() {
+      const checked = document.getElementById('chk-has-attach').checked;
+      document.getElementById('attach-input-wrap').style.display = checked ? 'block' : 'none';
+      if (checked) {
+        document.getElementById('in-attach-text').focus();
+      }
+      syncStateFromInputs();
+    }
+
+    /* ==========================================================================
+       8. 본문 표(Table) 편집기 로직 (임명 / 면직 / 임면 / 일정표 4종 양식)
+       ========================================================================== */
+    function toggleTableEditor() {
+      const checked = document.getElementById('chk-use-table').checked;
+      document.getElementById('table-editor-wrap').style.display = checked ? 'block' : 'none';
+      if (checked) {
+        renderMiniTableEditor();
+        updateTableTemplateButtonsUI(APP_DATA.current.tableTemplateType || 'appoint');
+      }
+      syncStateFromInputs();
+    }
+
+    function updateTableTemplateButtonsUI(activeType) {
+      ['appoint', 'dismiss', 'both', 'schedule'].forEach(t => {
+        const btn = document.getElementById(`tpl-btn-${t}`);
+        if (btn) {
+          btn.classList.toggle('btn-preset-active', t === activeType);
+        }
+      });
+    }
+
+    function loadTableTemplate(type, showNotice) {
+      const dotDate = getTodayDotDate();
+      APP_DATA.current.tableTemplateType = type;
+
+      if (type === 'appoint') {
+        APP_DATA.current.tableCaption = '임명 대상자 명단';
+        APP_DATA.current.tableUnit = '';
+        APP_DATA.current.tableData = [
+          ['구분', '사번', '소속', '성명', '직책', '임면일', '비고'],
+          ['임명', '', '대전서부지사', '홍길동', '정책부장', dotDate, '']
+        ];
+      } else if (type === 'dismiss') {
+        APP_DATA.current.tableCaption = '면직 대상자 명단';
+        APP_DATA.current.tableUnit = '';
+        APP_DATA.current.tableData = [
+          ['구분', '사번', '소속', '성명', '직책', '임면일', '비고'],
+          ['면직', '', '대전서부지사', '홍길동', '정책부장', dotDate, '']
+        ];
+      } else if (type === 'both') {
+        APP_DATA.current.tableCaption = '임면 대상자 명단';
+        APP_DATA.current.tableUnit = '';
+        APP_DATA.current.tableData = [
+          ['구분', '사번', '소속', '성명', '직책', '임면일', '비고'],
+          ['임명', '', '대전서부지사', '홍길동', '정책부장', dotDate, ''],
+          ['면직', '', '대전동부지사', '김철수', '조직부장', dotDate, '']
+        ];
+      } else if (type === 'schedule') {
+        APP_DATA.current.tableCaption = '세부 일정';
+        APP_DATA.current.tableUnit = '';
+        APP_DATA.current.tableData = [
+          ['일자', '내용', '장소', '비고'],
+          ['1일차', '개회 및 조합원 교육', '노동조합 지정 장소', ''],
+          ['2일차', '분임 토의 및 폐회', '노동조합 지정 장소', '']
+        ];
+      }
+
+      document.getElementById('in-table-caption').value = APP_DATA.current.tableCaption;
+      document.getElementById('in-table-unit').value = APP_DATA.current.tableUnit;
+      updateTableTemplateButtonsUI(type);
+      renderMiniTableEditor();
+      syncStateFromInputs();
+
+      if (showNotice) {
+        const names = {
+          appoint: '임명 명단 양식',
+          dismiss: '면직 명단 양식',
+          both: '임면 명단 양식',
+          schedule: '일정표 양식'
+        };
+        showToast(`'${names[type]}'이 적용되었습니다.`);
+      }
+    }
+
+    function renderMiniTableEditor() {
+      const container = document.getElementById('mini-table-container');
+      const data = APP_DATA.current.tableData || [['구분', '사번', '소속', '성명', '직책', '임면일', '비고']];
+      let html = '<table class="mini-table"><thead><tr>';
+      data[0].forEach((cell, cIdx) => {
+        html += `<th><input type="text" value="${escapeHtmlAttr(cell)}" placeholder="열제목" oninput="updateTableCell(0, ${cIdx}, this.value)" /></th>`;
+      });
+      html += '</tr></thead><tbody>';
+      for (let r = 1; r < data.length; r++) {
+        html += '<tr>';
+        data[r].forEach((cell, cIdx) => {
+          html += `<td><input type="text" value="${escapeHtmlAttr(cell)}" placeholder="내용" oninput="updateTableCell(${r}, ${cIdx}, this.value)" /></td>`;
+        });
+        html += '</tr>';
+      }
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+
+    function updateTableCell(r, c, val) {
+      APP_DATA.current.tableData[r][c] = val;
+      persistAppData();
+      renderPreview();
+    }
+
+    function addTableRow() {
+      const cols = APP_DATA.current.tableData[0].length;
+      const newRow = new Array(cols).fill('');
+      const tpl = APP_DATA.current.tableTemplateType;
+      if (APP_DATA.current.tableData[0][0] === '구분') {
+        if (tpl === 'appoint') newRow[0] = '임명';
+        else if (tpl === 'dismiss') newRow[0] = '면직';
+        if (APP_DATA.current.tableData[0][5] === '임면일') newRow[5] = getTodayDotDate();
+      }
+      APP_DATA.current.tableData.push(newRow);
+      renderMiniTableEditor();
+      syncStateFromInputs();
+    }
+
+    function removeTableRow() {
+      if (APP_DATA.current.tableData.length <= 2) {
+        showToast('최소 1개 이상의 데이터 행이 필요합니다.');
+        return;
+      }
+      APP_DATA.current.tableData.pop();
+      renderMiniTableEditor();
+      syncStateFromInputs();
+    }
+
+    function addTableCol() {
+      APP_DATA.current.tableData.forEach((row, idx) => {
+        row.push(idx === 0 ? `항목${row.length + 1}` : '');
+      });
+      renderMiniTableEditor();
+      syncStateFromInputs();
+    }
+
+    function removeTableCol() {
+      if (APP_DATA.current.tableData[0].length <= 2) {
+        showToast('최소 2개 이상의 열이 필요합니다.');
+        return;
+      }
+      APP_DATA.current.tableData.forEach(row => row.pop());
+      renderMiniTableEditor();
+      syncStateFromInputs();
+    }
+
+    /* ==========================================================================
+       9. 로고·직인 이미지 업로드
+       ========================================================================== */
+    function toggleOrgBrandSettings() {
+      const box = document.getElementById('org-brand-settings');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function handleImageUpload(event, targetKey) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        APP_DATA.current[targetKey] = e.target.result;
+        persistAppData();
+        renderPreview();
+        showToast('이미지가 적용되었습니다.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetCustomImage(targetKey) {
+      APP_DATA.current[targetKey] = '';
+      persistAppData();
+      renderPreview();
+      showToast('기본 심볼/직인으로 복원되었습니다.');
+    }
+
+    /* ==========================================================================
+       10. 실시간 A4 미리보기 렌더링 및 문서 파일명 갱신
+       ========================================================================== */
+    function buildLine2Text(s) {
+      const clause = s.clausePreset === '__CUSTOM__' ? s.clauseCustom.trim() : s.clausePreset;
+      const target = String(s.targetObj || '').trim();
+      const particle = s.particle || '을';
+      const ending = s.endingPreset === '__CUSTOM__' ? s.endingCustom.trim() : s.endingPreset;
+
+      const targetWithParticle = target ? `${target}${particle}` : '';
+      const parts = ['2.', clause, targetWithParticle, ending].filter(Boolean);
+      return parts.join(' ');
+    }
+
+    function formatMeetingDatesText(s) {
+      const validDates = (s.mtgDates || [])
+        .map(d => String(d.text || '').trim())
+        .filter(Boolean);
+      if (validDates.length === 0) return '○ 일시 : ';
+      if (s.mtgDateSeparator === 'newline' && validDates.length > 1) {
+        return '○ 일시 : ' + validDates.join('\n             ');
+      }
+      return '○ 일시 : ' + validDates.join(', ');
+    }
+
+    function renderPreview() {
+      const s = APP_DATA.current;
+
+      // 상단 중앙 정렬 로고(비율 유지 58px, 하단 텍스트 삭제) 및 메인 조직명 (영문명 완전 삭제)
+      const logoBox = document.getElementById('pv-logo-box');
+      const logoSrc = s.logoDataUrl || DEFAULT_LOGO_DATA_URI;
+      logoBox.innerHTML = `<img src="${logoSrc}" alt="국민건강보험노동조합 심볼" />`;
+
+      document.getElementById('pv-org-ko').textContent = s.orgKo || '국민건강보험노동조합 대전충남본부';
+
+      // 수신자 / (경유) / 제목
+      document.getElementById('pv-recipient').textContent = s.recipientText || '';
+      document.getElementById('pv-via').textContent = s.via || '';
+      document.getElementById('pv-subject').textContent = s.subject || '';
+
+      // 본문 1항, 2항
+      document.getElementById('pv-line1').textContent = s.line1 || '';
+      document.getElementById('pv-line2').textContent = buildLine2Text(s);
+
+      // 추가 본문 위치 분기
+      const extraAboveEl = document.getElementById('pv-extra-body-above');
+      const extraBelowEl = document.getElementById('pv-extra-body-below');
+      const extraLines = String(s.extraBody || '').split('\n').filter(l => l.trim() !== '');
+      const extraHtml = extraLines
+        .map(line => `<p class="doc-para">${escapeHtmlText(line)}</p>`)
+        .join('');
+
+      if (extraHtml && s.extraBodyPosition === 'above_table') {
+        extraAboveEl.style.display = 'block';
+        extraAboveEl.innerHTML = extraHtml;
+        extraBelowEl.style.display = 'none';
+        extraBelowEl.innerHTML = '';
+      } else if (extraHtml) {
+        extraAboveEl.style.display = 'none';
+        extraAboveEl.innerHTML = '';
+        extraBelowEl.style.display = 'block';
+        extraBelowEl.innerHTML = extraHtml;
+      } else {
+        extraAboveEl.style.display = 'none';
+        extraAboveEl.innerHTML = '';
+        extraBelowEl.style.display = 'none';
+        extraBelowEl.innerHTML = '';
+      }
+
+      // 회의/총회/교육 안내 블록 (일자만 표기 + ※지부 통보 안내 문구 선택)
+      const mtgBlock = document.getElementById('pv-meeting-block');
+      const eduBranchNoteEl = document.getElementById('pv-edu-branch-note');
+      if (s.useMeetingInfo) {
+        mtgBlock.style.display = 'block';
+        document.getElementById('pv-mtg-datetime').textContent = formatMeetingDatesText(s);
+        document.getElementById('pv-mtg-place').textContent = `○ 장소 : ${s.mtgPlace || ''}`;
+        document.getElementById('pv-mtg-target').textContent = `○ 대상 : ${s.mtgTarget || ''}`;
+        eduBranchNoteEl.style.display = s.showEduBranchNote ? 'block' : 'none';
+      } else {
+        mtgBlock.style.display = 'none';
+        eduBranchNoteEl.style.display = 'none';
+      }
+
+      // 본문 표(Table)
+      const tableSec = document.getElementById('pv-table-section');
+      if (s.useTable && Array.isArray(s.tableData) && s.tableData.length > 0) {
+        tableSec.style.display = 'block';
+        document.getElementById('pv-table-caption').textContent = s.tableCaption || '';
+        document.getElementById('pv-table-unit').textContent = s.tableUnit || '';
+
+        const tbl = document.getElementById('pv-data-table');
+        let tHtml = '<thead><tr>';
+        s.tableData[0].forEach(h => {
+          tHtml += `<th>${escapeHtmlText(h)}</th>`;
+        });
+        tHtml += '</tr></thead><tbody>';
+        for (let r = 1; r < s.tableData.length; r++) {
+          tHtml += '<tr>';
+          s.tableData[r].forEach(c => {
+            tHtml += `<td>${escapeHtmlText(c)}</td>`;
+          });
+          tHtml += '</tr>';
+        }
+        tHtml += '</tbody>';
+        tbl.innerHTML = tHtml;
+      } else {
+        tableSec.style.display = 'none';
+      }
+
+      // 끝. 및 붙임 규칙
+      const endLineEl = document.getElementById('pv-end-line');
+      const attachLineEl = document.getElementById('pv-attach-line');
+      const rulePreviewEl = document.getElementById('attach-rule-preview');
+      endLineEl.textContent = '  끝.';
+
+      if (s.hasAttach && String(s.attachText || '').trim()) {
+        const cleanAttach = String(s.attachText).trim();
+        const attachLine = `붙임  ${cleanAttach}  끝.`;
+        attachLineEl.style.display = 'block';
+        attachLineEl.textContent = attachLine;
+        if (rulePreviewEl) rulePreviewEl.textContent = attachLine;
+      } else {
+        attachLineEl.style.display = 'none';
+        attachLineEl.textContent = '';
+        if (rulePreviewEl) rulePreviewEl.textContent = '붙임  [자료명]  끝.';
+      }
+
+      // 발신명의 및 직인
+      document.getElementById('pv-sender-title').textContent = s.senderTitle || '국민건강보험노동조합 대전충남본부장';
+      const sealBox = document.getElementById('pv-seal-box');
+      if (s.showSeal) {
+        sealBox.style.display = 'inline-flex';
+        sealBox.innerHTML = s.sealDataUrl
+          ? `<img src="${s.sealDataUrl}" alt="직인" />`
+          : DEFAULT_SVG_SEAL;
+      } else {
+        sealBox.style.display = 'none';
+      }
+
+      // 결재라인 및 하단 시행정보
+      document.getElementById('pv-app1-role').textContent = s.app1Role || '';
+      document.getElementById('pv-app1-name').textContent = s.app1Name || '';
+      document.getElementById('pv-app2-role').textContent = s.app2Role || '';
+      document.getElementById('pv-app2-name').textContent = s.app2Name || '';
+      document.getElementById('pv-app3-role').textContent = s.app3Role || '';
+      document.getElementById('pv-app3-name').textContent = s.app3Name || '';
+
+      const docNumStr = `${s.docPrefix || '대전충남본부'} ${s.docYear || '2026'}-${s.docSeq || '001'}`;
+      document.getElementById('pv-doc-number').textContent = docNumStr;
+      document.getElementById('pv-zip').textContent = s.zip ?? '(30100) 세종특별자치시 세종로 1234-5 (아름동)';
+      document.getElementById('pv-homepage').textContent = s.homepage || 'nhiu.or.kr';
+      document.getElementById('pv-phone').textContent = s.phone || '044-251-7197';
+      document.getElementById('pv-fax').textContent = s.fax || '044-862-9471';
+      document.getElementById('pv-public').textContent = s.publicStatus || '공개';
+
+      updateRecommendedDocumentTitle(s);
+    }
+
+    function getRecommendedFileBaseName(s) {
+      const year = String(s.docYear || '2026').trim();
+      const seq = String(s.docSeq || '001').trim();
+      const dateParts = String(s.docDate || getTodayIso()).split('-');
+      const dotDate = dateParts.length === 3
+        ? `${dateParts[0]}.${Number(dateParts[1])}.${Number(dateParts[2])}.`
+        : s.docDate;
+      const safeTitle = String(s.subject || '공문서')
+        .trim()
+        .replace(/[\\/:*?"<>|]/g, '_');
+      return `${year}-${seq}(${dotDate})_${safeTitle}`;
+    }
+
+    function updateRecommendedDocumentTitle(s) {
+      document.title = getRecommendedFileBaseName(s);
+    }
+
+    /* ==========================================================================
+       11. 시행번호 자동 증가 / 인쇄 / 단일 HTML 내보내기 / 텍스트 복사
+       ========================================================================== */
+    function incrementDocSeq(silent) {
+      const curNum = parseInt(String(APP_DATA.current.docSeq || '1').replace(/\D/g, ''), 10) || 0;
+      const nextStr = String(curNum + 1).padStart(3, '0');
+      APP_DATA.current.docSeq = nextStr;
+      document.getElementById('in-doc-seq').value = nextStr;
+      persistAppData();
+      renderPreview();
+      if (!silent) {
+        showToast(`시행번호가 ${APP_DATA.current.docYear}-${nextStr} 번으로 증가했습니다.`);
+      }
+    }
+
+    function printOrSavePdf() {
+      updateRecommendedDocumentTitle(APP_DATA.current);
+      window.print();
+      if (APP_DATA.current.autoIncrement) {
+        setTimeout(() => {
+          incrementDocSeq(true);
+          showToast(`인쇄/PDF 출력 완료 — 다음 시행번호(${APP_DATA.current.docYear}-${APP_DATA.current.docSeq})가 준비되었습니다.`);
+        }, 500);
+      }
+    }
+
+    function downloadStandaloneHtml() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${getRecommendedFileBaseName(APP_DATA.current)}_공문작성기.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('오프라인·망분리용 단일 HTML 파일이 다운로드 폴더에 저장되었습니다.');
+    }
+
+    function copyEmailText() {
+      const s = APP_DATA.current;
+      const lines = [
+        `[${s.orgKo}]`,
+        `시행: ${s.docPrefix} ${s.docYear}-${s.docSeq} (${s.docDate})`,
+        `수신: ${s.recipientText}`,
+        s.via ? `경유: ${s.via}` : null,
+        `제목: ${s.subject}`,
+        `----------------------------------------`,
+        s.line1,
+        buildLine2Text(s)
+      ].filter(Boolean);
+
+      if (s.extraBody && s.extraBodyPosition === 'above_table') {
+        lines.push(s.extraBody);
+      }
+
+      if (s.useMeetingInfo) {
+        lines.push(`  ${formatMeetingDatesText(s)}`);
+        lines.push(`  ○ 장소 : ${s.mtgPlace}`);
+        lines.push(`  ○ 대상 : ${s.mtgTarget}`);
+        if (s.showEduBranchNote) {
+          lines.push(`  ※일자별 교육 대상은 지부에서 각 지사 행지로 직접 통보`);
+        }
+      }
+
+      if (s.useTable && Array.isArray(s.tableData)) {
+        if (s.tableCaption) lines.push(`\n${s.tableCaption}`);
+        s.tableData.forEach(row => {
+          lines.push('  | ' + row.join(' | ') + ' |');
+        });
+      }
+
+      if (s.extraBody && s.extraBodyPosition !== 'above_table') {
+        lines.push(`\n${s.extraBody}`);
+      }
+
+      lines.push(`\n  끝.`);
+      if (s.hasAttach && s.attachText.trim()) {
+        lines.push(`붙임  ${s.attachText.trim()}  끝.`);
+      }
+
+      lines.push(`\n${s.senderTitle}`);
+      lines.push(`(결재: ${s.app1Role} ${s.app1Name} / ${s.app2Role} ${s.app2Name} / ${s.app3Role} ${s.app3Name})`);
+      lines.push(`우: ${s.zip} / ${s.homepage}`);
+      lines.push(`전화: ${s.phone} / 전송: ${s.fax} / ${s.publicStatus}`);
+
+      const finalStr = lines.join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(finalStr).then(() => {
+          showToast('이메일·메신저 전송용 공문 텍스트가 복사되었습니다.');
+        }).catch(() => fallbackCopyText(finalStr));
+      } else {
+        fallbackCopyText(finalStr);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('이메일·메신저 전송용 공문 텍스트가 복사되었습니다.');
+    }
+
+    /* ==========================================================================
+       12. 임시저장 문서함 & 백업/복원 & 저장 경로 안내 모달
+       ========================================================================== */
+    function updateSavedDocCount() {
+      document.getElementById('saved-doc-count').textContent = APP_DATA.savedDocs.length;
+    }
+
+    function saveCurrentDocToBox() {
+      const snapshot = JSON.parse(JSON.stringify(APP_DATA.current));
+      const record = {
+        id: 'DOC_' + Date.now(),
+        savedAt: new Date().toLocaleString('ko-KR'),
+        docNumber: `${snapshot.docPrefix} ${snapshot.docYear}-${snapshot.docSeq}`,
+        subject: snapshot.subject || '(제목 없음)',
+        recipient: snapshot.recipientText || '',
+        data: snapshot
+      };
+      APP_DATA.savedDocs.unshift(record);
+      if (APP_DATA.current.autoIncrement) {
+        incrementDocSeq(true);
+      } else {
+        persistAppData();
+      }
+      updateSavedDocCount();
+      renderSavedDocsList();
+      showToast('현재 공문이 브라우저 문서함에 저장되었습니다.');
+    }
+
+    function openDocBoxModal() {
+      renderSavedDocsList();
+      document.getElementById('docbox-modal').classList.add('open');
+    }
+
+    function closeDocBoxModal() {
+      document.getElementById('docbox-modal').classList.remove('open');
+    }
+
+    function openPathGuideModal() {
+      document.getElementById('pathguide-modal').classList.add('open');
+    }
+
+    function closePathGuideModal() {
+      document.getElementById('pathguide-modal').classList.remove('open');
+    }
+
+    function exportDocBoxBackup() {
+      const backupPayload = {
+        exportedAt: new Date().toISOString(),
+        app: 'NHIU_DC_OfficialDoc_Backup',
+        data: APP_DATA
+      };
+      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `대전충남본부_공문문서함_백업_${getTodayIso()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('문서함 및 상용구 백업 파일(.json)이 다운로드 폴더에 저장되었습니다.');
+    }
+
+    function importDocBoxBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const incoming = parsed.data ? parsed.data : parsed;
+          if (incoming.savedDocs || incoming.current) {
+            APP_DATA.customTitlePresets = incoming.customTitlePresets || APP_DATA.customTitlePresets;
+            APP_DATA.customRecipientPresets = incoming.customRecipientPresets || APP_DATA.customRecipientPresets;
+            APP_DATA.savedDocs = incoming.savedDocs || APP_DATA.savedDocs;
+            if (incoming.current) {
+              APP_DATA.current = Object.assign(createDefaultDocState(), incoming.current);
+            }
+            persistAppData();
+            populateRecipientPresetsSelect();
+            renderCustomRecipientChips();
+            populateTitlePresetsSelect();
+            renderCustomTitleChips();
+            applyStateToForm(APP_DATA.current);
+            renderMeetingDatesEditor();
+            renderMiniTableEditor();
+            updateTableTemplateButtonsUI(APP_DATA.current.tableTemplateType || 'appoint');
+            updateExtraBodyPositionUI(APP_DATA.current.extraBodyPosition || 'below_table');
+            renderPreview();
+            updateSavedDocCount();
+            renderSavedDocsList();
+            showToast('백업 파일에서 문서함과 상용구를 성공적으로 복원했습니다.');
+          } else {
+            showToast('올바른 공문서함 백업 파일이 아닙니다.');
+          }
+        } catch (err) {
+          showToast('백업 파일을 읽는 중 오류가 발생했습니다.');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+      event.target.value = '';
+    }
+
+    function renderSavedDocsList() {
+      const wrap = document.getElementById('saved-doc-list');
+      if (!APP_DATA.savedDocs.length) {
+        wrap.innerHTML = `<div style="text-align:center; padding:32px 12px; color:var(--text-muted);">저장된 공문서가 없습니다. [+ 현재 공문 문서함에 저장] 버튼을 눌러 보관해 보세요.</div>`;
+        return;
+      }
+      wrap.innerHTML = APP_DATA.savedDocs.map((doc, idx) => `
+        <div class="saved-doc-item">
+          <div style="min-width:0;">
+            <div style="font-size:12px; font-weight:700; color:var(--primary);">${escapeHtmlText(doc.docNumber)} · <span style="color:var(--text-muted); font-weight:400;">${escapeHtmlText(doc.savedAt)}</span></div>
+            <div style="font-size:14px; font-weight:700; color:var(--text-main); margin:2px 0;">${escapeHtmlText(doc.subject)}</div>
+            <div style="font-size:12px; color:var(--text-sub);">수신: ${escapeHtmlText(doc.recipient)}</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button type="button" class="btn btn-soft-blue btn-sm" onclick="loadSavedDoc(${idx})">불러오기</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteSavedDoc(${idx})">삭제</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadSavedDoc(idx) {
+      const doc = APP_DATA.savedDocs[idx];
+      if (!doc) return;
+      APP_DATA.current = Object.assign(createDefaultDocState(), JSON.parse(JSON.stringify(doc.data)));
+      persistAppData();
+      applyStateToForm(APP_DATA.current);
+      renderMeetingDatesEditor();
+      renderMiniTableEditor();
+      updateTableTemplateButtonsUI(APP_DATA.current.tableTemplateType || 'appoint');
+      updateExtraBodyPositionUI(APP_DATA.current.extraBodyPosition || 'below_table');
+      renderPreview();
+      closeDocBoxModal();
+      showToast(`'${doc.subject}' 공문을 불러왔습니다.`);
+    }
+
+    function deleteSavedDoc(idx) {
+      APP_DATA.savedDocs.splice(idx, 1);
+      persistAppData();
+      updateSavedDocCount();
+      renderSavedDocsList();
+      showToast('저장된 문서를 삭제했습니다.');
+    }
+
+    function resetCurrentDocument() {
+      const keep = APP_DATA.current;
+      const fresh = createDefaultDocState();
+      fresh.orgKo = keep.orgKo;
+      fresh.logoDataUrl = keep.logoDataUrl;
+      fresh.senderTitle = keep.senderTitle;
+      fresh.showSeal = keep.showSeal;
+      fresh.sealDataUrl = keep.sealDataUrl;
+      fresh.app1Role = keep.app1Role;
+      fresh.app1Name = keep.app1Name;
+      fresh.app2Role = keep.app2Role;
+      fresh.app2Name = keep.app2Name;
+      fresh.app3Role = keep.app3Role;
+      fresh.app3Name = keep.app3Name;
+      fresh.docPrefix = keep.docPrefix;
+      fresh.docYear = keep.docYear;
+      fresh.docSeq = keep.docSeq;
+      fresh.autoIncrement = keep.autoIncrement;
+      fresh.zip = keep.zip;
+      fresh.homepage = keep.homepage;
+      fresh.phone = keep.phone;
+      fresh.fax = keep.fax;
+
+      APP_DATA.current = fresh;
+      persistAppData();
+      applyStateToForm(APP_DATA.current);
+      renderMeetingDatesEditor();
+      renderMiniTableEditor();
+      updateTableTemplateButtonsUI('appoint');
+      updateExtraBodyPositionUI('below_table');
+      renderPreview();
+      showToast('결재라인과 시행번호를 유지한 채 새 공문 양식으로 초기화했습니다.');
+    }
+
+    /* ==========================================================================
+       13. 모바일 뷰 전환 및 유틸리티
+       ========================================================================== */
+    function switchMobileView(view) {
+      const editorPane = document.getElementById('editor-pane');
+      const previewPane = document.getElementById('preview-pane');
+      const tabEdit = document.getElementById('tab-edit-btn');
+      const tabPreview = document.getElementById('tab-preview-btn');
+
+      if (view === 'preview') {
+        editorPane.classList.add('mobile-hidden');
+        previewPane.classList.remove('mobile-hidden');
+        tabEdit.classList.remove('active');
+        tabPreview.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        previewPane.classList.add('mobile-hidden');
+        editorPane.classList.remove('mobile-hidden');
+        tabPreview.classList.remove('active');
+        tabEdit.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 2800);
+    }
+
+    function escapeHtmlText(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function escapeHtmlAttr(str) {
+      return escapeHtmlText(str).replace(/"/g, '&quot;');
+    }
+  </script>
+
+  <!-- 공문 발송대장 등록 & 커뮤니티 동시 게시 모달 -->
+  <div id="central-issue-modal" class="central-modal-backdrop" onclick="if(event.target===this) closeIssueModal()">
+    <div class="central-modal-card" style="max-width:560px;">
+      <div class="central-modal-head">
+        <div>
+          <strong style="font-size:15px;">🏛️ 공문 발송대장 등록 및 커뮤니티 시행 게시</strong>
+          <div style="font-size:11px; color:#94a3b8; margin-top:2px;">Google Sheets [공문_발송대장] 기록 및 조합원 커뮤니티 자동 게시</div>
+        </div>
+        <button type="button" onclick="closeIssueModal()" style="background:none; border:none; color:#cbd5e1; font-size:20px; cursor:pointer;">✕</button>
+      </div>
+      <div class="central-modal-body" style="display:flex; flex-direction:column; gap:12px;">
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; font-size:12.5px;">
+          <div><strong>문서번호(예정):</strong> <span id="issue-preview-docno" style="color:#4f46e5; font-weight:800;">-</span></div>
+          <div style="margin-top:4px;"><strong>수신:</strong> <span id="issue-preview-recip">-</span></div>
+          <div style="margin-top:4px;"><strong>제목:</strong> <span id="issue-preview-subject">-</span></div>
+        </div>
+
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; cursor:pointer;">
+          <input type="checkbox" id="issue-auto-reserve" checked />
+          <span>서버 중앙 채번(중복방지 Lock)으로 최신 일련번호 자동 확정</span>
+        </label>
+
+        <div style="border-top:1px solid #e2e8f0; padding-top:10px;">
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:#047857; cursor:pointer;">
+            <input type="checkbox" id="issue-publish-band" checked onchange="toggleIssueBandOptions()" />
+            <span>조합원 커뮤니티 [알립니다] 게시판에도 공문 시행 안내 동시 게시</span>
+          </label>
+          <div id="issue-band-options" style="margin-top:10px; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div>
+              <label style="display:block; font-size:11.5px; font-weight:700; color:#475569; margin-bottom:4px;">1단계 카테고리</label>
+              <select id="issue-band-step1" style="width:100%; padding:7px 9px; border:1px solid #cbd5e1; border-radius:7px; font-size:12.5px;">
+                <option value="본부공지">본부공지</option>
+                <option value="회의안내">회의안내</option>
+                <option value="투쟁속보">투쟁속보</option>
+                <option value="교육행사">교육행사</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block; font-size:11.5px; font-weight:700; color:#475569; margin-bottom:4px;">2단계 세부라벨</label>
+              <input type="text" id="issue-band-step2" value="공문시행" style="width:100%; padding:7px 9px; border:1px solid #cbd5e1; border-radius:7px; font-size:12.5px;" />
+            </div>
+            <div style="grid-column:1 / -1;">
+              <label style="display:block; font-size:11.5px; font-weight:700; color:#475569; margin-bottom:4px;">작성자(기안자)</label>
+              <input type="text" id="issue-author-name" placeholder="예: 사무국장 김민수" style="width:100%; padding:7px 9px; border:1px solid #cbd5e1; border-radius:7px; font-size:12.5px;" />
+            </div>
+            <div style="grid-column:1 / -1;">
+              <label style="display:block; font-size:11.5px; font-weight:700; color:#475569; margin-bottom:4px;">커뮤니티 추가 안내 메모 (선택)</label>
+              <textarea id="issue-band-extra" rows="2" placeholder="예: 각 지부 게시판 게시 및 조합원 공유 바랍니다." style="width:100%; padding:7px 9px; border:1px solid #cbd5e1; border-radius:7px; font-size:12.5px;"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:8px; border-top:1px solid #e2e8f0;">
+          <button type="button" class="btn btn-dark-outline" style="color:#334155; border-color:#cbd5e1; background:#f8fafc;" onclick="closeIssueModal()">취소</button>
+          <button type="button" id="issue-submit-btn" class="btn btn-indigo" onclick="submitIssueOfficialDoc()">등록 및 시행 확정</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 공문 발송대장 조회 & 중앙 URL 설정 모달 -->
+  <div id="central-ledger-modal" class="central-modal-backdrop" onclick="if(event.target===this) closeLedgerModal()">
+    <div class="central-modal-card">
+      <div class="central-modal-head">
+        <div>
+          <strong style="font-size:15px;">📒 중앙 공문 발송대장 (Google Sheets 연동)</strong>
+          <div style="font-size:11px; color:#94a3b8; margin-top:2px;">시행된 공문 이력 조회 · 양식 불러오기 · 중앙 웹앱 URL 관리</div>
+        </div>
+        <button type="button" onclick="closeLedgerModal()" style="background:none; border:none; color:#cbd5e1; font-size:20px; cursor:pointer;">✕</button>
+      </div>
+      <div class="central-modal-body" style="display:flex; flex-direction:column; gap:14px;">
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px;">
+          <div style="font-size:12px; font-weight:800; color:#1e293b; margin-bottom:6px;">☁️ 중앙 통합 Google Apps Script Web App URL</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input type="text" id="central-webapp-url-input" placeholder="https://script.google.com/macros/s/.../exec"
+              style="flex:1; min-width:240px; padding:7px 10px; border:1px solid #cbd5e1; border-radius:7px; font-size:12px; font-family:monospace;" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveCentralWebAppUrl()">URL 저장</button>
+            <button type="button" class="btn btn-emerald btn-sm" onclick="loadCentralLedger()">🔄 새로고침</button>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label style="font-size:12px; font-weight:700;">조회 연도:</label>
+            <input type="text" id="ledger-year-filter" style="width:84px; padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;" onchange="loadCentralLedger()" />
+          </div>
+          <span id="ledger-count-label" style="font-size:12px; font-weight:700; color:#475569;">총 0건</span>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th style="width:130px;">시행번호</th>
+                <th style="width:88px;">시행일자</th>
+                <th>제목 / 수신</th>
+                <th style="width:70px;">작성자</th>
+                <th style="width:65px;">커뮤니티</th>
+                <th style="width:110px;">관리</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-table-body">
+              <tr><td colspan="6" style="text-align:center; padding:24px; color:#64748b;">발송대장을 불러오는 중입니다...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       14. 4시스템 통합 연동 · 중앙 시트 채번 · 공문 발송대장 · 핸드오프 수신 모듈
+       ========================================================================== */
+    const CENTRAL_WEBAPP_URL_KEY = 'nhis_dc_central_webapp_url_v1';
+    const SYSTEM_LINKS_KEY = 'nhis_dc_system_links_v1';
+    const DOCGEN_HANDOFF_KEY = 'nhis_dc_docgen_handoff_v1';
+    const DEFAULT_CENTRAL_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbx1ciEmpkNtpe1immcgbHHD2oXUyo9YL1bV69ObbtswEeW-ed3dcPuiuGsKSs60-eYi/exec';
+    const DEFAULT_SYSTEM_LINKS = {
+      system: '1system.html',
+      community: '2community.html',
+      attendance: '3attendance.html',
+      docgen: '4docgen.html'
+    };
+    let CACHED_LEDGER_LIST = [];
+
+    function getCentralWebAppUrl() {
+      const saved = (localStorage.getItem(CENTRAL_WEBAPP_URL_KEY) || '').trim();
+      return saved || DEFAULT_CENTRAL_WEBAPP_URL;
+    }
+
+    function getSystemLinks() {
+      try {
+        const raw = localStorage.getItem(SYSTEM_LINKS_KEY);
+        if (raw) return Object.assign({}, DEFAULT_SYSTEM_LINKS, JSON.parse(raw));
+      } catch (e) {}
+      return Object.assign({}, DEFAULT_SYSTEM_LINKS);
+    }
+
+    function navigateToSystem(targetKey, queryParams = '') {
+      const links = getSystemLinks();
+      const base = links[targetKey] || DEFAULT_SYSTEM_LINKS[targetKey];
+      if (!base) return;
+      const url = queryParams ? `${base}${base.includes('?') ? '&' : '?'}${queryParams}` : base;
+      window.location.href = url;
+    }
+
+    function updateCentralCloudBadge(ok, text) {
+      const el = document.getElementById('central-cloud-badge');
+      if (!el) return;
+      el.classList.toggle('offline', !ok);
+      el.textContent = text || (ok ? '● 구글 시트 중앙연동 활성' : '● 오프라인 / 로컬 작성 모드');
+    }
+
+    async function reserveCentralDocNumber(silent = false) {
+      const url = getCentralWebAppUrl();
+      if (!url || !navigator.onLine) {
+        updateCentralCloudBadge(false);
+        if (!silent) showToast('오프라인 상태입니다. 로컬 일련번호를 사용해 주세요.');
+        return null;
+      }
+      const year = (document.getElementById('in-doc-year')?.value || String(new Date().getFullYear())).trim();
+      const prefix = (document.getElementById('in-doc-prefix')?.value || '대전충남본부').trim();
+      try {
+        const res = await fetch(`${url}?action=reserve_doc_number&year=${encodeURIComponent(year)}&prefix=${encodeURIComponent(prefix)}`);
+        const json = await res.json();
+        if (json && json.ok && json.data) {
+          APP_DATA.current.docYear = json.data.year;
+          APP_DATA.current.docSeq = json.data.seqPadded;
+          const seqInput = document.getElementById('in-doc-seq');
+          if (seqInput) seqInput.value = json.data.seqPadded;
+          persistAppData();
+          renderPreview();
+          updateCentralCloudBadge(true, `● 중앙 채번 연동 (${json.data.fullDocNo})`);
+          if (!silent) showToast(`중앙 발송대장 기준 다음 번호 [${json.data.fullDocNo}]로 채번되었습니다.`);
+          return json.data;
+        }
+      } catch (e) {
+        updateCentralCloudBadge(false);
+        if (!silent) showToast('중앙 채번 서버 연결에 실패했습니다.');
+      }
+      return null;
+    }
+
+    function toggleIssueBandOptions() {
+      const chk = document.getElementById('issue-publish-band');
+      const box = document.getElementById('issue-band-options');
+      if (box) box.style.display = (chk && chk.checked) ? 'grid' : 'none';
+    }
+
+    function openIssueModal() {
+      const st = APP_DATA.current;
+      const prefix = st.docPrefix || '대전충남본부';
+      const year = st.docYear || String(new Date().getFullYear());
+      const seq = st.docSeq || '001';
+      document.getElementById('issue-preview-docno').textContent = `${prefix}-${year}-${seq}`;
+      document.getElementById('issue-preview-recip').textContent = st.recipientText || '(수신자 미입력)';
+      document.getElementById('issue-preview-subject').textContent = st.subject || '(제목 미입력)';
+      const authorEl = document.getElementById('issue-author-name');
+      if (authorEl && !authorEl.value) {
+        authorEl.value = st.app1Name ? `${st.app1Title || '담당'} ${st.app1Name}` : '대전충남본부';
+      }
+      toggleIssueBandOptions();
+      document.getElementById('central-issue-modal').classList.add('open');
+    }
+
+    function closeIssueModal() {
+      document.getElementById('central-issue-modal').classList.remove('open');
+    }
+
+    async function submitIssueOfficialDoc() {
+      const url = getCentralWebAppUrl();
+      if (!url || !navigator.onLine) {
+        showToast('오프라인 상태에서는 발송대장 등록이 불가합니다.');
+        return;
+      }
+      const btn = document.getElementById('issue-submit-btn');
+      btn.disabled = true;
+      btn.textContent = '등록 및 시행 처리 중...';
+
+      try {
+        const st = Object.assign({}, APP_DATA.current);
+        const plainSummary = [
+          st.greeting || '',
+          st.useMeetingInfo ? `• 일시: ${(st.meetingDates || []).map(d => `${d.date} ${d.startTime || ''}`).join(', ')}\n• 장소: ${st.mtgPlace || ''}\n• 대상: ${st.mtgTarget || ''}` : '',
+          st.extraBody || ''
+        ].filter(Boolean).join('\n\n').slice(0, 1500);
+
+        const payload = {
+          action: 'issue_official_doc',
+          doc: Object.assign({}, st, { plainTextSummary: plainSummary }),
+          autoReserve: Boolean(document.getElementById('issue-auto-reserve').checked),
+          publishToBand: Boolean(document.getElementById('issue-publish-band').checked),
+          bandStep1: document.getElementById('issue-band-step1').value,
+          bandStep2: document.getElementById('issue-band-step2').value.trim() || '공문시행',
+          bandExtraText: document.getElementById('issue-band-extra').value.trim(),
+          authorName: document.getElementById('issue-author-name').value.trim() || '대전충남본부'
+        };
+
+        const res = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (!json || !json.ok || !json.data) {
+          throw new Error((json && json.error) || '서버 응답 오류');
+        }
+
+        const confirmed = json.data.doc;
+        APP_DATA.current.docYear = confirmed.docYear;
+        APP_DATA.current.docSeq = confirmed.docSeq;
+        const seqInput = document.getElementById('in-doc-seq');
+        if (seqInput) seqInput.value = confirmed.docSeq;
+        persistAppData();
+        renderPreview();
+        if (typeof saveCurrentDocToBox === 'function') {
+          try { saveCurrentDocToBox(); } catch (e) {}
+        }
+
+        closeIssueModal();
+        updateCentralCloudBadge(true, `● 시행 확정 (${confirmed.fullDocNo})`);
+        showToast(
+          payload.publishToBand
+            ? `[${confirmed.fullDocNo}] 발송대장 등록 및 커뮤니티 게시가 완료되었습니다!`
+            : `[${confirmed.fullDocNo}] 중앙 발송대장에 등록되었습니다.`
+        );
+      } catch (err) {
+        showToast('등록 실패: ' + (err && err.message ? err.message : '네트워크 오류'));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '등록 및 시행 확정';
+      }
+    }
+
+    function openLedgerModal() {
+      document.getElementById('central-webapp-url-input').value = getCentralWebAppUrl();
+      const yearEl = document.getElementById('ledger-year-filter');
+      if (yearEl && !yearEl.value) yearEl.value = String(new Date().getFullYear());
+      document.getElementById('central-ledger-modal').classList.add('open');
+      loadCentralLedger();
+    }
+
+    function closeLedgerModal() {
+      document.getElementById('central-ledger-modal').classList.remove('open');
+    }
+
+    function saveCentralWebAppUrl() {
+      const val = document.getElementById('central-webapp-url-input').value.trim();
+      localStorage.setItem(CENTRAL_WEBAPP_URL_KEY, val);
+      showToast('중앙 Web App URL이 저장되었습니다.');
+      loadCentralLedger();
+    }
+
+    async function loadCentralLedger() {
+      const tbody = document.getElementById('ledger-table-body');
+      const countEl = document.getElementById('ledger-count-label');
+      const url = getCentralWebAppUrl();
+      const year = (document.getElementById('ledger-year-filter')?.value || '').trim();
+      if (!url || !navigator.onLine) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px; color:#b45309;">오프라인 상태이거나 중앙 Web App URL이 설정되지 않았습니다.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px; color:#64748b;">발송대장 조회 중...</td></tr>';
+      try {
+        const res = await fetch(`${url}?action=get_doc_ledger&year=${encodeURIComponent(year)}`);
+        const json = await res.json();
+        if (!json || !json.ok) throw new Error('조회 실패');
+        CACHED_LEDGER_LIST = Array.isArray(json.ledger) ? json.ledger : [];
+        countEl.textContent = `총 ${CACHED_LEDGER_LIST.length}건`;
+        updateCentralCloudBadge(true, `● 시트 연동됨 (대장 ${CACHED_LEDGER_LIST.length}건)`);
+
+        if (CACHED_LEDGER_LIST.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:#64748b;">등록된 공문 발송 이력이 없습니다.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = CACHED_LEDGER_LIST.map((d, idx) => `
+          <tr>
+            <td style="font-weight:800; color:#4f46e5; text-align:center;">${escapeHtmlText(d.fullDocNo || '-')}</td>
+            <td style="text-align:center;">${escapeHtmlText(d.docDate || '-')}</td>
+            <td>
+              <div style="font-weight:700; color:#0f172a;">${escapeHtmlText(d.subject || '(제목 없음)')}</div>
+              <div style="font-size:11px; color:#64748b;">수신: ${escapeHtmlText(d.recipientText || '-')}</div>
+            </td>
+            <td style="text-align:center;">${escapeHtmlText(d.authorName || '-')}</td>
+            <td style="text-align:center;">${d.publishedToBand ? '<span style="color:#059669; font-weight:700;">게시됨</span>' : '<span style="color:#94a3b8;">미게시</span>'}</td>
+            <td style="text-align:center;">
+              <button type="button" class="btn btn-soft-blue btn-sm" onclick="loadLedgerToEditor(${idx})">불러오기</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteLedgerItem('${escapeHtmlAttr(d.id)}')">삭제</button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        updateCentralCloudBadge(false);
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px; color:#dc2626;">발송대장을 불러오지 못했습니다. Web App 배포 상태를 확인해 주세요.</td></tr>';
+      }
+    }
+
+    function loadLedgerToEditor(idx) {
+      const d = CACHED_LEDGER_LIST[idx];
+      if (!d) return;
+      APP_DATA.current = Object.assign({}, APP_DATA.current, d);
+      persistAppData();
+      applyStateToForm(APP_DATA.current);
+      renderMeetingDatesEditor();
+      renderMiniTableEditor();
+      renderPreview();
+      closeLedgerModal();
+      showToast(`[${d.fullDocNo}] 공문 양식을 편집기로 불러왔습니다.`);
+    }
+
+    async function deleteLedgerItem(docId) {
+      if (!confirm('발송대장에서 이 공문 기록을 삭제하시겠습니까?')) return;
+      const url = getCentralWebAppUrl();
+      const year = (document.getElementById('ledger-year-filter')?.value || '').trim();
+      try {
+        await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'delete_doc_ledger', docId, year })
+        });
+        showToast('발송대장 기록이 삭제되었습니다.');
+        loadCentralLedger();
+      } catch (e) {
+        showToast('삭제 요청 중 오류가 발생했습니다.');
+      }
+    }
+
+    function consumeSystemDocgenHandoff() {
+      try {
+        const raw = localStorage.getItem(DOCGEN_HANDOFF_KEY);
+        if (!raw) return;
+        const payload = JSON.parse(raw);
+        localStorage.removeItem(DOCGEN_HANDOFF_KEY);
+        if (!payload || typeof payload !== 'object') return;
+
+        if (payload.subject) APP_DATA.current.subject = payload.subject;
+        if (payload.docDate) APP_DATA.current.docDate = payload.docDate;
+        if (typeof payload.useMeetingInfo === 'boolean') APP_DATA.current.useMeetingInfo = payload.useMeetingInfo;
+        if (Array.isArray(payload.meetingDates) && payload.meetingDates.length > 0) {
+          APP_DATA.current.meetingDates = payload.meetingDates;
+        }
+        if (payload.mtgPlace) APP_DATA.current.mtgPlace = payload.mtgPlace;
+        if (payload.mtgTarget) APP_DATA.current.mtgTarget = payload.mtgTarget;
+        if (payload.extraBody) APP_DATA.current.extraBody = payload.extraBody;
+
+        persistAppData();
+        applyStateToForm(APP_DATA.current);
+        renderMeetingDatesEditor();
+        renderMiniTableEditor();
+        renderPreview();
+        showToast('통합운영시스템에서 전달된 내용으로 공문 초안을 자동 작성했습니다.');
+      } catch (e) {}
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      consumeSystemDocgenHandoff();
+      if (navigator.onLine) {
+        updateCentralCloudBadge(true, '● 구글 시트 중앙연동 활성');
+      } else {
+        updateCentralCloudBadge(false);
+      }
+    });
+  </script>
+</body>
+</html>

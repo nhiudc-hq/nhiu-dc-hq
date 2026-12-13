@@ -1,0 +1,2895 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>건보노조 대충본부 통합운영시스템</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', '"Inter"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @media (max-width: 768px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col pb-20 lg:pb-0">
+
+  <!-- 최상단 헤더 -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-blue-600 text-white flex flex-col items-center justify-center font-extrabold text-[11px] sm:text-xs leading-tight tracking-wider shrink-0 shadow-sm">
+          <span>건보노조</span>
+          <span>대충본부</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight truncate">
+              통합운영시스템
+            </h1>
+          </div>
+          <p class="text-[11px] text-slate-400 truncate">
+            활동보고 · 토론 · 건의 · Q&amp;A · 일정
+          </p>
+        </div>
+      </div>
+
+      <!-- 상단 유틸리티 & 시스템 간 이동 버튼 -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- 다른 시스템 바로가기 -->
+        <button type="button" onclick="navigateToSystem('community')"
+          class="inline-flex items-center gap-1 px-2.5 py-2 sm:py-1.5 text-xs font-bold bg-emerald-700/80 hover:bg-emerald-600 text-white border border-emerald-600/60 rounded-xl transition" title="조합원 커뮤니티로 이동">
+          <i data-lucide="users" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">커뮤니티</span>
+        </button>
+
+        <button type="button" onclick="navigateToSystem('attendance')"
+          class="inline-flex items-center gap-1 px-2.5 py-2 sm:py-1.5 text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl transition" title="QR 전자서명부 및 여비정산으로 이동">
+          <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">전자서명부·여비</span>
+        </button>
+
+        <button type="button" onclick="navigateToSystem('docgen')"
+          class="inline-flex items-center gap-1 px-2.5 py-2 sm:py-1.5 text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl transition" title="공문서 자동작성기로 이동">
+          <i data-lucide="file-signature" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">공문작성</span>
+        </button>
+
+        <!-- 클라우드 동기화 -->
+        <button type="button" id="cloud-pull-btn" onclick="syncSystemFromCloud(true)"
+          class="inline-flex items-center gap-1 px-2.5 py-2 sm:py-1.5 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl transition" title="구글 시트와 동기화">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span class="hidden lg:inline">동기화</span>
+        </button>
+
+        <!-- 전체 알림 벨 -->
+        <div class="relative">
+          <button type="button" onclick="toggleNotifDropdown()"
+            class="relative inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 rounded-xl transition">
+            <i data-lucide="bell" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-400"></i>
+            <span class="hidden sm:inline">알림</span>
+            <span id="notif-unread-badge"
+              class="hidden px-1.5 py-0.2 text-[10px] font-extrabold rounded-full bg-rose-500 text-white">
+              0
+            </span>
+          </button>
+
+          <div id="notif-dropdown"
+            class="hidden fixed sm:absolute inset-x-3 sm:inset-x-auto sm:right-0 top-14 sm:top-auto sm:mt-2 sm:w-96 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 z-50 overflow-hidden">
+            <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+              <span class="text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="bell-ring" class="w-4 h-4 text-amber-400"></i>
+                시스템 알림함
+              </span>
+              <button type="button" onclick="markAllNotifsRead()" class="text-[11px] text-slate-300 hover:text-white underline">
+                모두 읽음
+              </button>
+            </div>
+            <div id="notif-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100"></div>
+          </div>
+        </div>
+
+        <button type="button" id="drive-sync-btn" onclick="openDriveHubModal()"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-300 border border-slate-600 rounded-xl transition shadow-xs">
+          <i data-lucide="settings" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+          <span class="hidden sm:inline">연동·설정</span>
+        </button>
+
+        <button type="button" onclick="exportToCSV()"
+          class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl transition">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span>CSV</span>
+        </button>
+
+        <button type="button" onclick="exportBackupJSON()"
+          class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl transition">
+          <i data-lucide="download" class="w-3.5 h-3.5 text-blue-400"></i>
+          <span>백업</span>
+        </button>
+
+        <label class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl transition cursor-pointer">
+          <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span>복원</span>
+          <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+
+    <!-- 5대 메인 메뉴 바 + 접속자 알림 식별 바 -->
+    <div class="bg-slate-950/80 border-t border-slate-800">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex flex-col md:flex-row md:items-center justify-between gap-2">
+        <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" onclick="switchMainMenu('report')" id="menu-btn-report"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-xs transition shrink-0">
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+            <span>1. 활동보고</span>
+            <span id="badge-menu-report" class="px-1.5 py-0.2 text-[10px] rounded-full bg-white/20 text-white">0</span>
+          </button>
+
+          <button type="button" onclick="switchMainMenu('debate')" id="menu-btn-debate"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition shrink-0">
+            <i data-lucide="messages-square" class="w-4 h-4"></i>
+            <span>2. 토론합시다</span>
+            <span id="badge-menu-debate" class="px-1.5 py-0.2 text-[10px] rounded-full bg-slate-700 text-slate-300">0</span>
+          </button>
+
+          <button type="button" onclick="switchMainMenu('suggestion')" id="menu-btn-suggestion"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition shrink-0">
+            <i data-lucide="lightbulb" class="w-4 h-4"></i>
+            <span>3. 건의합니다</span>
+            <span id="badge-menu-suggestion" class="px-1.5 py-0.2 text-[10px] rounded-full bg-slate-700 text-slate-300">0</span>
+          </button>
+
+          <button type="button" onclick="switchMainMenu('qna')" id="menu-btn-qna"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition shrink-0">
+            <i data-lucide="help-circle" class="w-4 h-4"></i>
+            <span>4. Q&amp;A</span>
+            <span id="badge-menu-qna" class="px-1.5 py-0.2 text-[10px] rounded-full bg-slate-700 text-slate-300">0</span>
+          </button>
+
+          <button type="button" onclick="switchMainMenu('schedule')" id="menu-btn-schedule"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition shrink-0">
+            <i data-lucide="calendar-days" class="w-4 h-4 text-emerald-400"></i>
+            <span>5. 일정·캘린더</span>
+            <span id="badge-menu-schedule" class="px-1.5 py-0.2 text-[10px] rounded-full bg-slate-700 text-slate-300">0</span>
+          </button>
+        </nav>
+
+        <!-- 현재 접속자 식별자 + 모바일 단축 버튼 -->
+        <div class="flex items-center justify-between md:justify-end gap-2 text-xs">
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400 shrink-0">접속자명:</span>
+            <input type="text" id="current-user-name" onchange="saveCurrentUserName(this.value)"
+              placeholder="이름 입력"
+              class="w-28 sm:w-36 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs focus:outline-none focus:ring-1 focus:ring-blue-400" />
+          </div>
+          <div class="flex xl:hidden items-center gap-1">
+            <button type="button" onclick="exportToCSV()" class="px-2 py-1 rounded-lg bg-slate-800 text-emerald-400 border border-slate-700 font-bold text-[11px]">CSV</button>
+            <button type="button" onclick="exportBackupJSON()" class="px-2 py-1 rounded-lg bg-slate-800 text-blue-400 border border-slate-700 font-bold text-[11px]">백업</button>
+            <label class="px-2 py-1 rounded-lg bg-slate-800 text-amber-400 border border-slate-700 font-bold text-[11px] cursor-pointer">
+              복원
+              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== [섹션 1] 활동보고 ==================== -->
+  <div id="view-report" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
+    <!-- 요약 통계 카드 -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 no-print">
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-xs">
+        <p class="text-[11px] sm:text-xs font-medium text-slate-500">누적 전체 보고서</p>
+        <p id="stat-total" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0건</p>
+        <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">동일 양식 통합 축적</p>
+      </div>
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-xs">
+        <p class="text-[11px] sm:text-xs font-medium text-blue-600">본부 자체 행사·회의</p>
+        <p id="stat-internal" class="text-xl sm:text-2xl font-extrabold text-blue-700 mt-1">0건</p>
+        <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate">상집·운영위·교육·대동제·순방</p>
+      </div>
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-xs">
+        <p class="text-[11px] sm:text-xs font-medium text-emerald-600">사측협의</p>
+        <p id="stat-negotiation" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">0건</p>
+        <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate">노사협의회·실무협의·간담회</p>
+      </div>
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-xs">
+        <p class="text-[11px] sm:text-xs font-medium text-amber-600">후속조치 진행 / 미결</p>
+        <p id="stat-pending" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">0건</p>
+        <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">지속 관리 및 재협의 대상</p>
+      </div>
+    </section>
+
+    <!-- 모바일/태블릿 전용 빠른 이동 바 -->
+    <div class="lg:hidden grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs no-print">
+      <button type="button" onclick="scrollToSection('report-form-section')"
+        class="py-2 text-xs font-bold rounded-xl bg-blue-50 text-blue-800 border border-blue-200">
+        ✏️ 보고서 작성하기
+      </button>
+      <button type="button" onclick="scrollToSection('report-archive-section')"
+        class="py-2 text-xs font-bold rounded-xl bg-slate-100 text-slate-800">
+        📋 누적 보고서 목록 보기
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+      <!-- 좌측: 통합 보고서 작성 폼 (5 cols) -->
+      <section id="report-form-section" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden no-print">
+        <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-slate-900 text-white flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="file-plus-2" class="w-4 h-4 text-blue-400"></i>
+            <h2 id="form-mode-title" class="font-bold text-sm sm:text-base">보고서 작성</h2>
+          </div>
+          <button type="button" onclick="resetForm()" class="text-xs text-slate-300 hover:text-white underline">
+            초기화
+          </button>
+        </div>
+
+        <form id="report-form" onsubmit="handleReportSubmit(event)" class="p-4 sm:p-5 space-y-4">
+          <input type="hidden" id="edit-report-id" value="" />
+
+          <!-- 1. 보고서 대분류 선택 -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+              1. 활동 구분 선택 <span class="text-rose-500">*</span>
+            </label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" id="btn-cat-internal" onclick="selectCategory('internal')"
+                class="p-3 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-900 text-left transition flex flex-col gap-0.5">
+                <span class="text-xs sm:text-sm font-extrabold flex items-center justify-between">
+                  본부 자체 행사·회의
+                  <i data-lucide="users" class="w-4 h-4 text-blue-600"></i>
+                </span>
+                <span class="text-[11px] text-slate-500">상집·운영위·교육·순방 등</span>
+              </button>
+
+              <button type="button" id="btn-cat-negotiation" onclick="selectCategory('negotiation')"
+                class="p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-slate-300 text-left transition flex flex-col gap-0.5">
+                <span class="text-xs sm:text-sm font-extrabold flex items-center justify-between">
+                  사측협의
+                  <i data-lucide="handshake" class="w-4 h-4 text-slate-400"></i>
+                </span>
+                <span class="text-[11px] text-slate-500">노사협의회, 실무협의, 간담회 등</span>
+              </button>
+            </div>
+            <input type="hidden" id="report-category" value="internal" />
+          </div>
+
+          <!-- 2. 세부 유형 선택 및 직접 입력 -->
+          <div>
+            <label for="report-subtype" class="block text-xs font-bold text-slate-700 mb-1">
+              2. 세부 행사/협의 유형 <span class="text-rose-500">*</span>
+            </label>
+            <div id="subtype-chips" class="flex flex-wrap gap-1.5 mb-2"></div>
+            <input type="text" id="report-subtype" required placeholder="예: 상집회의, 운영위원회, 대의원회, 노사협의회 등"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+
+          <!-- 3. 활동/협의 명칭 -->
+          <div>
+            <label for="report-title" class="block text-xs font-bold text-slate-700 mb-1">
+              3. 활동/협의 제목 <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="report-title" required placeholder="예: 2026년 제3차 본부 운영위원회 / 사측 지역본부 실무협의"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+
+          <!-- 4. 일시 및 장소 -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label for="report-date" class="block text-xs font-bold text-slate-700 mb-1">일자 <span class="text-rose-500">*</span></label>
+              <input type="date" id="report-date" required
+                class="w-full px-2.5 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label for="report-time" class="block text-xs font-bold text-slate-700 mb-1">시간</label>
+              <input type="text" id="report-time" placeholder="14:00~16:30"
+                class="w-full px-2.5 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label for="report-location" class="block text-xs font-bold text-slate-700 mb-1">장소</label>
+              <input type="text" id="report-location" placeholder="지역본부 대회의실"
+                class="w-full px-2.5 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+
+          <!-- 5. 작성자 및 참석 대상 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="report-author" class="block text-xs font-bold text-slate-700 mb-1">작성자 (직책·성명) <span class="text-rose-500">*</span></label>
+              <input type="text" id="report-author" required placeholder="예: 사무국장 홍길동"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label id="label-attendees" for="report-attendees" class="block text-xs font-bold text-slate-700 mb-1">참석자 / 참석 대상</label>
+              <input type="text" id="report-attendees" placeholder="예: 상집간부 및 운영위원 18명"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+
+          <!-- 6. 주요 안건 및 논의/협의 내용 -->
+          <div>
+            <label id="label-agenda" for="report-agenda" class="block text-xs font-bold text-slate-700 mb-1">
+              주요 안건 및 논의 사항 <span class="text-rose-500">*</span>
+            </label>
+            <textarea id="report-agenda" rows="3" required placeholder="상정 안건, 주요 발제 및 쟁점 사항을 입력하세요."
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+
+          <!-- 7. 결과 / 의결 / 합의사항 -->
+          <div>
+            <label id="label-result" for="report-result" class="block text-xs font-bold text-slate-700 mb-1">
+              결과 및 의결/합의 사항 <span class="text-rose-500">*</span>
+            </label>
+            <textarea id="report-result" rows="3" required placeholder="의결 결과, 사측 합의/입장 차이, 현장 반응 등을 입력하세요."
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+
+          <!-- 8. 후속조치 및 향후 계획 -->
+          <div>
+            <label for="report-followup" class="block text-xs font-bold text-slate-700 mb-1">후속조치 및 향후 계획</label>
+            <textarea id="report-followup" rows="2" placeholder="공문 시행, 지부 공유, 차기 협의 일정 등 후속조치를 입력하세요."
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+
+          <!-- 9. 상태 및 태그 -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="report-status" class="block text-xs font-bold text-slate-700 mb-1">진행/이행 상태</label>
+              <select id="report-status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="완료">완료 (종결)</option>
+                <option value="후속진행중">후속조치 진행중</option>
+                <option value="미결/재협의">미결 / 재협의 필요</option>
+              </select>
+            </div>
+            <div>
+              <label for="report-tags" class="block text-xs font-bold text-slate-700 mb-1">핵심 키워드 (쉼표 구분)</label>
+              <input type="text" id="report-tags" placeholder="예: 운영위, 지부순방, 노사협의"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+
+          <!-- 대전충남본부 커뮤니티 선택적 동시 게시 옵션 -->
+          <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-2.5">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="report-publish-community" onchange="toggleReportCommunityOptions()" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+              <span class="text-xs font-extrabold text-emerald-900">대전충남본부 커뮤니티 「알립니다」에 동시 자동 게시</span>
+            </label>
+            <div id="report-community-options" class="hidden grid grid-cols-2 gap-2 pt-1">
+              <div>
+                <label for="report-comm-step1" class="block text-[11px] font-bold text-emerald-800 mb-1">커뮤니티 1단계 구분</label>
+                <select id="report-comm-step1" class="w-full px-2.5 py-1.5 text-xs border border-emerald-300 rounded-lg bg-white">
+                  <option value="본부 알림">본부 알림</option>
+                  <option value="본조 알림">본조 알림</option>
+                  <option value="본조 지침">본조 지침</option>
+                </select>
+              </div>
+              <div>
+                <label for="report-comm-step2" class="block text-[11px] font-bold text-emerald-800 mb-1">커뮤니티 2단계 구분</label>
+                <select id="report-comm-step2" class="w-full px-2.5 py-1.5 text-xs border border-emerald-300 rounded-lg bg-white">
+                  <option value="회의결과">회의결과</option>
+                  <option value="회의개최">회의개최</option>
+                  <option value="행사알림">행사알림</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" id="submit-btn"
+            class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>보고서 저장 및 본부 시트 전송</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- 우측: 축적된 보고서 아카이브 (7 cols) -->
+      <section id="report-archive-section" class="lg:col-span-7 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-xs space-y-3 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setCategoryFilter('all')" id="filter-cat-all"
+                class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-white transition">
+                전체
+              </button>
+              <button type="button" onclick="setCategoryFilter('internal')" id="filter-cat-internal"
+                class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                본부 자체 행사·회의
+              </button>
+              <button type="button" onclick="setCategoryFilter('negotiation')" id="filter-cat-negotiation"
+                class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                사측협의
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <select id="filter-subtype" onchange="renderReports()"
+                class="px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
+                <option value="all">세부유형 전체</option>
+              </select>
+              <select id="filter-status" onchange="renderReports()"
+                class="px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
+                <option value="all">상태 전체</option>
+                <option value="완료">완료</option>
+                <option value="후속진행중">후속진행중</option>
+                <option value="미결/재협의">미결/재협의</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="search-input" oninput="renderReports()"
+              placeholder="제목, 세부유형, 작성자, 안건, 결과, 키워드로 검색..."
+              class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <div id="report-list-container" class="space-y-3.5"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== [섹션 2] 토론합시다 ==================== -->
+  <div id="view-debate" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4">
+    <div class="lg:hidden grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
+      <button type="button" onclick="scrollToSection('debate-form-section')"
+        class="py-2 text-xs font-bold rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200">
+        ✏️ 토론 안건 개설
+      </button>
+      <button type="button" onclick="scrollToSection('debate-list-section')"
+        class="py-2 text-xs font-bold rounded-xl bg-slate-100 text-slate-800">
+        💬 진행 중인 토론 보기
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+      <section id="debate-form-section" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-indigo-900 text-white flex items-center gap-2">
+          <i data-lucide="messages-square" class="w-4 h-4 text-indigo-300"></i>
+          <h2 class="font-bold text-sm sm:text-base">토론 안건 개설</h2>
+        </div>
+
+        <form id="debate-form" onsubmit="handleDebateSubmit(event)" class="p-4 sm:p-5 space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">토론 그룹 선택 <span class="text-rose-500">*</span></label>
+            <div class="grid grid-cols-3 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="debate-group" value="운영위원" checked class="peer hidden" />
+                <div class="py-2 text-center rounded-xl border border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-900 font-bold text-xs transition">
+                  운영위원
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="debate-group" value="상집" class="peer hidden" />
+                <div class="py-2 text-center rounded-xl border border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-900 font-bold text-xs transition">
+                  상집
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="debate-group" value="지부장" class="peer hidden" />
+                <div class="py-2 text-center rounded-xl border border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-900 font-bold text-xs transition">
+                  지부장
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label for="debate-topic" class="block text-xs font-bold text-slate-700 mb-1">토론 주제 <span class="text-rose-500">*</span></label>
+            <input type="text" id="debate-topic" required placeholder="토론 주제를 입력하세요"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <label for="debate-proposal" class="block text-xs font-bold text-slate-700 mb-1">제안사항 <span class="text-rose-500">*</span></label>
+            <textarea id="debate-proposal" rows="3" required placeholder="구체적인 제안 내용을 입력하세요."
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            <div class="mt-2 p-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-300">
+              <label class="flex items-center justify-between cursor-pointer text-xs text-slate-600">
+                <span class="inline-flex items-center gap-1.5 font-semibold">
+                  <i data-lucide="paperclip" class="w-3.5 h-3.5 text-indigo-600"></i>
+                  <span>제안사항 첨부파일</span>
+                </span>
+                <span class="px-2 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-bold">파일 선택</span>
+                <input type="file" id="debate-file-input" onchange="handleDebateFileSelect(event)" class="hidden" />
+              </label>
+              <div id="debate-file-preview" class="hidden mt-1.5 flex items-center justify-between text-xs bg-white px-2.5 py-1 rounded border border-slate-200">
+                <span id="debate-file-name" class="truncate font-medium"></span>
+                <button type="button" onclick="clearDebateFile()" class="text-rose-600 font-bold ml-2">삭제</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="debate-pro" class="block text-xs font-bold text-emerald-700 mb-1">초기 찬성의견</label>
+              <textarea id="debate-pro" rows="2" placeholder="찬성 논거(선택)"
+                class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></textarea>
+            </div>
+            <div>
+              <label for="debate-con" class="block text-xs font-bold text-rose-700 mb-1">초기 반대의견</label>
+              <textarea id="debate-con" rows="2" placeholder="반대·우려 논거(선택)"
+                class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></textarea>
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
+            <input type="checkbox" id="debate-vote-enabled" class="w-4 h-4 rounded text-amber-600" />
+            <span class="text-xs font-bold text-amber-950">찬반투표 진행 여부 (체크 시 투표 패널 활성화)</span>
+          </label>
+
+          <button type="submit"
+            class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl transition">
+            토론 안건 등록 (전체 알림 발송)
+          </button>
+        </form>
+      </section>
+
+      <section id="debate-list-section" class="lg:col-span-7 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-2.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-bold text-slate-500 mr-1">그룹 필터:</span>
+            <button type="button" onclick="setDebateGroupFilter('all')" id="dbg-filter-all"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 text-white">전체</button>
+            <button type="button" onclick="setDebateGroupFilter('운영위원')" id="dbg-filter-운영위원"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">운영위원</button>
+            <button type="button" onclick="setDebateGroupFilter('상집')" id="dbg-filter-상집"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">상집</button>
+            <button type="button" onclick="setDebateGroupFilter('지부장')" id="dbg-filter-지부장"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">지부장</button>
+          </div>
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="debate-search-input" oninput="renderDebates()"
+              placeholder="토론 주제, 제안사항, 작성자 검색..."
+              class="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div id="debate-list-container" class="space-y-4"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== [섹션 3] 건의합니다 ==================== -->
+  <div id="view-suggestion" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4">
+    <div class="lg:hidden grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
+      <button type="button" onclick="scrollToSection('suggestion-form-section')"
+        class="py-2 text-xs font-bold rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">
+        ✏️ 건의사항 작성
+      </button>
+      <button type="button" onclick="scrollToSection('suggestion-list-section')"
+        class="py-2 text-xs font-bold rounded-xl bg-slate-100 text-slate-800">
+        📋 건의 목록 보기
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+      <section id="suggestion-form-section" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-emerald-900 text-white flex items-center gap-2">
+          <i data-lucide="lightbulb" class="w-4 h-4 text-emerald-300"></i>
+          <h2 class="font-bold text-sm sm:text-base">건의사항 작성</h2>
+        </div>
+
+        <form id="suggestion-form" onsubmit="handleSuggestionSubmit(event)" class="p-4 sm:p-5 space-y-4">
+          <div>
+            <label for="sug-category" class="block text-xs font-bold text-slate-700 mb-1">건의 구분 <span class="text-rose-500">*</span></label>
+            <select id="sug-category" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="본부운영">본부운영</option>
+              <option value="노사협의">노사협의</option>
+              <option value="지부운영">지부운영</option>
+              <option value="기타">기타</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="sug-title" class="block text-xs font-bold text-slate-700 mb-1">건의 제목 <span class="text-rose-500">*</span></label>
+            <input type="text" id="sug-title" required placeholder="건의 제목을 입력하세요"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <div>
+            <label for="sug-content" class="block text-xs font-bold text-slate-700 mb-1">건의 내용 <span class="text-rose-500">*</span></label>
+            <textarea id="sug-content" rows="4" required placeholder="현장 개선사항이나 정책·운영 건의 내용을 입력하세요."
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+          </div>
+
+          <label class="flex items-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+            <input type="checkbox" id="sug-anonymous" class="w-4 h-4 rounded text-emerald-600" />
+            <span class="text-xs font-bold text-slate-800">익명으로 게시하기 (작성자명 비공개)</span>
+          </label>
+
+          <button type="submit"
+            class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl transition">
+            건의사항 등록 (전체 알림 발송)
+          </button>
+        </form>
+      </section>
+
+      <section id="suggestion-list-section" class="lg:col-span-7 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-2.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-bold text-slate-500 mr-1">구분 필터:</span>
+            <button type="button" onclick="setSuggestionFilter('all')" id="sug-filter-all"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white">전체</button>
+            <button type="button" onclick="setSuggestionFilter('본부운영')" id="sug-filter-본부운영"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">본부운영</button>
+            <button type="button" onclick="setSuggestionFilter('노사협의')" id="sug-filter-노사협의"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">노사협의</button>
+            <button type="button" onclick="setSuggestionFilter('지부운영')" id="sug-filter-지부운영"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">지부운영</button>
+            <button type="button" onclick="setSuggestionFilter('기타')" id="sug-filter-기타"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">기타</button>
+          </div>
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="suggestion-search-input" oninput="renderSuggestions()"
+              placeholder="건의 제목, 내용, 처리결과 검색..."
+              class="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div id="suggestion-list-container" class="space-y-4"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== [섹션 4] Q&A ==================== -->
+  <div id="view-qna" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4">
+    <div class="lg:hidden grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
+      <button type="button" onclick="scrollToSection('qna-form-section')"
+        class="py-2 text-xs font-bold rounded-xl bg-amber-50 text-amber-800 border border-amber-200">
+        ✏️ 질문 등록하기
+      </button>
+      <button type="button" onclick="scrollToSection('qna-list-section')"
+        class="py-2 text-xs font-bold rounded-xl bg-slate-100 text-slate-800">
+        ❓ 질문·답변 목록 보기
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+      <section id="qna-form-section" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-amber-900 text-white flex items-center gap-2">
+          <i data-lucide="help-circle" class="w-4 h-4 text-amber-300"></i>
+          <h2 class="font-bold text-sm sm:text-base">질문 등록</h2>
+        </div>
+
+        <form id="qna-form" onsubmit="handleQnaSubmit(event)" class="p-4 sm:p-5 space-y-4">
+          <div>
+            <label for="qna-title" class="block text-xs font-bold text-slate-700 mb-1">질문 제목 <span class="text-rose-500">*</span></label>
+            <input type="text" id="qna-title" required placeholder="질문 제목을 입력하세요"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+
+          <div>
+            <label for="qna-content" class="block text-xs font-bold text-slate-700 mb-1">질문 내용 <span class="text-rose-500">*</span></label>
+            <textarea id="qna-content" rows="4" required placeholder="궁금하신 사항이나 본부 확인이 필요한 내용을 입력하세요."
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+          </div>
+
+          <label class="flex items-center gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
+            <input type="checkbox" id="qna-anonymous" class="w-4 h-4 rounded text-amber-600" />
+            <span class="text-xs font-bold text-amber-950">질문자 익명 처리 (게시판에 '익명 질문자'로 표시)</span>
+          </label>
+
+          <button type="submit"
+            class="w-full py-2.5 px-4 bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm rounded-xl transition">
+            질문 등록 (전체 알림 발송)
+          </button>
+        </form>
+      </section>
+
+      <section id="qna-list-section" class="lg:col-span-7 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-2.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="setQnaFilter('all')" id="qna-filter-all"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-600 text-white">전체 질문</button>
+            <button type="button" onclick="setQnaFilter('unanswered')" id="qna-filter-unanswered"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">답변 대기</button>
+            <button type="button" onclick="setQnaFilter('answered')" id="qna-filter-answered"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">답변 완료</button>
+          </div>
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="qna-search-input" oninput="renderQnas()"
+              placeholder="질문 제목, 내용, 답변 내용 검색..."
+              class="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+
+        <div id="qna-list-container" class="space-y-4"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== [섹션 5] 일정·구글캘린더 ==================== -->
+  <div id="view-schedule" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4">
+    <div class="lg:hidden grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
+      <button type="button" onclick="scrollToSection('schedule-form-section')"
+        class="py-2 text-xs font-bold rounded-xl bg-teal-50 text-teal-800 border border-teal-200">
+        📅 새 일정 등록하기
+      </button>
+      <button type="button" onclick="scrollToSection('schedule-list-section')"
+        class="py-2 text-xs font-bold rounded-xl bg-slate-100 text-slate-800">
+        🗓️ 본부 일정표 보기
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+      <section id="schedule-form-section" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-teal-800 text-white flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="calendar-plus" class="w-4 h-4 text-teal-200"></i>
+            <h2 class="font-bold text-sm sm:text-base">본부 일정 등록 및 Google 캘린더 연동</h2>
+          </div>
+        </div>
+
+        <form id="schedule-form" onsubmit="handleScheduleSubmit(event)" class="p-4 sm:p-5 space-y-4">
+          <div>
+            <label for="sched-title" class="block text-xs font-bold text-slate-700 mb-1">일정 제목 <span class="text-rose-500">*</span></label>
+            <input type="text" id="sched-title" required placeholder="예: 2026년 제4차 본부 상집회의"
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="sched-category" class="block text-xs font-bold text-slate-700 mb-1">일정 구분</label>
+              <select id="sched-category" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+                <option value="본부 회의">본부 회의 (상집·운영위·대의원)</option>
+                <option value="사측 협의">사측 협의 (노사·실무협의)</option>
+                <option value="지부 순방·교육">지부 순방 · 조합원 교육</option>
+                <option value="집회·대동제·행사">집회 · 대동제 · 연대행사</option>
+              </select>
+            </div>
+            <div>
+              <label for="sched-location" class="block text-xs font-bold text-slate-700 mb-1">장소</label>
+              <input type="text" id="sched-location" placeholder="예: 지역본부 2층 대회의실"
+                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label for="sched-date" class="block text-xs font-bold text-slate-700 mb-1">일자 <span class="text-rose-500">*</span></label>
+              <input type="date" id="sched-date" required class="w-full px-2.5 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label for="sched-start" class="block text-xs font-bold text-slate-700 mb-1">시작 시간</label>
+              <input type="time" id="sched-start" value="14:00" class="w-full px-2.5 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label for="sched-end" class="block text-xs font-bold text-slate-700 mb-1">종료 시간</label>
+              <input type="time" id="sched-end" value="16:00" class="w-full px-2.5 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+
+          <div>
+            <label for="sched-desc" class="block text-xs font-bold text-slate-700 mb-1">세부 내용 및 준비사항</label>
+            <textarea id="sched-desc" rows="3" placeholder="안건, 참석 대상, 지참 자료 등을 입력하세요."
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg"></textarea>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 space-y-2">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="sched-sync-community" checked class="w-4 h-4 rounded text-teal-600" />
+              <span class="text-xs font-bold text-teal-950">대전충남본부 커뮤니티 「일정」 게시판에 동시 등록</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="sched-open-gcal" class="w-4 h-4 rounded text-blue-600" />
+              <span class="text-xs font-bold text-blue-900">저장 즉시 내 Google 캘린더 추가 창 열기</span>
+            </label>
+          </div>
+
+          <button type="submit"
+            class="w-full py-2.5 px-4 bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm rounded-xl transition flex items-center justify-center gap-2">
+            <i data-lucide="calendar-check" class="w-4 h-4"></i>
+            <span>일정 등록 및 Google 캘린더 연동</span>
+          </button>
+        </form>
+      </section>
+
+      <section id="schedule-list-section" class="lg:col-span-7 space-y-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">본부 주요 일정표</h3>
+            <p class="text-xs text-slate-500">Google 캘린더 추가 또는 [전자서명부 회의 개설]로 출석·여비정산 회의를 바로 생성할 수 있습니다.</p>
+          </div>
+          <button type="button" onclick="exportSchedulesToICS()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white rounded-lg transition">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-teal-300"></i>
+            <span>전체 일정(.ics) 내려받기</span>
+          </button>
+        </div>
+
+        <div id="schedule-list-container" class="space-y-3"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== 상세 보기 및 인쇄 모달 ==================== -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 sm:px-6 py-4 bg-slate-900 text-white flex items-center justify-between no-print shrink-0">
+        <span class="text-sm font-bold">활동·협의 결과 보고서 상세</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.print()"
+            class="px-3 py-1.5 text-xs font-bold bg-blue-600 hover:bg-blue-700 rounded-lg transition">
+            인쇄 / PDF
+          </button>
+          <button type="button" onclick="closeDetailModal()" class="p-1.5 text-slate-400 hover:text-white rounded-lg">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <div id="detail-modal-body" class="p-5 sm:p-6 space-y-4 text-sm overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 삭제 확인 모달 ==================== -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 class="text-base font-bold text-slate-900">보고서 삭제 확인</h3>
+      <p class="text-xs sm:text-sm text-slate-600">선택한 보고서를 삭제하시겠습니까? 삭제 후에는 되돌릴 수 없습니다.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeDeleteModal()"
+          class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">
+          취소
+        </button>
+        <button type="button" onclick="confirmDeleteReport()"
+          class="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl">
+          삭제
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 연동 · 시스템 경로 설정 모달 ==================== -->
+  <div id="drive-hub-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 sm:px-6 py-4 bg-emerald-900 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="settings" class="w-5 h-5 text-emerald-300"></i>
+          <h3 class="font-bold text-sm sm:text-base">구글 시트(Apps Script) 및 시스템 간 이동 링크 설정</h3>
+        </div>
+        <button type="button" onclick="closeDriveHubModal()" class="p-1.5 text-emerald-200 hover:text-white rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-6 space-y-4 text-xs sm:text-sm overflow-y-auto">
+        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-1">
+          <p class="font-extrabold">통합 Google Apps Script 웹 앱 연동</p>
+          <p class="text-xs leading-relaxed">
+            전자서명부·커뮤니티·통합운영시스템이 하나의 구글 스프레드시트(`Code.gs`)를 공유하도록 기본 웹 앱 URL이 연결되어 있습니다.
+          </p>
+        </div>
+
+        <div>
+          <label for="central-webapp-url-input" class="block text-xs font-bold text-slate-700 mb-1">Google Apps Script 웹 앱 URL</label>
+          <input type="url" id="central-webapp-url-input" placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <p class="text-xs font-extrabold text-slate-800">4개 시스템 상호 이동 링크 (같은 폴더 배포 시 파일명만 입력)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label for="link-community-url" class="block text-[11px] font-bold text-slate-600 mb-1">커뮤니티 경로</label>
+              <input type="text" id="link-community-url" placeholder="2community.html"
+                class="w-full px-3 py-1.5 text-xs font-mono border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label for="link-attendance-url" class="block text-[11px] font-bold text-slate-600 mb-1">전자서명부·여비정산 경로</label>
+              <input type="text" id="link-attendance-url" placeholder="3attendance.html"
+                class="w-full px-3 py-1.5 text-xs font-mono border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label for="link-docgen-url" class="block text-[11px] font-bold text-slate-600 mb-1">공문서 작성기 경로</label>
+              <input type="text" id="link-docgen-url" placeholder="4docgen.html"
+                class="w-full px-3 py-1.5 text-xs font-mono border border-slate-300 rounded-lg bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeDriveHubModal()" class="px-4 py-2 text-xs font-semibold bg-slate-100 text-slate-700 rounded-xl">닫기</button>
+          <button type="button" onclick="saveCentralSyncConfig()" class="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl">설정 저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== [모바일·태블릿 전용] 하단 고정 내비게이션 바 ==================== -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-1.5 py-1.5 shadow-lg no-print">
+    <div class="max-w-lg mx-auto grid grid-cols-5 gap-1 items-center">
+      <button type="button" onclick="switchMainMenu('report'); window.scrollTo({top: 0, behavior: 'smooth'});" id="mob-nav-report"
+        class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-blue-400">
+        <i data-lucide="file-text" class="w-4 h-4 mb-0.5"></i>
+        <span>활동보고</span>
+      </button>
+      <button type="button" onclick="switchMainMenu('debate'); window.scrollTo({top: 0, behavior: 'smooth'});" id="mob-nav-debate"
+        class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-slate-300">
+        <i data-lucide="messages-square" class="w-4 h-4 mb-0.5"></i>
+        <span>토론</span>
+      </button>
+      <button type="button" onclick="switchMainMenu('suggestion'); window.scrollTo({top: 0, behavior: 'smooth'});" id="mob-nav-suggestion"
+        class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-slate-300">
+        <i data-lucide="lightbulb" class="w-4 h-4 mb-0.5"></i>
+        <span>건의</span>
+      </button>
+      <button type="button" onclick="switchMainMenu('qna'); window.scrollTo({top: 0, behavior: 'smooth'});" id="mob-nav-qna"
+        class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-slate-300">
+        <i data-lucide="help-circle" class="w-4 h-4 mb-0.5"></i>
+        <span>Q&amp;A</span>
+      </button>
+      <button type="button" onclick="switchMainMenu('schedule'); window.scrollTo({top: 0, behavior: 'smooth'});" id="mob-nav-schedule"
+        class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-slate-300">
+        <i data-lucide="calendar-days" class="w-4 h-4 mb-0.5"></i>
+        <span>일정</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 토스트 알림 컨테이너 -->
+  <div id="toast-container" class="fixed bottom-20 lg:bottom-5 inset-x-4 sm:inset-x-auto sm:right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    /**
+     * 대충본부 통합운영시스템 (1system.html)
+     * - 5대 메뉴: 활동보고, 토론합시다, 건의합니다, Q&A, 일정·캘린더
+     * - 통합 Code.gs 클라우드 동기화 + 커뮤니티(2community.html) + 전자서명부(3attendance.html) 상호 연계
+     */
+
+    const STORAGE_KEY = 'daejeong_hq_unified_reports_v1';
+    const COMMUNITY_STORAGE_KEY = 'daejeong_hq_community_state_v1';
+    const BAND_POSTS_SHARED_KEY = 'nhis_dc_band_posts_v1';
+    const BAND_SCHEDULES_SHARED_KEY = 'nhis_dc_band_schedules_v1';
+    const BAND_SESSION_KEY = 'nhis_dc_band_session_v1';
+    const USER_CLIENT_ID_KEY = 'daejeong_hq_client_uid_v1';
+    const USER_NAME_KEY = 'daejeong_hq_client_name_v1';
+    const CENTRAL_URL_KEY = 'daejeong_hq_central_webapp_url_v1';
+    const SYSTEM_LINKS_KEY = 'nhis_dc_system_links_v1';
+    const ATTENDANCE_HANDOFF_KEY = 'nhis_dc_attendance_to_report_v1';
+    const SCHEDULE_TO_MEETING_KEY = 'nhis_dc_schedule_to_meeting_v1';
+    const DOCGEN_HANDOFF_KEY = 'nhis_dc_docgen_handoff_v1';
+
+    const DEFAULT_CENTRAL_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbx1ciEmpkNtpe1immcgbHHD2oXUyo9YL1bV69ObbtswEeW-ed3dcPuiuGsKSs60-eYi/exec';
+    const DEFAULT_SYSTEM_LINKS = {
+      system: '1system.html',
+      community: '2community.html',
+      attendance: '3attendance.html',
+      docgen: '4docgen.html'
+    };
+
+    const SUBTYPE_PRESETS = {
+      internal: ['상무집행위원회', '본부운영위원회', '조합원교육', '대동제', '지부순방', '대의원대회', '지부장회의', '간부수련회', '투쟁집회', '기타'],
+      negotiation: ['노사협의회', '실무협의', '현안간담회', '고충처리협의', '기타']
+    };
+
+    let reports = [];
+    let debates = [];
+    let suggestions = [];
+    let qnas = [];
+    let schedules = [];
+    let notifications = [];
+
+    let currentMainMenu = 'report';
+    let currentFilterCategory = 'all';
+    let currentDebateGroupFilter = 'all';
+    let currentSuggestionFilter = 'all';
+    let currentQnaFilter = 'all';
+    let targetDeleteId = null;
+    let pendingDebateAttachment = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      getClientUid();
+      loadCurrentUserName();
+      loadReports();
+      loadCommunityState();
+      loadCentralSyncConfig();
+      setTodayDate();
+      const schedDateEl = document.getElementById('sched-date');
+      if (schedDateEl) schedDateEl.value = new Date().toISOString().split('T')[0];
+      selectCategory('internal');
+      populateSubtypeFilter();
+      renderAll();
+      checkIncomingAttendanceHandoff();
+      syncSystemFromCloud(false);
+      if (window.lucide) lucide.createIcons();
+    });
+
+    /* ==================== 시스템 간 이동 링크 ==================== */
+    function getSystemLinks() {
+      try {
+        const raw = localStorage.getItem(SYSTEM_LINKS_KEY);
+        if (raw) return Object.assign({}, DEFAULT_SYSTEM_LINKS, JSON.parse(raw));
+      } catch (e) {}
+      return Object.assign({}, DEFAULT_SYSTEM_LINKS);
+    }
+
+    function navigateToSystem(targetKey, queryParams = '') {
+      const links = getSystemLinks();
+      const base = links[targetKey] || DEFAULT_SYSTEM_LINKS[targetKey];
+      if (!base) return;
+      const url = queryParams ? `${base}${base.includes('?') ? '&' : '?'}${queryParams}` : base;
+      window.location.href = url;
+    }
+
+    /* ==================== 사용자 식별 (커뮤니티 세션 연동) ==================== */
+    function getClientUid() {
+      let uid = localStorage.getItem(USER_CLIENT_ID_KEY);
+      if (!uid) {
+        uid = 'UID-' + Math.random().toString(36).slice(2, 10).toUpperCase();
+        localStorage.setItem(USER_CLIENT_ID_KEY, uid);
+      }
+      return uid;
+    }
+
+    function getSessionUser() {
+      try {
+        const raw = localStorage.getItem(BAND_SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function loadCurrentUserName() {
+      const session = getSessionUser();
+      const saved = localStorage.getItem(USER_NAME_KEY);
+      const display = saved || (session ? `${session.role ? session.role + ' ' : ''}${session.name}` : '대충본부 간부');
+      const el = document.getElementById('current-user-name');
+      if (el) el.value = display;
+    }
+
+    function saveCurrentUserName(val) {
+      localStorage.setItem(USER_NAME_KEY, (val || '').trim() || '대충본부 간부');
+    }
+
+    /* ==================== 클라우드(Code.gs) 동기화 ==================== */
+    function getCentralWebAppUrl() {
+      const stored = localStorage.getItem(CENTRAL_URL_KEY);
+      if (stored !== null && stored.trim() !== '') return stored.trim();
+      return DEFAULT_CENTRAL_WEBAPP_URL;
+    }
+
+    function postToCentralApi(payloadObj) {
+      const url = getCentralWebAppUrl();
+      if (!url || !navigator.onLine) {
+        updateDriveButtonStatus(false);
+        return Promise.resolve(null);
+      }
+      return fetch(url, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payloadObj)
+      })
+        .then(res => res.json())
+        .then(data => {
+          updateDriveButtonStatus(Boolean(data && data.ok));
+          return data;
+        })
+        .catch(() => {
+          updateDriveButtonStatus(false);
+          return null;
+        });
+    }
+
+    function syncSystemFromCloud(manual = false) {
+      const url = getCentralWebAppUrl();
+      if (!url || !navigator.onLine) {
+        updateDriveButtonStatus(false);
+        if (manual) showToast('오프라인이거나 웹 앱 URL이 설정되지 않았습니다.', 'info');
+        return;
+      }
+      fetch(`${url}?action=get_system_state`)
+        .then(res => res.json())
+        .then(res => {
+          if (res && res.ok && res.state) {
+            const st = res.state;
+            const deletedSet = new Set(Array.isArray(st.deletedIds) ? st.deletedIds : []);
+            let changed = false;
+
+            if (Array.isArray(st.reports)) {
+              reports = mergeById(st.reports, reports, 'id', deletedSet);
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+              changed = true;
+            }
+            if (Array.isArray(st.debates)) {
+              debates = mergeById(st.debates, debates, 'id', deletedSet);
+              changed = true;
+            }
+            if (Array.isArray(st.suggestions)) {
+              suggestions = mergeById(st.suggestions, suggestions, 'id', deletedSet);
+              changed = true;
+            }
+            if (Array.isArray(st.qnas)) {
+              qnas = mergeById(st.qnas, qnas, 'id', deletedSet);
+              changed = true;
+            }
+            if (Array.isArray(st.schedules)) {
+              schedules = mergeById(st.schedules, schedules, 'id', deletedSet);
+              changed = true;
+            }
+            if (Array.isArray(st.notifications)) {
+              notifications = mergeById(st.notifications, notifications, 'id', deletedSet);
+              changed = true;
+            }
+            if (changed) {
+              localStorage.setItem(COMMUNITY_STORAGE_KEY, JSON.stringify({ debates, suggestions, qnas, schedules, notifications }));
+              populateSubtypeFilter();
+              renderAll();
+            }
+            updateDriveButtonStatus(true);
+            if (manual) showToast('구글 시트 동기화가 완료되었습니다.', 'success');
+          }
+        })
+        .catch(() => {
+          updateDriveButtonStatus(false);
+          if (manual) showToast('시트 동기화 중 오류가 발생했습니다.', 'error');
+        });
+    }
+
+    function mergeById(primaryArr, secondaryArr, idKey, deletedSet = null) {
+      const map = new Map();
+      (secondaryArr || []).forEach(item => {
+        if (!item || !item[idKey]) return;
+        if (deletedSet && deletedSet.has(item[idKey])) return;
+        map.set(item[idKey], item);
+      });
+      (primaryArr || []).forEach(item => {
+        if (!item || !item[idKey]) return;
+        if (deletedSet && deletedSet.has(item[idKey])) return;
+        map.set(item[idKey], item);
+      });
+      return Array.from(map.values());
+    }
+
+    function updateDriveButtonStatus(isConnected) {
+      const btn = document.getElementById('drive-sync-btn');
+      if (!btn) return;
+      if (isConnected) {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white border border-transparent rounded-xl transition shadow-xs';
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-300 border border-slate-600 rounded-xl transition shadow-xs';
+      }
+    }
+
+    function loadCentralSyncConfig() {
+      const url = getCentralWebAppUrl();
+      const input = document.getElementById('central-webapp-url-input');
+      if (input) input.value = url;
+      const links = getSystemLinks();
+      const commEl = document.getElementById('link-community-url');
+      const attEl = document.getElementById('link-attendance-url');
+      const docEl = document.getElementById('link-docgen-url');
+      if (commEl) commEl.value = links.community;
+      if (attEl) attEl.value = links.attendance;
+      if (docEl) docEl.value = links.docgen || DEFAULT_SYSTEM_LINKS.docgen;
+      updateDriveButtonStatus(Boolean(url) && navigator.onLine);
+    }
+
+    window.addEventListener('online', () => updateDriveButtonStatus(Boolean(getCentralWebAppUrl())));
+    window.addEventListener('offline', () => updateDriveButtonStatus(false));
+
+    function openDriveHubModal() {
+      loadCentralSyncConfig();
+      document.getElementById('drive-hub-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeDriveHubModal() {
+      document.getElementById('drive-hub-modal').classList.add('hidden');
+    }
+
+    function saveCentralSyncConfig() {
+      const val = document.getElementById('central-webapp-url-input').value.trim();
+      localStorage.setItem(CENTRAL_URL_KEY, val);
+
+      const links = getSystemLinks();
+      links.community = document.getElementById('link-community-url').value.trim() || DEFAULT_SYSTEM_LINKS.community;
+      links.attendance = document.getElementById('link-attendance-url').value.trim() || DEFAULT_SYSTEM_LINKS.attendance;
+      const docEl = document.getElementById('link-docgen-url');
+      links.docgen = (docEl && docEl.value.trim()) ? docEl.value.trim() : DEFAULT_SYSTEM_LINKS.docgen;
+      localStorage.setItem(SYSTEM_LINKS_KEY, JSON.stringify(links));
+
+      loadCentralSyncConfig();
+      closeDriveHubModal();
+      showToast('연동 및 시스템 이동 링크 설정이 저장되었습니다.', 'success');
+    }
+
+    /* ==================== 전자서명부(3번) -> 활동보고서 수신 ==================== */
+    function checkIncomingAttendanceHandoff() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('fromAttendance') !== '1') return;
+
+      let payload = null;
+      try {
+        const raw = localStorage.getItem(ATTENDANCE_HANDOFF_KEY);
+        if (raw) {
+          payload = JSON.parse(raw);
+          localStorage.removeItem(ATTENDANCE_HANDOFF_KEY);
+        }
+      } catch (e) {}
+
+      if (!payload) {
+        payload = {
+          title: params.get('title') || '',
+          subtype: params.get('subtype') || '',
+          date: params.get('date') || '',
+          time: params.get('time') || '',
+          location: params.get('location') || '',
+          attendees: params.get('attendees') || '',
+          agenda: params.get('agenda') || '',
+          result: params.get('result') || ''
+        };
+      }
+
+      if (!payload.title && !payload.result) return;
+
+      switchMainMenu('report');
+      resetForm();
+      selectCategory('internal');
+      document.getElementById('report-subtype').value = payload.subtype || '본부운영위원회';
+      document.getElementById('report-title').value = payload.title || '';
+      if (payload.date) document.getElementById('report-date').value = payload.date;
+      if (payload.time) document.getElementById('report-time').value = payload.time;
+      if (payload.location) document.getElementById('report-location').value = payload.location;
+      if (payload.attendees) document.getElementById('report-attendees').value = payload.attendees;
+      if (payload.agenda) document.getElementById('report-agenda').value = payload.agenda;
+      if (payload.result) document.getElementById('report-result').value = payload.result;
+      document.getElementById('report-tags').value = [payload.subtype, '성원보고', '여비정산'].filter(Boolean).join(', ');
+
+      const commCheck = document.getElementById('report-publish-community');
+      if (commCheck) {
+        commCheck.checked = true;
+        toggleReportCommunityOptions();
+      }
+      showToast('전자서명부의 성원·참석·여비 내역을 보고서 폼에 불러왔습니다.', 'success');
+    }
+
+    /* ==================== 데이터 로드 및 저장 ==================== */
+    function loadReports() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          reports = JSON.parse(raw);
+        } else {
+          reports = [
+            {
+              id: 'RPT-2026-001',
+              category: 'internal',
+              subtype: '본부운영위원회',
+              title: '2026년 제3차 대전충남본부 운영위원회',
+              date: '2026-04-15',
+              time: '14:00~16:30',
+              location: '지역본부 2층 대회의실',
+              author: '사무국장 김민수',
+              attendees: '상집간부 및 21개 지부 운영위원 22명',
+              agenda: '1. 하반기 지부순방 및 조합원 교육 계획\n2. 대동제 및 현장 투쟁 일정 심의',
+              result: '원안 의결 및 지부별 세부 일정 확정',
+              followup: '지부순방 공문 발송 및 교육 자료 제작 완료',
+              status: '완료',
+              tags: ['운영위원회', '지부순방', '조합원교육']
+            },
+            {
+              id: 'RPT-2026-002',
+              category: 'negotiation',
+              subtype: '노사협의회',
+              title: '2026년 2분기 사측 지역본부 노사협의회',
+              date: '2026-04-22',
+              time: '10:00~12:00',
+              location: '지역본부 소회의실',
+              author: '정책부장 이정호',
+              attendees: '노조 본부대표단 5명, 사측 지역본부 담당부서 4명',
+              agenda: '1. 현장 인력 결원 충원 및 업무부담 완화\n2. 하절기 안전보건 물품 지원 및 근무환경 개선',
+              result: '결원 지부 우선 배치 검토 및 하절기 보호장구 조기 지급 합의',
+              followup: '지부별 결원 현황 자료 제출 및 사측 이행 점검 예정',
+              status: '후속진행중',
+              tags: ['노사협의회', '인력충원', '안전보건']
+            }
+          ];
+          saveReports(false);
+        }
+      } catch (e) {
+        reports = [];
+      }
+    }
+
+    function saveReports(syncRemote = true, targetReport = null) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+      const reportToSend = targetReport || reports[0];
+      if (syncRemote && reportToSend) {
+        postToCentralApi({ action: 'report', report: reportToSend });
+      }
+    }
+
+    function sendDeleteToSheet(docId, targetHint = '') {
+      if (!docId) return;
+      postToCentralApi({ action: 'delete_item', docId, target: targetHint });
+    }
+
+    function loadCommunityState() {
+      try {
+        const raw = localStorage.getItem(COMMUNITY_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          debates = Array.isArray(parsed.debates) ? parsed.debates : [];
+          suggestions = Array.isArray(parsed.suggestions) ? parsed.suggestions : [];
+          qnas = Array.isArray(parsed.qnas) ? parsed.qnas : [];
+          schedules = Array.isArray(parsed.schedules) ? parsed.schedules : [];
+          notifications = Array.isArray(parsed.notifications) ? parsed.notifications : [];
+        } else {
+          debates = [
+            {
+              id: 'DBT-2026-001',
+              group: '운영위원',
+              topic: '하반기 권역별 조합원 교육 통합 개최 방안',
+              proposal: '권역별 2개 거점으로 통합 운영하여 교육 집중도와 강사 운영 효율을 높이는 방안',
+              attachment: null,
+              proOpinions: [{ author: '조직부장', text: '강사진 집중 배치 및 실무 중심 교육이 가능합니다.', createdAt: '2026-04-18 10:20' }],
+              conOpinions: [{ author: '대전서부지부장', text: '원거리 지부 이동 시간과 교통 지원 대책이 필요합니다.', createdAt: '2026-04-18 11:05' }],
+              voteEnabled: true,
+              votes: { agree: 4, disagree: 1, voters: [] },
+              author: '교육부장',
+              createdAt: '2026-04-18 09:30'
+            }
+          ];
+          suggestions = [
+            {
+              id: 'SUG-2026-001',
+              category: '노사협의',
+              status: '검토중',
+              title: '하절기 현장 안전물품 사전 지급 요청',
+              content: '기온 상승 전에 현장 부서에 하절기 보호장구가 일괄 지급되도록 사측에 요구해 주세요.',
+              author: '익명',
+              isAnonymous: true,
+              reply: '2분기 노사협의회 안건으로 상정하여 조기 지급을 협의 중입니다.',
+              replyAuthor: '사무국장 김민수',
+              createdAt: '2026-04-19 14:15'
+            }
+          ];
+          qnas = [
+            {
+              id: 'QNA-2026-001',
+              title: '지부순방 시 현장 간담회 자료는 언제 배포되나요?',
+              content: '순방 전 지부에서 사전 공유받을 수 있는 공통 자료 배포 시기가 궁금합니다.',
+              author: '익명 질문자',
+              isAnonymous: true,
+              askerUid: 'SYSTEM-SAMPLE',
+              answers: [
+                {
+                  id: 'ANS-001',
+                  author: '사무국장 김민수',
+                  text: '순방 3일 전까지 각 지부 및 본부 시스템에 일괄 공유드릴 예정입니다.',
+                  createdAt: '2026-04-20 09:10'
+                }
+              ],
+              createdAt: '2026-04-19 17:40'
+            }
+          ];
+          schedules = [
+            {
+              id: 'SCH-2026-001',
+              category: '본부 회의',
+              title: '2026년 제3차 대전충남본부 운영위원회',
+              date: '2026-05-08',
+              startTime: '14:00',
+              endTime: '16:30',
+              location: '지역본부 2층 대회의실',
+              description: '하반기 지부순방 일정 및 현장 노동안전 점검 안건 심의',
+              author: '사무국장 김민수'
+            }
+          ];
+          notifications = [
+            {
+              id: 'NTF-INIT-1',
+              type: 'broadcast',
+              menuLabel: '시스템 안내',
+              message: '대충본부 통합운영시스템이 정상 가동 중입니다.',
+              targetUid: null,
+              readBy: [],
+              createdAt: new Date().toLocaleString('ko-KR')
+            }
+          ];
+          saveCommunityState(false);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function saveCommunityState(syncRemote = true) {
+      const stateObj = { debates, suggestions, qnas, schedules, notifications };
+      localStorage.setItem(COMMUNITY_STORAGE_KEY, JSON.stringify(stateObj));
+      if (syncRemote) {
+        postToCentralApi({ action: 'sync_community', community: stateObj });
+      }
+    }
+
+    function pushNotification({ type = 'broadcast', menuLabel = '알림', message, targetUid = null, targetMenu = 'report' }) {
+      notifications.unshift({
+        id: 'NTF-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        type,
+        menuLabel,
+        message,
+        targetUid,
+        targetMenu,
+        readBy: [],
+        createdAt: new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+      });
+    }
+
+    function switchMainMenu(menuKey) {
+      currentMainMenu = menuKey;
+      const menus = ['report', 'debate', 'suggestion', 'qna', 'schedule'];
+      menus.forEach(key => {
+        const viewEl = document.getElementById(`view-${key}`);
+        const btnEl = document.getElementById(`menu-btn-${key}`);
+        const mobBtnEl = document.getElementById(`mob-nav-${key}`);
+        if (!viewEl || !btnEl) return;
+        if (key === menuKey) {
+          viewEl.classList.remove('hidden');
+          btnEl.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-xs transition shrink-0';
+          if (mobBtnEl) mobBtnEl.className = 'flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-extrabold text-blue-400 bg-slate-800/80';
+        } else {
+          viewEl.classList.add('hidden');
+          btnEl.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition shrink-0';
+          if (mobBtnEl) mobBtnEl.className = 'flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-slate-300';
+        }
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function scrollToSection(sectionId) {
+      const target = document.getElementById(sectionId);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function setTodayDate() {
+      const el = document.getElementById('report-date');
+      if (el && !el.value) el.value = new Date().toISOString().split('T')[0];
+    }
+
+    function selectCategory(category) {
+      const catInput = document.getElementById('report-category');
+      if (catInput) catInput.value = category;
+
+      const btnInternal = document.getElementById('btn-cat-internal');
+      const btnNegotiation = document.getElementById('btn-cat-negotiation');
+      if (category === 'internal') {
+        btnInternal.className = 'p-3 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-900 text-left transition flex flex-col gap-0.5';
+        btnNegotiation.className = 'p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-slate-300 text-left transition flex flex-col gap-0.5';
+        document.getElementById('label-attendees').textContent = '참석자 / 참석 대상';
+        document.getElementById('label-agenda').innerHTML = '주요 안건 및 논의 사항 <span class="text-rose-500">*</span>';
+        document.getElementById('label-result').innerHTML = '결과 및 의결 사항 <span class="text-rose-500">*</span>';
+      } else {
+        btnNegotiation.className = 'p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-left transition flex flex-col gap-0.5';
+        btnInternal.className = 'p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-slate-300 text-left transition flex flex-col gap-0.5';
+        document.getElementById('label-attendees').textContent = '노사 참석자 (노조/사측)';
+        document.getElementById('label-agenda').innerHTML = '협의 안건 및 쟁점 사항 <span class="text-rose-500">*</span>';
+        document.getElementById('label-result').innerHTML = '협의 결과 및 합의/입장 사항 <span class="text-rose-500">*</span>';
+      }
+
+      const chipsEl = document.getElementById('subtype-chips');
+      const presets = SUBTYPE_PRESETS[category] || [];
+      chipsEl.innerHTML = presets.map(p => `
+        <button type="button" onclick="applySubtypePreset('${p}')"
+          class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-blue-800 text-slate-700 transition">
+          ${escapeHtml(p)}
+        </button>
+      `).join('');
+    }
+
+    function applySubtypePreset(presetName) {
+      document.getElementById('report-subtype').value = presetName;
+    }
+
+    function toggleReportCommunityOptions() {
+      const checked = document.getElementById('report-publish-community')?.checked;
+      const box = document.getElementById('report-community-options');
+      if (box) box.classList.toggle('hidden', !checked);
+    }
+
+    function handleReportSubmit(event) {
+      event.preventDefault();
+      const editId = document.getElementById('edit-report-id').value.trim();
+      const category = document.getElementById('report-category').value;
+      const subtype = document.getElementById('report-subtype').value.trim();
+      const title = document.getElementById('report-title').value.trim();
+      const date = document.getElementById('report-date').value;
+      const time = document.getElementById('report-time').value.trim();
+      const location = document.getElementById('report-location').value.trim();
+      const author = document.getElementById('report-author').value.trim();
+      const attendees = document.getElementById('report-attendees').value.trim();
+      const agenda = document.getElementById('report-agenda').value.trim();
+      const result = document.getElementById('report-result').value.trim();
+      const followup = document.getElementById('report-followup').value.trim();
+      const status = document.getElementById('report-status').value;
+      const tags = document.getElementById('report-tags').value
+        .split(',')
+        .map(t => t.trim())
+        .filter(Boolean);
+
+      const shouldPublishToComm = document.getElementById('report-publish-community')?.checked;
+      const commStep1 = document.getElementById('report-comm-step1')?.value || '본부 알림';
+      const commStep2 = document.getElementById('report-comm-step2')?.value || '회의결과';
+
+      let savedObj = null;
+      if (editId) {
+        const idx = reports.findIndex(r => r.id === editId);
+        if (idx !== -1) {
+          savedObj = { ...reports[idx], category, subtype, title, date, time, location, author, attendees, agenda, result, followup, status, tags };
+          reports[idx] = savedObj;
+          showToast('보고서가 수정되었습니다.', 'success');
+        }
+      } else {
+        savedObj = {
+          id: 'RPT-' + Date.now(),
+          category, subtype, title, date, time, location, author, attendees, agenda, result, followup, status, tags
+        };
+        reports.unshift(savedObj);
+        pushNotification({
+          type: 'broadcast',
+          menuLabel: '활동보고',
+          message: `[${subtype}] "${title}" 보고서가 등록되었습니다. (작성: ${author})`,
+          targetMenu: 'report'
+        });
+        saveCommunityState(true);
+        showToast('새 활동보고서가 저장되었습니다.', 'success');
+      }
+
+      saveReports(true, savedObj);
+      resetForm();
+      populateSubtypeFilter();
+      renderAll();
+
+      if (savedObj && shouldPublishToComm) {
+        publishReportToCommunity(savedObj.id, commStep1, commStep2);
+      }
+    }
+
+    function resetForm() {
+      document.getElementById('report-form').reset();
+      document.getElementById('edit-report-id').value = '';
+      document.getElementById('form-mode-title').textContent = '보고서 작성';
+      document.getElementById('submit-btn').innerHTML = '<i data-lucide="send" class="w-4 h-4"></i><span>보고서 저장 및 본부 시트 전송</span>';
+      toggleReportCommunityOptions();
+      document.getElementById('report-date').value = new Date().toISOString().split('T')[0];
+      selectCategory('internal');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function editReport(id) {
+      const r = reports.find(item => item.id === id);
+      if (!r) return;
+      switchMainMenu('report');
+      document.getElementById('edit-report-id').value = r.id;
+      document.getElementById('form-mode-title').textContent = '보고서 수정';
+      document.getElementById('submit-btn').innerHTML = '<i data-lucide="save" class="w-4 h-4"></i><span>수정 내용 저장</span>';
+      selectCategory(r.category);
+      document.getElementById('report-subtype').value = r.subtype || '';
+      document.getElementById('report-title').value = r.title || '';
+      document.getElementById('report-date').value = r.date || '';
+      document.getElementById('report-time').value = r.time || '';
+      document.getElementById('report-location').value = r.location || '';
+      document.getElementById('report-author').value = r.author || '';
+      document.getElementById('report-attendees').value = r.attendees || '';
+      document.getElementById('report-agenda').value = r.agenda || '';
+      document.getElementById('report-result').value = r.result || '';
+      document.getElementById('report-followup').value = r.followup || '';
+      document.getElementById('report-status').value = r.status || '완료';
+      document.getElementById('report-tags').value = (r.tags || []).join(', ');
+      scrollToSection('report-form-section');
+      showToast(`"${r.title}" 내용을 불러왔습니다. 왼쪽 폼에서 수정 후 저장해 주세요.`, 'info');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function promptDelete(id) {
+      targetDeleteId = id;
+      document.getElementById('delete-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      targetDeleteId = null;
+      document.getElementById('delete-modal').classList.add('hidden');
+    }
+
+    function confirmDeleteReport() {
+      if (!targetDeleteId) return;
+      const deletedId = targetDeleteId;
+      reports = reports.filter(r => r.id !== deletedId);
+      saveReports(false);
+      sendDeleteToSheet(deletedId, 'report');
+      closeDeleteModal();
+      populateSubtypeFilter();
+      renderAll();
+      showToast('보고서가 삭제되었습니다.', 'info');
+    }
+
+    function openDetailModal(id) {
+      const r = reports.find(item => item.id === id);
+      if (!r) return;
+      const catLabel = r.category === 'negotiation' ? '사측협의' : '본부 자체 행사·회의';
+      document.getElementById('detail-modal-body').innerHTML = `
+        <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+          <div>
+            <span class="px-2.5 py-0.5 text-xs font-bold rounded bg-blue-100 text-blue-800">${escapeHtml(catLabel)} · ${escapeHtml(r.subtype)}</span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-1.5">${escapeHtml(r.title)}</h2>
+          </div>
+          <span class="text-xs font-bold text-slate-500">${escapeHtml(r.status)}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl">
+          <p><strong>일시:</strong> ${escapeHtml(r.date)} ${escapeHtml(r.time || '')}</p>
+          <p><strong>장소:</strong> ${escapeHtml(r.location || '-')}</p>
+          <p><strong>작성자:</strong> ${escapeHtml(r.author)}</p>
+          <p><strong>참석:</strong> ${escapeHtml(r.attendees || '-')}</p>
+        </div>
+        <div>
+          <h4 class="text-xs font-extrabold text-slate-700 mb-1">주요 안건 및 논의 사항</h4>
+          <p class="whitespace-pre-line text-slate-700 bg-slate-50/60 p-3 rounded-xl border border-slate-100">${escapeHtml(r.agenda)}</p>
+        </div>
+        <div>
+          <h4 class="text-xs font-extrabold text-slate-700 mb-1">결과 및 의결/합의 사항</h4>
+          <p class="whitespace-pre-line text-slate-800 bg-blue-50/50 p-3 rounded-xl border border-blue-100">${escapeHtml(r.result)}</p>
+        </div>
+        ${r.followup ? `
+          <div>
+            <h4 class="text-xs font-extrabold text-slate-700 mb-1">후속조치 및 향후 계획</h4>
+            <p class="whitespace-pre-line text-slate-700 bg-slate-50/60 p-3 rounded-xl border border-slate-100">${escapeHtml(r.followup)}</p>
+          </div>
+        ` : ''}
+        <div class="pt-3 border-t border-slate-200 flex flex-wrap justify-end gap-2">
+          <button type="button" onclick="openDocgenFromReport('${r.id}')"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition">
+            <i data-lucide="file-signature" class="w-3.5 h-3.5"></i>
+            <span>이 보고서로 공문 작성</span>
+          </button>
+        </div>
+      `;
+      document.getElementById('detail-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    function setCategoryFilter(cat) {
+      currentFilterCategory = cat;
+      ['all', 'internal', 'negotiation'].forEach(k => {
+        const btn = document.getElementById(`filter-cat-${k}`);
+        if (!btn) return;
+        btn.className = k === cat
+          ? 'px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-white transition'
+          : 'px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      });
+      populateSubtypeFilter();
+      renderReports();
+    }
+
+    function populateSubtypeFilter() {
+      const sel = document.getElementById('filter-subtype');
+      if (!sel) return;
+      const prev = sel.value || 'all';
+      const set = new Set();
+      reports.forEach(r => {
+        if (currentFilterCategory === 'all' || r.category === currentFilterCategory) {
+          if (r.subtype) set.add(r.subtype);
+        }
+      });
+      sel.innerHTML = '<option value="all">세부유형 전체</option>' +
+        Array.from(set).map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      if (Array.from(set).includes(prev)) sel.value = prev;
+    }
+
+    function updateStats() {
+      document.getElementById('stat-total').textContent = `${reports.length}건`;
+      document.getElementById('stat-internal').textContent = `${reports.filter(r => r.category === 'internal').length}건`;
+      document.getElementById('stat-negotiation').textContent = `${reports.filter(r => r.category === 'negotiation').length}건`;
+      document.getElementById('stat-pending').textContent = `${reports.filter(r => r.status !== '완료').length}건`;
+    }
+
+    function renderReports() {
+      const container = document.getElementById('report-list-container');
+      if (!container) return;
+      const subVal = document.getElementById('filter-subtype')?.value || 'all';
+      const stVal = document.getElementById('filter-status')?.value || 'all';
+      const qVal = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+
+      const list = reports.filter(r => {
+        if (currentFilterCategory !== 'all' && r.category !== currentFilterCategory) return false;
+        if (subVal !== 'all' && r.subtype !== subVal) return false;
+        if (stVal !== 'all' && r.status !== stVal) return false;
+        if (qVal) {
+          const hay = [r.title, r.subtype, r.author, r.agenda, r.result, r.followup, ...(r.tags || [])].join(' ').toLowerCase();
+          if (!hay.includes(qVal)) return false;
+        }
+        return true;
+      });
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">조건에 맞는 보고서가 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(r => {
+        const isNeg = r.category === 'negotiation';
+        const catBadge = isNeg
+          ? '<span class="px-2.5 py-0.5 text-xs font-bold rounded-md bg-emerald-100 text-emerald-800">사측협의</span>'
+          : '<span class="px-2.5 py-0.5 text-xs font-bold rounded-md bg-blue-100 text-blue-800">본부 자체 행사·회의</span>';
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                ${catBadge}
+                <span class="px-2.5 py-0.5 text-xs font-bold rounded-md bg-slate-100 text-slate-800">${escapeHtml(r.subtype)}</span>
+                <span class="px-2 py-0.5 text-[11px] font-bold rounded-md ${r.status === '완료' ? 'bg-slate-100 text-slate-600' : 'bg-amber-100 text-amber-800'}">${escapeHtml(r.status)}</span>
+              </div>
+              <span class="text-xs text-slate-500">${escapeHtml(r.date)} ${escapeHtml(r.time || '')}</span>
+            </div>
+
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(r.title)}</h3>
+              <p class="text-xs text-slate-600 mt-1 line-clamp-2 whitespace-pre-line">${escapeHtml(r.result)}</p>
+            </div>
+
+            <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-slate-500">작성: <strong class="text-slate-700">${escapeHtml(r.author)}</strong> · ${escapeHtml(r.location || '장소 미기재')}</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="openDocgenFromReport('${r.id}')"
+                  class="px-2.5 py-1.5 font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition">
+                  공문 작성
+                </button>
+                <button type="button" onclick="publishReportToCommunity('${r.id}')"
+                  class="px-2.5 py-1.5 font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition">
+                  커뮤니티 게시
+                </button>
+                <button type="button" onclick="openDetailModal('${r.id}')"
+                  class="px-2.5 py-1.5 font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition">
+                  상세
+                </button>
+                <button type="button" onclick="editReport('${r.id}')"
+                  class="px-3 py-1.5 font-extrabold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition">
+                  ✏️ 수정
+                </button>
+                <button type="button" onclick="promptDelete('${r.id}')"
+                  class="px-3 py-1.5 font-extrabold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition">
+                  🗑️ 삭제
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /* ==================== 토론/건의 -> 보고서 안건 가져오기 ==================== */
+    function importToReport(type, itemId) {
+      switchMainMenu('report');
+      resetForm();
+      if (type === 'debate') {
+        const d = debates.find(x => x.id === itemId);
+        if (!d) return;
+        selectCategory('internal');
+        document.getElementById('report-subtype').value = d.group === '상집' ? '상무집행위원회' : d.group === '지부장' ? '지부장회의' : '본부운영위원회';
+        document.getElementById('report-title').value = d.topic;
+        document.getElementById('report-agenda').value = `[토론 안건 상정]\n${d.proposal}`;
+        const voteSummary = d.voteEnabled ? `\n[토론 투표 현황] 찬성 ${d.votes.agree}표 / 반대 ${d.votes.disagree}표` : '';
+        document.getElementById('report-result').value = `[주요 의견] 찬성 ${d.proOpinions.length}건 · 반대 ${d.conOpinions.length}건${voteSummary}`;
+      } else if (type === 'suggestion') {
+        const s = suggestions.find(x => x.id === itemId);
+        if (!s) return;
+        const isNeg = s.category === '노사협의';
+        selectCategory(isNeg ? 'negotiation' : 'internal');
+        document.getElementById('report-subtype').value = isNeg ? '노사협의회' : '상무집행위원회';
+        document.getElementById('report-title').value = s.title;
+        document.getElementById('report-agenda').value = `[건의사항 상정 · ${s.category}]\n${s.content}`;
+        if (s.reply) document.getElementById('report-result').value = s.reply;
+      }
+      scrollToSection('report-form-section');
+      showToast('선택한 내용을 보고서 작성 폼으로 가져왔습니다.', 'info');
+    }
+
+    /* ==================== 커뮤니티 선택적 게시 ==================== */
+    function pushPostToCommunityApp(bandPost) {
+      try {
+        const raw = localStorage.getItem(BAND_POSTS_SHARED_KEY);
+        const bandPosts = raw ? JSON.parse(raw) : [];
+        const idx = bandPosts.findIndex(p => p.id === bandPost.id);
+        if (idx !== -1) bandPosts[idx] = bandPost;
+        else bandPosts.unshift(bandPost);
+        localStorage.setItem(BAND_POSTS_SHARED_KEY, JSON.stringify(bandPosts));
+      } catch (e) {
+        console.error(e);
+      }
+      postToCentralApi({ action: 'publish_to_band', post: bandPost });
+    }
+
+    function publishReportToCommunity(reportId, step1 = '본부 알림', step2 = '회의결과') {
+      const r = reports.find(item => item.id === reportId);
+      if (!r) return;
+      const session = getSessionUser();
+      const nowStr = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      pushPostToCommunityApp({
+        id: 'POST-SYNC-' + r.id,
+        board: 'notice',
+        step1,
+        step2,
+        title: `[${r.subtype}] ${r.title}`,
+        content: `■ 일시/장소: ${r.date} ${r.time || ''} / ${r.location || '-'}\n■ 참석: ${r.attendees || '-'}\n■ 주요 안건:\n${r.agenda}\n■ 결과:\n${r.result}${r.followup ? `\n■ 후속조치:\n${r.followup}` : ''}`,
+        authorId: session ? session.id : 'MEM-ADMIN-01',
+        authorName: r.author || '대충본부',
+        authorBranch: session ? session.branch : '대전충남본부',
+        authorRole: '본부 집행부',
+        authorMemberType: '조합원',
+        isAnonymous: false,
+        isSecret: false,
+        attachment: null,
+        comments: [],
+        createdAt: nowStr
+      });
+      showToast(`"${r.title}" 보고서가 커뮤니티(알립니다)에 게시되었습니다.`, 'success');
+    }
+
+    function publishItemToCommunity(type, itemId) {
+      const session = getSessionUser();
+      const branch = session ? session.branch : '대전충남본부';
+      const nowStr = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+      if (type === 'debate') {
+        const d = debates.find(x => x.id === itemId);
+        if (!d) return;
+        pushPostToCommunityApp({
+          id: 'POST-SYNC-' + d.id,
+          board: 'notice',
+          step1: '본부 알림',
+          step2: '행사알림',
+          title: `[${d.group} 토론 공유] ${d.topic}`,
+          content: `■ 제안사항:\n${d.proposal}\n\n찬성 ${d.proOpinions.length}건 / 반대 ${d.conOpinions.length}건`,
+          authorId: session ? session.id : 'MEM-ADMIN-01',
+          authorName: d.author,
+          authorBranch: branch,
+          authorRole: '본부 집행부',
+          authorMemberType: '조합원',
+          attachment: d.attachment || null,
+          comments: [],
+          createdAt: nowStr
+        });
+        showToast('토론 안건이 커뮤니티에 게시되었습니다.', 'success');
+      } else if (type === 'suggestion') {
+        const s = suggestions.find(x => x.id === itemId);
+        if (!s) return;
+        pushPostToCommunityApp({
+          id: 'POST-SYNC-' + s.id,
+          board: 'notice',
+          step1: '본부 알림',
+          step2: '일반안내',
+          title: `[건의 공유 · ${s.category}] ${s.title}`,
+          content: `${s.content}${s.reply ? `\n\n▶ 본부 검토(${s.status || '검토중'}): ${s.reply}` : ''}`,
+          authorId: session ? session.id : 'MEM-ADMIN-01',
+          authorName: s.isAnonymous ? '익명 건의 공유' : s.author,
+          authorBranch: branch,
+          authorRole: '본부 집행부',
+          authorMemberType: '조합원',
+          comments: [],
+          createdAt: nowStr
+        });
+        showToast('건의사항이 커뮤니티에 게시되었습니다.', 'success');
+      } else if (type === 'qna') {
+        const q = qnas.find(x => x.id === itemId);
+        if (!q) return;
+        const mappedComments = (q.answers || []).map(a => ({
+          id: a.id || ('CMT-' + Date.now()),
+          authorName: `${a.author} (본부 답변)`,
+          authorBranch: '대전충남본부',
+          text: a.text,
+          createdAt: a.createdAt || nowStr
+        }));
+        pushPostToCommunityApp({
+          id: 'POST-SYNC-' + q.id,
+          board: 'qna',
+          step1: '질문',
+          step2: '',
+          title: q.title,
+          content: q.content,
+          authorId: session ? session.id : 'MEM-ADMIN-01',
+          authorName: q.isAnonymous ? '익명 질문자' : q.author,
+          authorBranch: q.isAnonymous ? '비공개' : branch,
+          authorRole: '조합원',
+          authorMemberType: '조합원',
+          isAnonymous: q.isAnonymous,
+          isSecret: false,
+          comments: mappedComments,
+          createdAt: nowStr
+        });
+        showToast('Q&A 내용이 커뮤니티에 게시되었습니다.', 'success');
+      }
+    }
+
+    /* ==================== 토론합시다 ==================== */
+    function handleDebateFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 1024 * 1024 * 1.5) {
+        showToast('첨부파일은 1.5MB 이하만 가능합니다.', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        pendingDebateAttachment = { name: file.name, dataUrl: e.target.result };
+        document.getElementById('debate-file-name').textContent = file.name;
+        document.getElementById('debate-file-preview').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearDebateFile() {
+      pendingDebateAttachment = null;
+      document.getElementById('debate-file-input').value = '';
+      document.getElementById('debate-file-preview').classList.add('hidden');
+    }
+
+    function handleDebateSubmit(event) {
+      event.preventDefault();
+      const group = document.querySelector('input[name="debate-group"]:checked').value;
+      const topic = document.getElementById('debate-topic').value.trim();
+      const proposal = document.getElementById('debate-proposal').value.trim();
+      const proText = document.getElementById('debate-pro').value.trim();
+      const conText = document.getElementById('debate-con').value.trim();
+      const voteEnabled = document.getElementById('debate-vote-enabled').checked;
+      const author = document.getElementById('current-user-name').value.trim() || '대충본부 간부';
+      const nowStr = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+      debates.unshift({
+        id: 'DBT-' + Date.now(),
+        group,
+        topic,
+        proposal,
+        attachment: pendingDebateAttachment,
+        proOpinions: proText ? [{ author, text: proText, createdAt: nowStr }] : [],
+        conOpinions: conText ? [{ author, text: conText, createdAt: nowStr }] : [],
+        voteEnabled,
+        votes: { agree: 0, disagree: 0, voters: [] },
+        author,
+        createdAt: nowStr
+      });
+
+      pushNotification({
+        type: 'broadcast',
+        menuLabel: '토론합시다',
+        message: `[${group}] "${topic}" 새 토론 안건이 등록되었습니다.`,
+        targetMenu: 'debate'
+      });
+
+      saveCommunityState(true);
+      document.getElementById('debate-form').reset();
+      clearDebateFile();
+      renderAll();
+      showToast('토론 안건이 등록되었습니다.', 'success');
+    }
+
+    function setDebateGroupFilter(grp) {
+      currentDebateGroupFilter = grp;
+      ['all', '운영위원', '상집', '지부장'].forEach(k => {
+        const btn = document.getElementById(`dbg-filter-${k}`);
+        if (!btn) return;
+        btn.className = k === grp
+          ? 'px-3 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 text-white'
+          : 'px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+      renderDebates();
+    }
+
+    function addDebateOpinion(debateId, side) {
+      const input = document.getElementById(`debate-opinion-input-${debateId}`);
+      const text = input.value.trim();
+      if (!text) return;
+      const d = debates.find(x => x.id === debateId);
+      if (!d) return;
+      const author = document.getElementById('current-user-name').value.trim() || '참석위원';
+      const nowStr = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      if (side === 'pro') d.proOpinions.push({ author, text, createdAt: nowStr });
+      else d.conOpinions.push({ author, text, createdAt: nowStr });
+      input.value = '';
+      saveCommunityState(true);
+      renderDebates();
+    }
+
+    function castDebateVote(debateId, choice) {
+      const d = debates.find(x => x.id === debateId);
+      if (!d || !d.voteEnabled) return;
+      const uid = getClientUid();
+      d.votes.voters = d.votes.voters || [];
+      if (d.votes.voters.includes(uid)) {
+        showToast('이미 해당 안건에 투표하셨습니다.', 'info');
+        return;
+      }
+      if (choice === 'agree') d.votes.agree += 1;
+      else d.votes.disagree += 1;
+      d.votes.voters.push(uid);
+      saveCommunityState(true);
+      renderDebates();
+      showToast('투표가 반영되었습니다.', 'success');
+    }
+
+    function deleteDebate(id) {
+      if (!confirm('이 토론 안건을 삭제하시겠습니까?')) return;
+      debates = debates.filter(x => x.id !== id);
+      saveCommunityState(false);
+      sendDeleteToSheet(id, 'sys_item');
+      renderAll();
+      showToast('토론 안건이 삭제되었습니다.', 'info');
+    }
+
+    function renderDebates() {
+      const container = document.getElementById('debate-list-container');
+      if (!container) return;
+      const q = (document.getElementById('debate-search-input')?.value || '').trim().toLowerCase();
+      const list = debates.filter(d => {
+        if (currentDebateGroupFilter !== 'all' && d.group !== currentDebateGroupFilter) return false;
+        if (q) {
+          const hay = [d.topic, d.proposal, d.author, d.group].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">등록된 토론 안건이 없습니다.</div>`;
+        return;
+      }
+      container.innerHTML = list.map(d => `
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2.5 py-0.5 text-xs font-bold rounded-md bg-indigo-100 text-indigo-800">${escapeHtml(d.group)}</span>
+              <span class="px-2 py-0.5 text-[11px] font-bold rounded-md ${d.voteEnabled ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">
+                ${d.voteEnabled ? '찬반투표 진행중' : '의견수렴 전용'}
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+              <span>${escapeHtml(d.author)} · ${escapeHtml(d.createdAt)}</span>
+              <button type="button" onclick="importToReport('debate', '${d.id}')"
+                class="px-2 py-0.5 text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 rounded-lg">
+                보고서 상정
+              </button>
+              <button type="button" onclick="publishItemToCommunity('debate', '${d.id}')"
+                class="px-2 py-0.5 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg">
+                커뮤니티 게시
+              </button>
+              <button type="button" onclick="deleteDebate('${d.id}')"
+                class="px-2 py-0.5 text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-200 rounded-lg">
+                삭제
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(d.topic)}</h3>
+            <p class="text-xs sm:text-sm text-slate-700 mt-1 whitespace-pre-line">${escapeHtml(d.proposal)}</p>
+            ${d.attachment && (d.attachment.driveUrl || d.attachment.downloadUrl) ? `
+              <a href="${escapeHtml(d.attachment.driveUrl || d.attachment.downloadUrl)}" target="_blank" rel="noopener"
+                class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-xs font-bold text-indigo-700">
+                <i data-lucide="paperclip" class="w-3.5 h-3.5"></i> ${escapeHtml(d.attachment.name)} (드라이브 열기)
+              </a>
+            ` : (d.attachment && d.attachment.dataUrl ? `
+              <a href="${d.attachment.dataUrl}" download="${escapeHtml(d.attachment.name)}"
+                class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-bold text-indigo-700">
+                <i data-lucide="paperclip" class="w-3.5 h-3.5"></i> ${escapeHtml(d.attachment.name)}
+              </a>
+            ` : (d.attachment ? `<span class="inline-block mt-2 text-xs text-slate-400">📎 ${escapeHtml(d.attachment.name)}</span>` : ''))}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+              <p class="font-bold text-emerald-900">찬성 의견 (${d.proOpinions.length})</p>
+              ${d.proOpinions.map(o => `<p class="text-slate-700"><strong>${escapeHtml(o.author)}:</strong> ${escapeHtml(o.text)}</p>`).join('') || '<p class="text-slate-400">등록된 찬성 의견이 없습니다.</p>'}
+            </div>
+            <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1.5">
+              <p class="font-bold text-rose-900">반대 의견 (${d.conOpinions.length})</p>
+              ${d.conOpinions.map(o => `<p class="text-slate-700"><strong>${escapeHtml(o.author)}:</strong> ${escapeHtml(o.text)}</p>`).join('') || '<p class="text-slate-400">등록된 반대 의견이 없습니다.</p>'}
+            </div>
+          </div>
+
+          ${d.voteEnabled ? `
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-amber-950">투표 현황 — 찬성: <strong>${d.votes.agree}</strong>표 · 반대: <strong>${d.votes.disagree}</strong>표</span>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="castDebateVote('${d.id}', 'agree')" class="px-3 py-1 font-bold bg-emerald-600 text-white rounded-lg">찬성 투표</button>
+                <button type="button" onclick="castDebateVote('${d.id}', 'disagree')" class="px-3 py-1 font-bold bg-rose-600 text-white rounded-lg">반대 투표</button>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="flex gap-2">
+            <input type="text" id="debate-opinion-input-${d.id}" placeholder="의견을 입력하세요..."
+              class="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-lg" />
+            <button type="button" onclick="addDebateOpinion('${d.id}', 'pro')" class="px-3 py-1.5 text-xs font-bold bg-emerald-600 text-white rounded-lg">찬성등록</button>
+            <button type="button" onclick="addDebateOpinion('${d.id}', 'con')" class="px-3 py-1.5 text-xs font-bold bg-rose-600 text-white rounded-lg">반대등록</button>
+          </div>
+        </article>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    /* ==================== 건의합니다 (상태관리 & 검토결과 포함) ==================== */
+    function handleSuggestionSubmit(event) {
+      event.preventDefault();
+      const category = document.getElementById('sug-category').value;
+      const title = document.getElementById('sug-title').value.trim();
+      const content = document.getElementById('sug-content').value.trim();
+      const isAnonymous = document.getElementById('sug-anonymous').checked;
+      const author = isAnonymous ? '익명' : (document.getElementById('current-user-name').value.trim() || '조합원');
+      const nowStr = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+      suggestions.unshift({
+        id: 'SUG-' + Date.now(),
+        category,
+        status: '접수',
+        title,
+        content,
+        author,
+        isAnonymous,
+        reply: '',
+        replyAuthor: '',
+        createdAt: nowStr
+      });
+
+      pushNotification({
+        type: 'broadcast',
+        menuLabel: '건의합니다',
+        message: `[${category}] "${title}" 새 건의사항이 등록되었습니다.`,
+        targetMenu: 'suggestion'
+      });
+
+      saveCommunityState(true);
+      document.getElementById('suggestion-form').reset();
+      renderAll();
+      showToast('건의사항이 등록되었습니다.', 'success');
+    }
+
+    function updateSuggestionStatus(sugId, nextStatus) {
+      const s = suggestions.find(x => x.id === sugId);
+      if (!s) return;
+      s.status = nextStatus;
+      saveCommunityState(true);
+      renderSuggestions();
+      showToast(`건의 상태가 "${nextStatus}"(으)로 변경되었습니다.`, 'info');
+    }
+
+    function saveSuggestionReply(sugId) {
+      const input = document.getElementById(`sug-reply-input-${sugId}`);
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+      const s = suggestions.find(x => x.id === sugId);
+      if (!s) return;
+      s.reply = text;
+      s.replyAuthor = document.getElementById('current-user-name').value.trim() || '대충본부';
+      if (!s.status || s.status === '접수') s.status = '검토중';
+      saveCommunityState(true);
+      renderSuggestions();
+      showToast('본부 검토 의견이 저장되었습니다.', 'success');
+    }
+
+    function deleteSuggestion(id) {
+      if (!confirm('이 건의사항을 삭제하시겠습니까?')) return;
+      suggestions = suggestions.filter(x => x.id !== id);
+      saveCommunityState(false);
+      sendDeleteToSheet(id, 'sys_item');
+      renderAll();
+      showToast('건의사항이 삭제되었습니다.', 'info');
+    }
+
+    function setSuggestionFilter(cat) {
+      currentSuggestionFilter = cat;
+      ['all', '본부운영', '노사협의', '지부운영', '기타'].forEach(k => {
+        const btn = document.getElementById(`sug-filter-${k}`);
+        if (!btn) return;
+        btn.className = k === cat
+          ? 'px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white'
+          : 'px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+      renderSuggestions();
+    }
+
+    function renderSuggestions() {
+      const container = document.getElementById('suggestion-list-container');
+      if (!container) return;
+      const q = (document.getElementById('suggestion-search-input')?.value || '').trim().toLowerCase();
+      const list = suggestions.filter(s => {
+        if (currentSuggestionFilter !== 'all' && s.category !== currentSuggestionFilter) return false;
+        if (q) {
+          const hay = [s.title, s.content, s.reply || '', s.category, s.author].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">등록된 건의사항이 없습니다.</div>`;
+        return;
+      }
+      container.innerHTML = list.map(s => {
+        const st = s.status || '접수';
+        const stColor = st === '처리완료' ? 'bg-blue-100 text-blue-800'
+          : st === '노사협의 상정' ? 'bg-amber-100 text-amber-800'
+          : st === '검토중' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-700';
+        return `
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2.5 py-0.5 text-xs font-bold rounded-md bg-emerald-100 text-emerald-800">${escapeHtml(s.category)}</span>
+              <span class="px-2 py-0.5 text-[11px] font-bold rounded-md ${stColor}">${escapeHtml(st)}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+              <span>${s.isAnonymous ? '익명 게시' : escapeHtml(s.author)} · ${escapeHtml(s.createdAt)}</span>
+              <button type="button" onclick="importToReport('suggestion', '${s.id}')"
+                class="px-2 py-0.5 text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 rounded-lg">
+                보고서 상정
+              </button>
+              <button type="button" onclick="publishItemToCommunity('suggestion', '${s.id}')"
+                class="px-2 py-0.5 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg">
+                커뮤니티 게시
+              </button>
+              <button type="button" onclick="deleteSuggestion('${s.id}')"
+                class="px-2 py-0.5 text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-200 rounded-lg">
+                삭제
+              </button>
+            </div>
+          </div>
+          <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(s.title)}</h3>
+          <p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line">${escapeHtml(s.content)}</p>
+          ${s.reply ? `
+            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs space-y-1">
+              <p class="font-bold text-emerald-900">본부 검토·처리 의견 (${escapeHtml(s.replyAuthor || '본부')})</p>
+              <p class="text-slate-800 whitespace-pre-line">${escapeHtml(s.reply)}</p>
+            </div>
+          ` : ''}
+          <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-2 items-center">
+            <select onchange="updateSuggestionStatus('${s.id}', this.value)"
+              class="px-2.5 py-1.5 text-xs font-bold border border-slate-300 rounded-lg bg-white">
+              ${['접수', '검토중', '노사협의 상정', '처리완료'].map(opt => `<option value="${opt}" ${st === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+            </select>
+            <input type="text" id="sug-reply-input-${s.id}" value="${escapeHtml(s.reply || '')}" placeholder="본부 검토결과 또는 처리내용 입력..."
+              class="flex-1 min-w-[180px] px-3 py-1.5 text-xs border border-slate-300 rounded-lg" />
+            <button type="button" onclick="saveSuggestionReply('${s.id}')"
+              class="px-3 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg">
+              결과저장
+            </button>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    /* ==================== Q&A ==================== */
+    function handleQnaSubmit(event) {
+      event.preventDefault();
+      const title = document.getElementById('qna-title').value.trim();
+      const content = document.getElementById('qna-content').value.trim();
+      const isAnonymous = document.getElementById('qna-anonymous').checked;
+      const rawName = document.getElementById('current-user-name').value.trim() || '질문자';
+      const askerUid = getClientUid();
+      const nowStr = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+      qnas.unshift({
+        id: 'QNA-' + Date.now(),
+        title,
+        content,
+        author: isAnonymous ? '익명 질문자' : rawName,
+        isAnonymous,
+        askerUid,
+        answers: [],
+        createdAt: nowStr
+      });
+
+      pushNotification({
+        type: 'broadcast',
+        menuLabel: 'Q&A',
+        message: `새 질문 "${title}"이 등록되었습니다.`,
+        targetMenu: 'qna'
+      });
+
+      saveCommunityState(true);
+      document.getElementById('qna-form').reset();
+      renderAll();
+      showToast('질문이 등록되었습니다.', 'success');
+    }
+
+    function setQnaFilter(f) {
+      currentQnaFilter = f;
+      ['all', 'unanswered', 'answered'].forEach(k => {
+        const btn = document.getElementById(`qna-filter-${k}`);
+        if (!btn) return;
+        btn.className = k === f
+          ? 'px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-600 text-white'
+          : 'px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+      renderQnas();
+    }
+
+    function addQnaAnswer(qnaId) {
+      const input = document.getElementById(`qna-ans-input-${qnaId}`);
+      const text = input.value.trim();
+      if (!text) return;
+      const q = qnas.find(x => x.id === qnaId);
+      if (!q) return;
+      const author = document.getElementById('current-user-name').value.trim() || '대충본부 답변자';
+      const nowStr = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+      q.answers.push({
+        id: 'ANS-' + Date.now(),
+        author,
+        text,
+        createdAt: nowStr
+      });
+
+      pushNotification({
+        type: 'qna_answer',
+        menuLabel: 'Q&A 답변',
+        message: `질문 "${q.title}"에 ${author}님의 답변이 등록되었습니다.`,
+        targetUid: q.askerUid || null,
+        targetMenu: 'qna'
+      });
+
+      input.value = '';
+      saveCommunityState(true);
+      renderAll();
+      showToast('답변이 등록되었으며 질문자에게 알림이 발송되었습니다.', 'success');
+    }
+
+    function deleteQna(id) {
+      if (!confirm('이 Q&A 글을 삭제하시겠습니까?')) return;
+      qnas = qnas.filter(x => x.id !== id);
+      saveCommunityState(false);
+      sendDeleteToSheet(id, 'sys_item');
+      renderAll();
+      showToast('Q&A가 삭제되었습니다.', 'info');
+    }
+
+    function renderQnas() {
+      const container = document.getElementById('qna-list-container');
+      if (!container) return;
+      const qSearch = (document.getElementById('qna-search-input')?.value || '').trim().toLowerCase();
+      const list = qnas.filter(q => {
+        const hasAns = (q.answers || []).length > 0;
+        if (currentQnaFilter === 'answered' && !hasAns) return false;
+        if (currentQnaFilter === 'unanswered' && hasAns) return false;
+        if (qSearch) {
+          const hay = [q.title, q.content, ...(q.answers || []).map(a => a.text)].join(' ').toLowerCase();
+          if (!hay.includes(qSearch)) return false;
+        }
+        return true;
+      });
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">등록된 질문이 없습니다.</div>`;
+        return;
+      }
+      container.innerHTML = list.map(q => {
+        const hasAns = (q.answers || []).length > 0;
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 text-xs font-bold rounded-md ${hasAns ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${hasAns ? `답변완료 (${q.answers.length})` : '답변대기'}
+              </span>
+              <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                <span>${q.isAnonymous ? '익명 질문자' : escapeHtml(q.author)} · ${escapeHtml(q.createdAt)}</span>
+                <button type="button" onclick="publishItemToCommunity('qna', '${q.id}')"
+                  class="px-2 py-0.5 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg">
+                  커뮤니티 게시
+                </button>
+                <button type="button" onclick="deleteQna('${q.id}')"
+                  class="px-2 py-0.5 text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-200 rounded-lg">
+                  삭제
+                </button>
+              </div>
+            </div>
+
+            <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(q.title)}</h3>
+            <p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line">${escapeHtml(q.content)}</p>
+
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+              ${(q.answers || []).map(a => `
+                <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 text-xs space-y-1">
+                  <div class="flex justify-between font-bold text-amber-950">
+                    <span>답변 · ${escapeHtml(a.author)}</span>
+                    <span class="text-[10px] text-amber-700">${escapeHtml(a.createdAt)}</span>
+                  </div>
+                  <p class="text-slate-800 whitespace-pre-line">${escapeHtml(a.text)}</p>
+                </div>
+              `).join('')}
+              <div class="flex gap-2">
+                <input type="text" id="qna-ans-input-${q.id}" placeholder="답변을 입력하세요..."
+                  class="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-lg" />
+                <button type="button" onclick="addQnaAnswer('${q.id}')"
+                  class="px-3.5 py-1.5 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white rounded-lg">
+                  답변등록
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /* ==================== 일정·구글캘린더 & 전자서명부 회의 개설 연계 ==================== */
+    function buildGoogleCalendarUrl(sched) {
+      const cleanDate = (sched.date || '').replace(/-/g, '');
+      const startPart = (sched.startTime || '09:00').replace(':', '') + '00';
+      const endPart = (sched.endTime || '10:00').replace(':', '') + '00';
+      const params = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: `[대충본부] ${sched.title}`,
+        dates: `${cleanDate}T${startPart}/${cleanDate}T${endPart}`,
+        details: `[${sched.category}]\n${sched.description || ''}`,
+        location: sched.location || ''
+      });
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
+    function openInGoogleCalendar(schedId) {
+      const sched = schedules.find(s => s.id === schedId);
+      if (!sched) return;
+      window.open(buildGoogleCalendarUrl(sched), '_blank', 'noopener');
+    }
+
+
+    /* ==================== 공문작성기(4docgen.html) 연동 핸드오프 ==================== */
+    function openDocgenFromReport(reportId) {
+      const r = reports.find(item => item.id === reportId);
+      if (!r) return;
+      const bodyLines = [];
+      if (r.agenda) bodyLines.push('[주요 안건 및 논의 사항]
+' + r.agenda);
+      if (r.result) bodyLines.push('[결과 및 의결/합의 사항]
+' + r.result);
+      if (r.followup) bodyLines.push('[후속조치]
+' + r.followup);
+
+      const payload = {
+        source: 'system_report',
+        subject: `${r.title} 결과 통보`,
+        docDate: r.date || new Date().toISOString().split('T')[0],
+        useMeetingInfo: true,
+        meetingDates: [{ date: r.date || new Date().toISOString().split('T')[0], startTime: (r.time || '14:00').split('~')[0].trim().slice(0, 5) || '14:00', endTime: '' }],
+        mtgPlace: r.location || '지역본부 2층 대회의실',
+        mtgTarget: r.attendees || '해당 참석 대상자',
+        extraBody: bodyLines.join('
+
+'),
+        authorName: r.author || getCurrentUserName()
+      };
+      try {
+        localStorage.setItem(DOCGEN_HANDOFF_KEY, JSON.stringify(payload));
+      } catch (e) {}
+      navigateToSystem('docgen', 'from=system');
+    }
+
+    function openDocgenFromSchedule(schedId) {
+      const s = schedules.find(item => item.id === schedId);
+      if (!s) return;
+      const payload = {
+        source: 'system_schedule',
+        subject: `${s.title} 개최 통보`,
+        docDate: new Date().toISOString().split('T')[0],
+        useMeetingInfo: true,
+        meetingDates: [{ date: s.date || new Date().toISOString().split('T')[0], startTime: s.startTime || '14:00', endTime: s.endTime || '16:00' }],
+        mtgPlace: s.location || '지역본부 2층 대회의실',
+        mtgTarget: s.category || '본부 회의 참석 대상자',
+        extraBody: s.description ? `[안건 및 준비사항]
+${s.description}` : '',
+        authorName: s.author || getCurrentUserName()
+      };
+      try {
+        localStorage.setItem(DOCGEN_HANDOFF_KEY, JSON.stringify(payload));
+      } catch (e) {}
+      navigateToSystem('docgen', 'from=system');
+    }
+
+    function openScheduleInAttendance(schedId) {
+      const sched = schedules.find(s => s.id === schedId);
+      if (!sched) return;
+      const inferredType = sched.title.includes('상집') || sched.title.includes('상무집행') ? '상무집행위원회'
+        : sched.title.includes('대의원') ? '대의원대회'
+        : sched.title.includes('지부장') ? '지부장회의'
+        : sched.title.includes('운영위') ? '본부운영위원회' : '본부운영위원회';
+      const timeRange = `${sched.startTime || '14:00'} ~ ${sched.endTime || '16:00'}`;
+      const handoff = {
+        meetingType: inferredType,
+        date: sched.date,
+        time: timeRange,
+        place: sched.location || '지역본부 2층 대회의실',
+        title: sched.title
+      };
+      try {
+        localStorage.setItem(SCHEDULE_TO_MEETING_KEY, JSON.stringify(handoff));
+      } catch (e) {}
+      const qs = new URLSearchParams({
+        newMeeting: '1',
+        type: handoff.meetingType,
+        date: handoff.date || '',
+        time: handoff.time,
+        place: handoff.place
+      }).toString();
+      navigateToSystem('attendance', qs);
+    }
+
+    function syncScheduleToBandStorage(sched) {
+      try {
+        const raw = localStorage.getItem(BAND_SCHEDULES_SHARED_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        if (!list.some(item => item.id === sched.id)) {
+          list.unshift(sched);
+          localStorage.setItem(BAND_SCHEDULES_SHARED_KEY, JSON.stringify(list));
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      postToCentralApi({ action: 'publish_schedule_to_band', schedule: sched });
+    }
+
+    function handleScheduleSubmit(event) {
+      event.preventDefault();
+      const title = document.getElementById('sched-title').value.trim();
+      const category = document.getElementById('sched-category').value;
+      const location = document.getElementById('sched-location').value.trim();
+      const date = document.getElementById('sched-date').value;
+      const startTime = document.getElementById('sched-start').value || '14:00';
+      const endTime = document.getElementById('sched-end').value || '16:00';
+      const description = document.getElementById('sched-desc').value.trim();
+      const syncComm = document.getElementById('sched-sync-community').checked;
+      const openGcal = document.getElementById('sched-open-gcal').checked;
+      const author = document.getElementById('current-user-name').value.trim() || '대충본부';
+
+      const newSched = {
+        id: 'SCH-' + Date.now(),
+        title,
+        category,
+        location,
+        date,
+        startTime,
+        endTime,
+        description,
+        author
+      };
+
+      schedules.unshift(newSched);
+      pushNotification({
+        type: 'broadcast',
+        menuLabel: '일정 등록',
+        message: `[${category}] "${title}" (${date} ${startTime}) 일정이 등록되었습니다.`,
+        targetMenu: 'schedule'
+      });
+      saveCommunityState(true);
+
+      if (syncComm) {
+        syncScheduleToBandStorage(newSched);
+      }
+
+      document.getElementById('schedule-form').reset();
+      document.getElementById('sched-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('sched-start').value = '14:00';
+      document.getElementById('sched-end').value = '16:00';
+      renderAll();
+      showToast('일정이 등록되었습니다.', 'success');
+
+      if (openGcal) {
+        window.open(buildGoogleCalendarUrl(newSched), '_blank', 'noopener');
+      }
+    }
+
+    function deleteSchedule(id) {
+      if (!confirm('이 일정을 삭제하시겠습니까?')) return;
+      schedules = schedules.filter(s => s.id !== id);
+      saveCommunityState(false);
+      sendDeleteToSheet(id, 'schedule');
+      renderAll();
+      showToast('일정이 삭제되었습니다.', 'info');
+    }
+
+    function exportSchedulesToICS() {
+      if (schedules.length === 0) {
+        showToast('내보낼 일정이 없습니다.', 'error');
+        return;
+      }
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DaejeongHQ//UnifiedSystem//KO'];
+      schedules.forEach(s => {
+        const d = (s.date || '').replace(/-/g, '');
+        const st = (s.startTime || '09:00').replace(':', '') + '00';
+        const et = (s.endTime || '10:00').replace(':', '') + '00';
+        lines.push(
+          'BEGIN:VEVENT',
+          `UID:${s.id}@daejeonghq`,
+          `DTSTART:${d}T${st}`,
+          `DTEND:${d}T${et}`,
+          `SUMMARY:[대충본부] ${s.title}`,
+          `LOCATION:${s.location || ''}`,
+          `DESCRIPTION:${(s.description || '').replace(/\n/g, '\\n')}`,
+          'END:VEVENT'
+        );
+      });
+      lines.push('END:VCALENDAR');
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `대충본부_일정표_${new Date().toISOString().split('T')[0]}.ics`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('.ics 캘린더 파일이 저장되었습니다.', 'success');
+    }
+
+    function renderSchedules() {
+      const container = document.getElementById('schedule-list-container');
+      if (!container) return;
+      if (schedules.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">등록된 일정이 없습니다.</div>`;
+        return;
+      }
+      const sorted = [...schedules].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      container.innerHTML = sorted.map(s => `
+        <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-md bg-teal-100 text-teal-800">${escapeHtml(s.category)}</span>
+              <span class="text-xs font-extrabold text-slate-800">${escapeHtml(s.date)} · ${escapeHtml(s.startTime)} ~ ${escapeHtml(s.endTime)}</span>
+              ${s.location ? `<span class="text-xs text-slate-500">· ${escapeHtml(s.location)}</span>` : ''}
+            </div>
+            <h4 class="text-base font-bold text-slate-900">${escapeHtml(s.title)}</h4>
+            ${s.description ? `<p class="text-xs text-slate-600 whitespace-pre-line">${escapeHtml(s.description)}</p>` : ''}
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openDocgenFromSchedule('${s.id}')"
+              class="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl transition">
+              <i data-lucide="file-signature" class="w-3.5 h-3.5"></i>
+              <span>공문 작성</span>
+            </button>
+            <button type="button" onclick="openScheduleInAttendance('${s.id}')"
+              class="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl transition">
+              <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+              <span>전자서명부 회의 개설</span>
+            </button>
+            <button type="button" onclick="openInGoogleCalendar('${s.id}')"
+              class="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition">
+              <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+              <span>캘린더</span>
+            </button>
+            <button type="button" onclick="deleteSchedule('${s.id}')"
+              class="px-2.5 py-2 text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200 rounded-xl">
+              삭제
+            </button>
+          </div>
+        </article>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    /* ==================== 알림 드롭다운 및 CSV/JSON 내보내기 ==================== */
+    function toggleNotifDropdown() {
+      document.getElementById('notif-dropdown').classList.toggle('hidden');
+      renderNotifications();
+    }
+
+    function renderNotifications() {
+      const uid = getClientUid();
+      const visible = notifications.filter(n => !n.targetUid || n.targetUid === uid);
+      const unread = visible.filter(n => !(n.readBy || []).includes(uid)).length;
+      const badge = document.getElementById('notif-unread-badge');
+      if (unread > 0) {
+        badge.textContent = unread;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+      const listEl = document.getElementById('notif-list');
+      if (!listEl) return;
+      if (visible.length === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">알림이 없습니다.</div>`;
+        return;
+      }
+      listEl.innerHTML = visible.map(n => {
+        const isRead = (n.readBy || []).includes(uid);
+        return `
+          <div onclick="readSingleNotif('${n.id}', '${n.targetMenu || 'report'}')"
+            class="p-3.5 cursor-pointer hover:bg-slate-50 transition ${isRead ? 'bg-white opacity-70' : 'bg-amber-50/60'}">
+            <div class="flex items-center justify-between mb-1">
+              <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-800 text-white">${escapeHtml(n.menuLabel)}</span>
+              <span class="text-[10px] text-slate-400">${escapeHtml(n.createdAt)}</span>
+            </div>
+            <p class="text-xs text-slate-800">${escapeHtml(n.message)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function readSingleNotif(id, targetMenu) {
+      const uid = getClientUid();
+      const n = notifications.find(item => item.id === id);
+      if (n) {
+        n.readBy = n.readBy || [];
+        if (!n.readBy.includes(uid)) n.readBy.push(uid);
+        saveCommunityState(false);
+      }
+      document.getElementById('notif-dropdown').classList.add('hidden');
+      switchMainMenu(targetMenu);
+      renderNotifications();
+    }
+
+    function markAllNotifsRead() {
+      const uid = getClientUid();
+      notifications.forEach(n => {
+        n.readBy = n.readBy || [];
+        if (!n.readBy.includes(uid)) n.readBy.push(uid);
+      });
+      saveCommunityState(false);
+      renderNotifications();
+    }
+
+    function exportToCSV() {
+      const headers = ['문서번호', '구분', '세부유형', '제목', '일자', '시간', '장소', '작성자', '참석자', '안건', '결과', '후속조치', '상태'];
+      const rows = reports.map(r => [
+        r.id,
+        r.category === 'negotiation' ? '사측협의' : '본부 자체 행사·회의',
+        r.subtype,
+        r.title,
+        r.date,
+        r.time || '',
+        r.location || '',
+        r.author,
+        r.attendees || '',
+        r.agenda,
+        r.result,
+        r.followup || '',
+        r.status
+      ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `대충본부_통합보고서_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV 파일이 다운로드되었습니다.', 'success');
+    }
+
+    function exportBackupJSON() {
+      const data = { reports, debates, suggestions, qnas, schedules, notifications };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `대충본부_통합백업_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('백업 파일(.json)이 저장되었습니다.', 'success');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed)) {
+            reports = parsed;
+          } else if (parsed && typeof parsed === 'object') {
+            if (Array.isArray(parsed.reports)) reports = parsed.reports;
+            if (Array.isArray(parsed.debates)) debates = parsed.debates;
+            if (Array.isArray(parsed.suggestions)) suggestions = parsed.suggestions;
+            if (Array.isArray(parsed.qnas)) qnas = parsed.qnas;
+            if (Array.isArray(parsed.schedules)) schedules = parsed.schedules;
+            if (Array.isArray(parsed.notifications)) notifications = parsed.notifications;
+          }
+          saveReports(false);
+          saveCommunityState(false);
+          populateSubtypeFilter();
+          renderAll();
+          showToast('백업 데이터가 복원되었습니다.', 'success');
+        } catch (err) {
+          showToast('올바른 JSON 백업 파일이 아닙니다.', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAll() {
+      updateStats();
+      updateMenuBadges();
+      renderReports();
+      renderDebates();
+      renderSuggestions();
+      renderQnas();
+      renderSchedules();
+      renderNotifications();
+    }
+
+    function updateMenuBadges() {
+      document.getElementById('badge-menu-report').textContent = reports.length;
+      document.getElementById('badge-menu-debate').textContent = debates.length;
+      document.getElementById('badge-menu-suggestion').textContent = suggestions.length;
+      document.getElementById('badge-menu-qna').textContent = qnas.length;
+      document.getElementById('badge-menu-schedule').textContent = schedules.length;
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-slate-900 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-800',
+        info: 'bg-slate-800 text-white border-amber-400'
+      };
+      toast.className = `px-4 py-3 rounded-xl shadow-lg border-l-4 text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
