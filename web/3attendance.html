@@ -657,9 +657,9 @@
 
   <!-- 메인 3개 탭 -->
   <div class="main-tabs">
-    <div class="main-tab active" id="tab-btn-scan" onclick="switchMainTab('scan')">1. QR 출석 스캔</div>
-    <div class="main-tab" id="tab-btn-members" onclick="switchMainTab('members')">2. 참석대상 명단·QR 관리</div>
-    <div class="main-tab" id="tab-btn-sheet" onclick="switchMainTab('sheet')">3. 출석·대리참석 서명부 (여비정산)</div>
+    <div class="main-tab active" id="tab-btn-scan" onclick="switchMainTab('scan')">QR 출석</div>
+    <div class="main-tab" id="tab-btn-members" onclick="switchMainTab('members')">QR 관리</div>
+    <div class="main-tab" id="tab-btn-sheet" onclick="switchMainTab('sheet')">참석자 서명부</div>
   </div>
 
   <!-- TAB 1: QR 출석 스캔 -->
@@ -726,8 +726,7 @@
         <div class="form-group">
           <label>구분 *</label>
           <select id="mem-category" onchange="onMemberCategoryChange()">
-            <option value="상무집행위원">상무집행위원</option>
-            <option value="운영위원">운영위원 (지부장 + 상무집행위원)</option>
+            <option value="집행부">집행부</option>
             <option value="지부장">지부장</option>
             <option value="대의원">대의원</option>
             <option value="참관인">참관인</option>
@@ -739,7 +738,7 @@
         </div>
         <div class="form-group">
           <label>소속지부 * (출장소는 개별 지부 표기)</label>
-          <input type="text" id="mem-branch" list="unit-datalist" placeholder="예: 지역본부, 대충본부, 보령지부, 서천지부" />
+          <input type="text" id="mem-branch" list="unit-datalist" placeholder="예: 대전지역본부지부, 대충본부, 보령지부, 서천지부" />
         </div>
         <div class="form-group" id="mem-position-group">
           <label>직책 *</label>
@@ -957,32 +956,32 @@
         <div>
           <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">개최 지부(단위) 선택 *</label>
           <select id="m-host-unit" onchange="onHostUnitChange()">
-            <option value="지역본부">지역본부 (2·3·7층 회의실 선택)</option>
-            <option value="대충본부">대충본부 (노조 사무실 회의실)</option>
-            <option value="세종지부">세종지부</option>
-            <option value="보령지부">보령지부</option>
-            <option value="서천지부">서천지부</option>
-            <option value="서산지부">서산지부</option>
-            <option value="태안지부">태안지부</option>
-            <option value="논산지부">논산지부</option>
             <option value="계룡지부">계룡지부</option>
-            <option value="부여지부">부여지부</option>
-            <option value="청양지부">청양지부</option>
-            <option value="천안지부">천안지부</option>
-            <option value="아산지부">아산지부</option>
             <option value="공주지부">공주지부</option>
-            <option value="당진지부">당진지부</option>
-            <option value="홍성지부">홍성지부</option>
-            <option value="예산지부">예산지부</option>
             <option value="금산지부">금산지부</option>
+            <option value="논산지부">논산지부</option>
+            <option value="당진지부">당진지부</option>
+            <option value="대충본부">대충본부 (노조 사무실 회의실)</option>
             <option value="대전동부지부">대전동부지부</option>
             <option value="대전서부지부">대전서부지부</option>
             <option value="대전유성지부">대전유성지부</option>
             <option value="대전중부지부">대전중부지부</option>
+            <option value="대전지역본부지부">대전지역본부지부 (2·3·7층 회의실 선택)</option>
+            <option value="보령지부">보령지부</option>
+            <option value="부여지부">부여지부</option>
+            <option value="서산지부">서산지부</option>
+            <option value="서천지부">서천지부</option>
+            <option value="세종지부">세종지부</option>
+            <option value="아산지부">아산지부</option>
+            <option value="예산지부">예산지부</option>
+            <option value="청양지부">청양지부</option>
+            <option value="천안지부">천안지부</option>
+            <option value="태안지부">태안지부</option>
+            <option value="홍성지부">홍성지부</option>
           </select>
         </div>
         <div id="hq-room-select-wrap">
-          <label style="font-size:0.82rem; font-weight:700; color:#1d4ed8; display:block; margin-bottom:4px;">지역본부 회의실 선택 *</label>
+          <label style="font-size:0.82rem; font-weight:700; color:#1d4ed8; display:block; margin-bottom:4px;">대전지역본부지부 회의실 선택 *</label>
           <select id="m-hq-room" onchange="syncHqRoomText()">
             <option value="2층 대회의실">2층 대회의실</option>
             <option value="3층 회의실">3층 회의실</option>
@@ -993,7 +992,7 @@
 
       <div style="margin-top:10px;">
         <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">상단 표시 회의장소 (직접 수정 가능)</label>
-        <input type="text" id="m-place" placeholder="예: 지역본부 2층 대회의실" />
+        <input type="text" id="m-place" placeholder="예: 대전지역본부지부 2층 대회의실" />
       </div>
     </div>
 
@@ -1022,7 +1021,7 @@
         </div>
       </div>
       <p style="font-size:0.78rem; color:var(--muted); margin:8px 0 0;">
-        ※ 구글맵 왕복 최단 직선거리(km) × 우회계수 × km당 단가 (지역본부·세종지부·대충본부는 동일 청사 관내 0원 적용)
+        ※ 구글맵 왕복 최단 직선거리(km) × 우회계수 × km당 단가 (대전지역본부지부·세종지부·대충본부는 동일 청사 관내 0원 적용)
       </p>
     </div>
 
@@ -1102,7 +1101,7 @@
     docgen: '4docgen.html'
   };
 
-  // 상무집행위원 상단 고정 직책 (본부장, 수석부본부장, 부본부장, 사무국장)
+  // 집행부 상단 고정 직책 (본부장, 수석부본부장, 부본부장, 사무국장)
   const FIXED_EXEC_POSITIONS = [
     '본부장',
     '수석부본부장',
@@ -1110,7 +1109,7 @@
     '사무국장'
   ];
 
-  // 상무집행위원 나머지 직책 (가나다순 정렬)
+  // 집행부 나머지 직책 (가나다순 정렬)
   const SORTED_EXEC_DEPT_POSITIONS = [
     '교육부장', '문화부장', '미디어소통부장', '법규부장', '복리후생부장',
     '선전부장', '여성부장', '연대사업부장', '장기요양부장', '쟁의부장',
@@ -1119,7 +1118,6 @@
   ].sort((a, b) => a.localeCompare(b, 'ko-KR'));
 
   const EXEC_POSITIONS = [...FIXED_EXEC_POSITIONS, ...SORTED_EXEC_DEPT_POSITIONS];
-  const STEERING_POSITIONS = ['지부장', ...EXEC_POSITIONS];
 
   let STATE = {
     spreadsheetUrl: '',
@@ -1134,7 +1132,14 @@
   let IS_NEW_MEETING_MODE = false;
   let isAdminAuthenticated = false;
   let PENDING_NEW_MEETING_PREFILL = null;
-  // 관리자 PIN은 클라이언트 평문 저장 없이 Google Apps Script 서버(PropertiesService SHA-256)에서 검증합니다.
+
+  function formatCategoryDisplay(cat) {
+    return cat === '상무집행위원' ? '집행부' : String(cat || '');
+  }
+
+  function formatVoteDisplay(hasVote) {
+    return hasVote ? '의결' : '비의결';
+  }
 
   function getSystemLinks() {
     try {
@@ -1288,7 +1293,7 @@
         meetingType: paramsObj.type || '본부운영위원회',
         date: paramsObj.date || new Date().toISOString().slice(0, 10),
         time: paramsObj.time || '14:00 ~ 16:00',
-        place: paramsObj.place || '지역본부 2층 대회의실'
+        place: paramsObj.place || '대전지역본부지부 2층 대회의실'
       };
       openAdminSettingsEntry();
     };
@@ -1535,8 +1540,12 @@
       `<option value="${item.meetingId}" ${m && item.meetingId === m.meetingId ? 'selected' : ''}>${item.meetingTitle}</option>`
     ).join('');
 
+    const sortedBranches = [...(data.branches || [])]
+      .map(b => b === '지역본부' ? '대전지역본부지부' : b)
+      .sort((a, b) => String(a || '').localeCompare(String(b || ''), 'ko-KR'));
+
     document.getElementById('unit-datalist').innerHTML =
-      data.branches.map(b => `<option value="${b}"></option>`).join('');
+      sortedBranches.map(b => `<option value="${b}"></option>`).join('');
 
     const totalMembers = data.members.length;
     const voteMembers = data.members.filter(x => x.hasVote).length;
@@ -1589,8 +1598,8 @@
     wrap.innerHTML = sortedMembers.map(m => `
       <div class="qr-card">
         <div class="qr-card-top">
-          <span class="pill-cat">${m.category}</span>
-          <span class="pill-vote ${m.hasVote ? '' : 'no'}">의결권${m.hasVote ? 'O' : 'X'}</span>
+          <span class="pill-cat">${formatCategoryDisplay(m.category)}</span>
+          <span class="pill-vote ${m.hasVote ? '' : 'no'}">${formatVoteDisplay(m.hasVote)}</span>
           <button class="btn btn-blue btn-sm" onclick="editMember('${m.memberId}')">수정</button>
           <button class="btn btn-danger btn-sm" onclick="removeMember('${m.memberId}')">삭제</button>
         </div>
@@ -1649,9 +1658,9 @@
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#334155';
     ctx.font = 'bold 20px "Malgun Gothic", "Pretendard", sans-serif';
-    ctx.fillText(String(m.category || ''), 30, 42);
+    ctx.fillText(formatCategoryDisplay(m.category), 30, 42);
 
-    const voteText = m.hasVote ? '의결권 O' : '의결권 X';
+    const voteText = formatVoteDisplay(m.hasVote);
     ctx.textAlign = 'right';
     ctx.fillStyle = m.hasVote ? '#166534' : '#64748b';
     ctx.fillText(voteText, W - 30, 42);
@@ -1995,7 +2004,7 @@
       document.getElementById('m-type').value = PENDING_NEW_MEETING_PREFILL.meetingType || '본부운영위원회';
       document.getElementById('m-date').value = PENDING_NEW_MEETING_PREFILL.date || '';
       document.getElementById('m-time').value = PENDING_NEW_MEETING_PREFILL.time || '14:00 ~ 16:00';
-      document.getElementById('m-place').value = PENDING_NEW_MEETING_PREFILL.place || '지역본부 2층 대회의실';
+      document.getElementById('m-place').value = PENDING_NEW_MEETING_PREFILL.place || '대전지역본부지부 2층 대회의실';
       updateMeetingPreviewTitle();
       PENDING_NEW_MEETING_PREFILL = null;
     }
@@ -2043,7 +2052,7 @@
       document.getElementById('m-session').value = (STATE.meetings.length || 0) + 1;
       document.getElementById('m-date').value = today;
       document.getElementById('m-time').value = '14:00 ~ 16:00';
-      document.getElementById('m-host-unit').value = '지역본부';
+      document.getElementById('m-host-unit').value = '대전지역본부지부';
       document.getElementById('m-hq-room').value = '2층 대회의실';
       onHostUnitChange();
     } else {
@@ -2053,12 +2062,12 @@
       document.getElementById('m-time').value = m.meetingTime || '14:00 ~ 16:00';
 
       const unitSel = document.getElementById('m-host-unit');
-      const normalizedHost = (m.hostBranch === '대전지역본부지부') ? '지역본부' : m.hostBranch;
+      const normalizedHost = (m.hostBranch === '지역본부') ? '대전지역본부지부' : m.hostBranch;
       const hasOption = Array.from(unitSel.options).some(opt => opt.value === normalizedHost);
       if (hasOption) {
         unitSel.value = normalizedHost;
       }
-      const cleanedPlace = (m.meetingPlace || '').replace(/대전지역본부지부/g, '지역본부');
+      const cleanedPlace = (m.meetingPlace || '').replace(/지역본부/g, '대전지역본부지부');
       onHostUnitChange(cleanedPlace);
     }
     updateMeetingPreviewTitle();
@@ -2073,7 +2082,7 @@
     const hqWrap = document.getElementById('hq-room-select-wrap');
     const placeInput = document.getElementById('m-place');
 
-    if (unit === '지역본부') {
+    if (unit === '대전지역본부지부') {
       hqWrap.style.display = 'block';
       if (preservePlace) {
         placeInput.value = preservePlace;
@@ -2097,7 +2106,7 @@
 
   function syncHqRoomText() {
     const room = document.getElementById('m-hq-room').value;
-    document.getElementById('m-place').value = `지역본부 ${room}`;
+    document.getElementById('m-place').value = `대전지역본부지부 ${room}`;
   }
 
   function updateMeetingPreviewTitle() {
@@ -2176,10 +2185,8 @@
     posGroup.style.display = 'block';
 
     let options = [];
-    if (category === '상무집행위원') {
+    if (category === '집행부' || category === '상무집행위원') {
       options = EXEC_POSITIONS;
-    } else if (category === '운영위원') {
-      options = STEERING_POSITIONS;
     } else if (category === '대의원') {
       options = ['대의원', '분회장', '지부운영위원'];
     } else {
@@ -2241,7 +2248,7 @@
     if (!m) return;
     document.getElementById('member-form-title').textContent = '회의참석대상 수정';
     document.getElementById('edit-member-id').value = m.memberId;
-    document.getElementById('mem-category').value = m.category;
+    document.getElementById('mem-category').value = m.category === '상무집행위원' ? '집행부' : m.category;
     onMemberCategoryChange(m.position || '');
     document.getElementById('mem-empId').value = m.empId;
     document.getElementById('mem-branch').value = m.branch;
@@ -2255,7 +2262,7 @@
   function resetMemberForm() {
     document.getElementById('member-form-title').textContent = '회의참석대상 등록';
     document.getElementById('edit-member-id').value = '';
-    document.getElementById('mem-category').value = '상무집행위원';
+    document.getElementById('mem-category').value = '집행부';
     onMemberCategoryChange('');
     ['mem-empId', 'mem-branch', 'mem-name', 'mem-manual-fee', 'mem-exception-reason'].forEach(id => {
       document.getElementById(id).value = '';
@@ -2425,3 +2432,4 @@
 </script>
 </body>
 </html>
+```[cite: 2, 3]
