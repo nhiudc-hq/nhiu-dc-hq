@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>건보노조 대충본부 문서작성</title>
+  <title>2026-001(2026.12.13.)_공문서</title>
   <style>
     /* ==========================================================================
        1. 기본 디자인 토큰 및 전체 Noto Sans KR 통일 (100% 오프라인/망분리 호환)
@@ -30,7 +30,7 @@
 
     * {
       box-sizing: border-box;
-      font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif !important;
+      font-family: 'Noto Sans KR' !important;
     }
 
     html, body {
@@ -38,7 +38,7 @@
       padding: 0;
       background: var(--bg-app);
       color: var(--text-main);
-      font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif !important;
+      font-family: 'Noto Sans KR' !important;
       font-size: 14px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
@@ -436,6 +436,7 @@
       flex-shrink: 0;
     }
 
+    /* 조사 자동 선택 토글 배지 */
     .particle-toggle {
       display: inline-flex;
       border: 1px solid var(--border);
@@ -458,6 +459,7 @@
       color: #ffffff;
     }
 
+    /* 추가 본문 위치 선택 라디오 그룹 */
     .radio-card-group {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -490,6 +492,7 @@
       cursor: pointer;
     }
 
+    /* 복수 일자 리스트 행 */
     .mtg-date-row {
       display: flex;
       align-items: center;
@@ -528,6 +531,7 @@
       background: #fee2e2;
     }
 
+    /* 칩(빠른 선택 태그) */
     .chip-list {
       display: flex;
       flex-wrap: wrap;
@@ -559,6 +563,7 @@
       color: var(--danger);
     }
 
+    /* 표 양식 선택 버튼 그룹 */
     .table-template-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -567,6 +572,7 @@
       margin-bottom: 10px;
     }
 
+    /* 표 편집기 미니 테이블 */
     .mini-table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
@@ -650,6 +656,7 @@
       padding-bottom: 20px;
     }
 
+    /* 실제 A4 용지 컨테이너 (210mm x 297mm, 여백: 상 25mm, 좌우하 20mm) */
     .a4-sheet {
       width: 210mm;
       min-height: 297mm;
@@ -665,6 +672,7 @@
       justify-content: space-between;
     }
 
+    /* 공문 최상단 로고와 조직명 가로 중앙 정렬 & 영문명 완전 삭제 */
     .doc-org-header {
       display: flex;
       justify-content: center;
@@ -704,6 +712,7 @@
       white-space: nowrap;
     }
 
+    /* 수신자 / (경유) / 제목 블록: 13.5pt & 라벨 고정폭 19mm 좌우 끝선 정렬 */
     .doc-meta-block {
       margin-top: 6px;
       border-bottom: 1.5px solid #000000;
@@ -744,6 +753,7 @@
       font-weight: 700;
     }
 
+    /* 본문 영역 (12pt) */
     .doc-body-area {
       padding-top: 16px;
       flex: 1;
@@ -764,6 +774,7 @@
       margin: 4px 0 8px 0;
     }
 
+    /* 회의/총회/교육 안내 블록 */
     .doc-meeting-block {
       margin: 8px 0 12px 24px;
       line-height: 1.75;
@@ -781,6 +792,7 @@
       word-break: keep-all;
     }
 
+    /* 본문 내 삽입 표 */
     .doc-table-section {
       margin: 12px 0 14px 0;
     }
@@ -815,6 +827,7 @@
       font-weight: 700;
     }
 
+    /* 본문 '끝.' 및 붙임 영역 */
     .doc-end-line {
       margin-top: 10px;
       white-space: pre-wrap;
@@ -829,6 +842,7 @@
       font-size: 12pt;
     }
 
+    /* 발신명의 및 직인 영역 */
     .doc-sender-wrap {
       margin-top: 32px;
       margin-bottom: 22px;
@@ -865,6 +879,30 @@
       max-width: 72px;
       max-height: 72px;
       object-fit: contain;
+    }
+
+    /* ==========================================================================
+       하단 결재라인 및 시행정보 블록
+       ========================================================================== */
+    
+    /* [수신자] 위 가운데 고정 직인 이미지 */
+    .doc-fixed-seal-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 10px;
+      margin-bottom: 14px;
+      min-height: 76px;
+    }
+
+    .doc-fixed-seal-wrap img {
+      max-width: 118mm;
+      max-height: 25mm;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
     }
 
     .doc-bottom-section {
@@ -1212,7 +1250,7 @@
         margin: 0 !important;
         padding: 0 !important;
         width: 100% !important;
-        font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif !important;
+        font-family: 'Noto Sans KR' !important;
       }
 
       .app-topbar,
@@ -1255,7 +1293,7 @@
         margin: 0 !important;
         border: none !important;
         box-shadow: none !important;
-        font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif !important;
+        font-family: 'Noto Sans KR' !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
@@ -1382,6 +1420,7 @@
   <!-- 상단 툴바 -->
   <header class="app-topbar" style="padding:12px 18px 10px;">
     <div class="topbar-inner" style="max-width:1400px; width:100%; margin:0 auto; display:flex; flex-direction:column; align-items:stretch; gap:10px;">
+      <!-- 1행: 좌측 [건보노조 대충본부 · 문서작성] / 우측 [시스템 전환 버튼 + 구글 시트 연동] -->
       <div style="display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:16px; width:100%; flex-wrap:wrap;">
         <div class="brand-area" style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
           <span class="brand-badge" aria-label="건보노조 대충본부"><span>건보노조</span><span>대충본부</span></span>
@@ -1392,6 +1431,7 @@
           <div id="header-ledger-slot" class="header-ledger-slot" style="display:flex; align-items:center; gap:6px; flex-wrap:nowrap;"></div>
         </div>
       </div>
+      <!-- 2행: 좌측 '건보노조 대충본부' 시작점부터 우측 '시트 URL / 발송대장' 끝점까지 전체 폭 균등 배치 -->
       <div class="toolbar-actions" style="display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:6px; width:100%; flex-wrap:nowrap;">
         <button type="button" class="btn btn-indigo" style="padding:6px 10px; font-size:12px; min-height:32px;" onclick="openIssueModal()">
           🏛️ 대장등록·시행게시
@@ -1402,8 +1442,14 @@
         <button type="button" class="btn btn-dark-outline" style="padding:6px 10px; font-size:12px; min-height:32px;" onclick="openLedgerModal()">
           📒 발송대장
         </button>
+        <button type="button" class="btn btn-emerald" style="padding:6px 10px; font-size:12px; min-height:32px;" onclick="openLinkedNotice()" title="현재 작성 중인 공문 내용을 반영한 공지 생성기 열기">
+          📢 공지 생성
+        </button>
         <button type="button" class="btn btn-primary" style="padding:6px 10px; font-size:12px; min-height:32px;" onclick="printOrSavePdf()">
           🖨️ 인쇄 / PDF 저장
+        </button>
+        <button type="button" class="btn btn-dark-outline" style="padding:6px 10px; font-size:12px; min-height:32px; border-color:#2563eb; color:#1d4ed8; background:#eff6ff;" onclick="downloadHwpxFile()" title="한글(HWP/HWPX)에서 바로 열어 편집할 수 있는 .hwpx 파일로 저장">
+          📄 HWPX 저장
         </button>
         <button type="button" class="btn btn-dark-outline" style="padding:6px 10px; font-size:12px; min-height:32px;" onclick="saveCurrentDocToBox()">
           📥 문서함 저장
@@ -1427,16 +1473,18 @@
     </div>
   </header>
 
+  <!-- 상단 우측 슬롯 이동용 소스 -->
   <div id="moved-sys-nav-source" style="display:none;">
-    <button type="button" class="sys-nav-btn" onclick="navigateToSystem('system')">📋 통합운영</button>
-    <button type="button" class="sys-nav-btn" onclick="navigateToSystem('community')">💬 커뮤니티</button>
-    <button type="button" class="sys-nav-btn" onclick="navigateToSystem('attendance')">📱 전자서명부</button>
+    <button type="button" class="sys-nav-btn" onclick="navigateToSystem('system')">📋 통합운영시스템</button>
+    <button type="button" class="sys-nav-btn" onclick="navigateToSystem('community')">💬 조합원 커뮤니티</button>
+    <button type="button" class="sys-nav-btn" onclick="navigateToSystem('attendance')">📱 QR 전자서명부·여비</button>
   </div>
   <div id="moved-ledger-source" style="display:none;">
     <span id="central-cloud-badge" class="cloud-badge">● 구글 시트 중앙연동 활성</span>
     <button type="button" class="sys-nav-btn" onclick="openLedgerModal()">⚙️ 시트 URL / 발송대장</button>
   </div>
 
+  <!-- 모바일/태블릿 뷰 전환 탭 -->
   <nav class="mobile-view-tabs" aria-label="화면 전환">
     <button type="button" class="mobile-tab-btn active" id="tab-edit-btn" onclick="switchMobileView('edit')">
       1. 공문 작성
@@ -1446,9 +1494,12 @@
     </button>
   </nav>
 
+  <!-- 메인 2단 작업 영역 -->
   <main class="workspace">
+    <!-- ==================== 좌측: 공문 작성 입력 패널 ==================== -->
     <section class="editor-pane" id="editor-pane">
 
+      <!-- 카드 1: 상단 헤더 및 수신·경유 -->
       <div class="form-card">
         <div class="form-card-header">
           <h2 class="form-card-title"><span class="step-badge">1</span> 발신기관 · 수신자 · 경유</h2>
@@ -1491,6 +1542,7 @@
         </div>
       </div>
 
+      <!-- 카드 2: 공문 제목 (프리셋 + 차수 + 사용자 상용구) -->
       <div class="form-card">
         <div class="form-card-header">
           <h2 class="form-card-title"><span class="step-badge">2</span> 공문 제목 설정</h2>
@@ -1508,6 +1560,7 @@
           </div>
         </div>
 
+        <!-- 차수 입력칸 ('제O차운영위원회 통보' 선택 시 표시) -->
         <div class="field-group" id="session-num-box" style="display:none;">
           <label class="field-label">운영위원회 차수 입력</label>
           <div class="input-row">
@@ -1531,11 +1584,13 @@
         </div>
       </div>
 
+      <!-- 카드 3: 본문 조립기 · 회의/교육 안내 · 표 · 추가 본문 · 붙임 -->
       <div class="form-card">
         <div class="form-card-header">
           <h2 class="form-card-title"><span class="step-badge">3</span> 본문 내용 · 회의/교육안내 · 표 · 붙임</h2>
         </div>
 
+        <!-- 1항 -->
         <div class="field-group">
           <label class="field-label">
             <span>1항 (상단 기본 구호 · 상황별 추천 선택)</span>
@@ -1555,6 +1610,7 @@
           <input type="text" id="in-line1" value="1. 노사 신뢰 이행 및 확보!!" oninput="onLine1ManualInput()" />
         </div>
 
+        <!-- 2항 스마트 문장 조립기 -->
         <div class="field-group">
           <label class="field-label">
             <span>2항 문장 조립 (근거조항 + 대상 + 조사 을/를 + 맺음말)</span>
@@ -1581,7 +1637,6 @@
 
           <div style="margin-bottom:7px;">
             <select id="in-ending-preset" onchange="onEndingPresetChange()">
-              <option value="아래와 같이 통보합니다.  끝." selected>아래와 같이 통보합니다.  끝.</option>
               <option value="아래와 같이 통보합니다.">아래와 같이 통보합니다.</option>
               <option value="붙임과 같이 통보합니다.">붙임과 같이 통보합니다.</option>
               <option value="__CUSTOM__">맺음말 직접입력</option>
@@ -1592,6 +1647,7 @@
           </div>
         </div>
 
+        <!-- [신규 2 & 3] 회의·총회·교육 안내 블록 토글 (일시=일자 전용 다중 입력 & 지부 통보 문구 선택) -->
         <div class="sub-box">
           <label class="toggle-check">
             <input type="checkbox" id="chk-meeting-info" onchange="toggleMeetingBlock()" />
@@ -1636,6 +1692,7 @@
           </div>
         </div>
 
+        <!-- 본문 표(Table) 편집기 토글 -->
         <div class="sub-box">
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
             <label class="toggle-check">
@@ -1675,6 +1732,7 @@
           </div>
         </div>
 
+        <!-- 추가 본문 내용 및 표시 위치 선택 라디오 -->
         <div class="sub-box">
           <div class="field-label">
             <span>📝 추가 본문 내용 (선택)</span>
@@ -1697,10 +1755,11 @@
           </div>
         </div>
 
+        <!-- 붙임 및 '끝.' 규칙 -->
         <div class="sub-box">
           <label class="toggle-check">
             <input type="checkbox" id="chk-has-attach" onchange="toggleAttachInput()" />
-            <span>📎 붙임 자료 있음 ('붙임  [자료명].  끝.' 표기)</span>
+            <span>📎 붙임 자료 있음 ('붙임  [자료명]  끝.' 표기)</span>
           </label>
           <div id="attach-input-wrap" style="display:none; margin-top:8px;">
             <input type="text" id="in-attach-text" placeholder="예: 상무집행위원 임명자 명단 1부" oninput="syncStateFromInputs()" />
@@ -1711,6 +1770,7 @@
         </div>
       </div>
 
+      <!-- 카드 4: 발신명의 · 직인 · 결재라인 · 시행번호 · 주소 -->
       <div class="form-card">
         <div class="form-card-header">
           <h2 class="form-card-title"><span class="step-badge">4</span> 발신명의 · 결재라인 · 시행정보</h2>
@@ -1734,6 +1794,7 @@
           </div>
         </div>
 
+        <!-- 결재라인 (협조자 제거, 3열 구성) -->
         <div class="sub-box" style="margin-bottom:12px;">
           <div class="field-label" style="margin-bottom:8px;">
             <span>결재라인 (사무국장 / 수석부본부장 / 본부장)</span>
@@ -1755,6 +1816,7 @@
           </div>
         </div>
 
+        <!-- 시행번호 및 날짜 -->
         <div class="grid-2" style="margin-bottom:10px;">
           <div>
             <label class="field-label">
@@ -1781,6 +1843,7 @@
           </label>
         </div>
 
+        <!-- 우편번호 / 주소 / 홈페이지 -->
         <div class="grid-2" style="margin-bottom:8px;">
           <div>
             <label class="field-label">우편번호 및 주소 (우)</label>
@@ -1814,6 +1877,7 @@
 
     </section>
 
+    <!-- ==================== 우측: 실시간 A4 용지 미리보기 패널 ==================== -->
     <section class="preview-pane" id="preview-pane">
       <div class="preview-control-bar">
         <div class="preview-spec-tag">
@@ -1827,7 +1891,9 @@
 
       <div class="preview-scroll-stage">
         <article class="a4-sheet" id="a4-sheet">
+          <!-- 상단 및 본문 영역 -->
           <div class="doc-top-section">
+            <!-- [신규 1] 공문 최상단 로고와 조직명 가로 중앙 정렬 & 영문명 삭제 -->
             <div class="doc-org-header">
               <div class="doc-logo-box" id="pv-logo-box"></div>
               <div class="doc-org-titles">
@@ -1835,6 +1901,7 @@
               </div>
             </div>
 
+            <!-- 수신자 / (경유) / 제목 (19mm 고정폭 균등배분 좌우 끝선 정렬 + 13.5pt) -->
             <div class="doc-meta-block">
               <div class="doc-meta-row">
                 <div class="doc-meta-label"><span>수</span><span>신</span><span>자</span></div>
@@ -1850,12 +1917,15 @@
               </div>
             </div>
 
+            <!-- 본문 내용 (12pt) -->
             <div class="doc-body-area">
               <p class="doc-para" id="pv-line1">1. 노사 신뢰 이행 및 확보!!</p>
               <p class="doc-para" id="pv-line2">2. 단체협약 제11조(통지의무)와 관련, 대충본부 상무집행위원 임명을 아래와 같이 통보합니다.</p>
 
+              <!-- 추가 본문 (위치: 2항 바로 아래 선택 시 표시) -->
               <div class="doc-extra-block" id="pv-extra-body-above" style="display:none;"></div>
 
+              <!-- 회의/총회/교육 안내 블록 (○ 일시: 일자만 표기 / ○ 장소 / ○ 대상 / ※지부 통보 안내 문구) -->
               <div class="doc-meeting-block" id="pv-meeting-block" style="display:none;">
                 <div class="doc-meeting-line" id="pv-mtg-datetime">○ 일시 : 2026. 12. 15.(화)</div>
                 <div class="doc-meeting-line" id="pv-mtg-place">○ 장소 : 노동조합 지정 장소</div>
@@ -1863,6 +1933,7 @@
                 <div class="doc-meeting-note" id="pv-edu-branch-note" style="display:none;">※일자별 교육 대상은 지부에서 각 지사 행지로 직접 통보</div>
               </div>
 
+              <!-- 본문 삽입 표 -->
               <div class="doc-table-section" id="pv-table-section" style="display:none;">
                 <div class="doc-table-caption">
                   <span id="pv-table-caption"></span>
@@ -1871,22 +1942,32 @@
                 <table class="doc-data-table" id="pv-data-table"></table>
               </div>
 
+              <!-- 추가 본문 (위치: 표·회의안내 아래(3항 위치) 선택 시 표시 - 기본값) -->
               <div class="doc-extra-block" id="pv-extra-body-below" style="display:none;"></div>
 
-              <div class="doc-end-line" id="pv-end-line" style="display:none;"></div>
+              <!-- 끝. 및 붙임 -->
+              <div class="doc-end-line" id="pv-end-line">  끝.</div>
               <div class="doc-attach-line" id="pv-attach-line" style="display:none;"></div>
 
-              <div class="doc-sender-wrap">
+              <!-- 발신명의 및 직인 -->
+              <div class="doc-sender-wrap" style="display:none !important;">
                 <div class="doc-sender-title" id="pv-sender-title">국민건강보험노동조합 대전충남본부장</div>
                 <div class="doc-seal-overlay" id="pv-seal-box"></div>
               </div>
             </div>
           </div>
 
+          <!-- 하단 결재라인 및 시행정보 영역 -->
           <div class="doc-bottom-section">
+            <!-- [수신자] 위 가운데 고정 직인 이미지 -->
+            <div class="doc-fixed-seal-wrap" id="pv-fixed-seal-wrap">
+              <img id="pv-fixed-seal-img" src="data:image/png;base64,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" alt="국민건강보험노동조합 대전충남본부장 직인" />
+            </div>
+
             <div class="doc-bottom-recipient-label">수신자</div>
             <div class="doc-single-thick-divider"></div>
 
+            <!-- 결재라인: 사무국장 / 수석부본부장 / 본부장 -->
             <div class="doc-approval-grid">
               <div class="doc-app-cell app-left">
                 <span class="doc-app-role" id="pv-app1-role">사무국장</span>
@@ -1902,6 +1983,7 @@
               </div>
             </div>
 
+            <!-- 하단 행정정보 3행 -->
             <div class="doc-admin-rows">
               <div class="doc-admin-row-1">
                 <div class="col-left">
@@ -1951,12 +2033,15 @@
     </section>
   </main>
 
+  <!-- 모바일 하단 고정 액션바 -->
   <div class="mobile-bottom-bar">
     <button type="button" class="btn btn-primary" onclick="printOrSavePdf()">🖨️ 인쇄 / PDF</button>
+    <button type="button" class="btn btn-dark-outline" style="border-color:#2563eb; color:#1d4ed8; background:#eff6ff;" onclick="downloadHwpxFile()">📄 HWPX</button>
     <button type="button" class="btn btn-dark-outline" onclick="saveCurrentDocToBox()">📥 문서함 저장</button>
     <button type="button" class="btn btn-emerald" onclick="openPathGuideModal()">📂 저장 경로</button>
   </div>
 
+  <!-- 문서함 모달 (백업/복원 포함) -->
   <div class="modal-backdrop" id="docbox-modal" onclick="if(event.target===this) closeDocBoxModal()">
     <div class="modal-dialog">
       <div class="modal-header">
@@ -1982,6 +2067,7 @@
     </div>
   </div>
 
+  <!-- 저장 경로 안내 모달 -->
   <div class="modal-backdrop" id="pathguide-modal" onclick="if(event.target===this) closePathGuideModal()">
     <div class="modal-dialog">
       <div class="modal-header">
@@ -2019,9 +2105,13 @@
     </div>
   </div>
 
+  <!-- 알림 토스트 -->
   <div class="toast" id="toast"></div>
 
   <script>
+    /* ==========================================================================
+       1. 기본 프리셋 및 상태 데이터 정의
+       ========================================================================== */
     const STORAGE_KEY = 'nhiu_dc_official_doc_state_v4';
 
     const DEFAULT_RECIPIENT_PRESETS = [
@@ -2034,7 +2124,7 @@
       { id: 'session_committee', label: '제O차운영위원회 통보', targetObj: '제1차 운영위원회 개최', tableTpl: 'schedule' },
       { id: 'exec_committee', label: '상무집행위원회 통보', targetObj: '상무집행위원회 개최', tableTpl: 'schedule' },
       { id: 'member_edu', label: '조합원교육 통보', targetObj: '조합원 교육', tableTpl: 'schedule' },
-      { id: 'member_assembly', label: '조합원 총회 통보', targetObj: '조합원 총회 개최', tableTpl: 'schedule' },
+      { id: 'member_assembly', label: '조합원 총회', targetObj: '조합원 총회 개최', tableTpl: 'schedule' },
       { id: 'branch_head_elect', label: '지부장 선출 결과 통보', targetObj: '지부장 선출 결과', tableTpl: 'appoint' },
       { id: 'branch_head_change', label: '지부장 변경 통보', targetObj: '지부장 변경', tableTpl: 'both' },
       { id: 'branch_head_resign', label: '지부장 사퇴 통보', targetObj: '지부장 사퇴', tableTpl: 'dismiss' },
@@ -2046,6 +2136,7 @@
       { id: 'policy_both', label: '정책위원 임면 통보', targetObj: '정책위원 임면', tableTpl: 'both' }
     ];
 
+    /* 사용자 제공 기본 로고 (투명 배경 PNG Data URI) */
     const DEFAULT_LOGO_DATA_URI = 'data:image/png;base64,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';
 
     const DEFAULT_SVG_SEAL = `
@@ -2110,7 +2201,7 @@
         targetObj: '대충본부 상무집행위원 임명',
         particle: '을',
         particleManual: false,
-        endingPreset: '아래와 같이 통보합니다.  끝.',
+        endingPreset: '아래와 같이 통보합니다.',
         endingCustom: '',
         extraBody: '',
         extraBodyPosition: 'below_table',
@@ -2161,6 +2252,9 @@
       savedDocs: []
     };
 
+    /* ==========================================================================
+       2. 한국어 받침 자동 판별 (조사 '을/를' 지능형 선택)
+       ========================================================================== */
     function detectKoreanObjectParticle(phrase) {
       const cleaned = String(phrase || '')
         .trim()
@@ -2181,12 +2275,16 @@
       return '를';
     }
 
+    /* ==========================================================================
+       3. 초기화 및 localStorage 로드/저장 (구버전 데이터 마이그레이션 포함)
+       ========================================================================== */
     function loadAppData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           const merged = Object.assign(createDefaultDocState(), parsed.current || {});
+          // 구버전 단일 mtgDatetime 필드가 있다면 mtgDates 배열로 안전 변환
           if ((!Array.isArray(merged.mtgDates) || merged.mtgDates.length === 0) && merged.mtgDatetime) {
             const stripped = String(merged.mtgDatetime).replace(/\s*\d{1,2}:\d{2}.*$/, '').trim();
             merged.mtgDates = [{ iso: '', text: stripped || formatIsoToKoreanDateOnly(getOffsetIso(2)) }];
@@ -2224,6 +2322,9 @@
       updateSavedDocCount();
     });
 
+    /* ==========================================================================
+       4. 수신자 & 제목 프리셋 · 사용자 상용구 관리
+       ========================================================================== */
     function populateRecipientPresetsSelect() {
       const sel = document.getElementById('in-recipient-preset');
       let html = DEFAULT_RECIPIENT_PRESETS.map((r, i) =>
@@ -2373,6 +2474,9 @@
       showToast('상용구를 삭제했습니다.');
     }
 
+    /* ==========================================================================
+       5. 입력 이벤트 및 상태 동기화
+       ========================================================================== */
     function applyStateToForm(s) {
       document.getElementById('in-org-ko').value = s.orgKo || '';
       document.getElementById('in-recipient-preset').value = s.recipientPreset || '__CUSTOM__';
@@ -2398,7 +2502,7 @@
       document.getElementById('in-target-obj').value = s.targetObj || '';
       updateParticleButtonsUI(s.particle || '을');
 
-      document.getElementById('in-ending-preset').value = s.endingPreset || '아래와 같이 통보합니다.  끝.';
+      document.getElementById('in-ending-preset').value = s.endingPreset || '아래와 같이 통보합니다.';
       document.getElementById('in-ending-custom').value = s.endingCustom || '';
       document.getElementById('ending-custom-wrap').style.display = s.endingPreset === '__CUSTOM__' ? 'block' : 'none';
       document.getElementById('in-extra-body').value = s.extraBody || '';
@@ -2581,6 +2685,7 @@
         APP_DATA.current.particle = detectKoreanObjectParticle(fullTarget);
         updateParticleButtonsUI(APP_DATA.current.particle);
 
+        /* [신규 2 & 3] '조합원교육 통보' 선택 시 안내 블록 자동 활성화, 일자 2칸 기본 생성, 지부 통보 문구 자동 체크 */
         if (presetVal === 'member_edu') {
           document.getElementById('chk-meeting-info').checked = true;
           document.getElementById('meeting-fields-wrap').style.display = 'block';
@@ -2672,6 +2777,9 @@
       syncStateFromInputs();
     }
 
+    /* ==========================================================================
+       6. 복수 일자 동적 편집기 (시간 삭제, 일자만 표기) & 지부 통보 문구
+       ========================================================================== */
     function renderMeetingDatesEditor() {
       const container = document.getElementById('mtg-dates-container');
       const list = Array.isArray(APP_DATA.current.mtgDates) && APP_DATA.current.mtgDates.length > 0
@@ -2691,6 +2799,7 @@
     function addMeetingDateRow() {
       const list = APP_DATA.current.mtgDates || [];
       let nextIso = getOffsetIso(2 + list.length);
+      // 직전 행에 유효한 ISO 날짜가 있으면 다음 날(+1일) 자동 제안
       const lastItem = list[list.length - 1];
       if (lastItem && /^\d{4}-\d{2}-\d{2}$/.test(lastItem.iso)) {
         const [y, m, d] = lastItem.iso.split('-').map(Number);
@@ -2749,6 +2858,9 @@
       syncStateFromInputs();
     }
 
+    /* ==========================================================================
+       7. 추가 본문 위치 선택 · '3. ' 접두어 삽입 · 붙임 규칙
+       ========================================================================== */
     function setExtraBodyPosition(pos) {
       APP_DATA.current.extraBodyPosition = pos;
       updateExtraBodyPositionUI(pos);
@@ -2789,6 +2901,9 @@
       syncStateFromInputs();
     }
 
+    /* ==========================================================================
+       8. 본문 표(Table) 편집기 로직 (임명 / 면직 / 임면 / 일정표 4종 양식)
+       ========================================================================== */
     function toggleTableEditor() {
       const checked = document.getElementById('chk-use-table').checked;
       document.getElementById('table-editor-wrap').style.display = checked ? 'block' : 'none';
@@ -2928,6 +3043,9 @@
       syncStateFromInputs();
     }
 
+    /* ==========================================================================
+       9. 로고·직인 이미지 업로드
+       ========================================================================== */
     function toggleOrgBrandSettings() {
       const box = document.getElementById('org-brand-settings');
       box.style.display = box.style.display === 'none' ? 'block' : 'none';
@@ -2953,32 +3071,14 @@
       showToast('기본 심볼/직인으로 복원되었습니다.');
     }
 
-function formatEndingSentence(rawEnding, hasAttach) {
-      let text = String(rawEnding || '').trim();
-      if (!text) return '';
-
-      const hadEndWord = /(?:\s+끝\.|\[끝\.\])\s*$/.test(text);
-      text = text.replace(/(?:\s+끝\.|\[끝\.\])\s*$/g, '').trim();
-      if (!text.endsWith('.')) {
-        text += '.';
-      }
-
-      if (hadEndWord) {
-        return `${text}  끝.`;
-      }
-      if (hasAttach && text === '아래와 같이 통보합니다.') {
-        return `${text}  끝.`;
-      }
-      return text;
-    }
-
+    /* ==========================================================================
+       10. 실시간 A4 미리보기 렌더링 및 문서 파일명 갱신
+       ========================================================================== */
     function buildLine2Text(s) {
       const clause = s.clausePreset === '__CUSTOM__' ? s.clauseCustom.trim() : s.clausePreset;
       const target = String(s.targetObj || '').trim();
       const particle = s.particle || '을';
-      const rawEnding = s.endingPreset === '__CUSTOM__' ? s.endingCustom.trim() : s.endingPreset;
-      const hasAttach = Boolean(s.hasAttach && String(s.attachText || '').trim());
-      const ending = formatEndingSentence(rawEnding, hasAttach);
+      const ending = s.endingPreset === '__CUSTOM__' ? s.endingCustom.trim() : s.endingPreset;
 
       const targetWithParticle = target ? `${target}${particle}` : '';
       const parts = ['2.', clause, targetWithParticle, ending].filter(Boolean);
@@ -2999,19 +3099,23 @@ function formatEndingSentence(rawEnding, hasAttach) {
     function renderPreview() {
       const s = APP_DATA.current;
 
+      // 상단 중앙 정렬 로고(비율 유지 58px, 하단 텍스트 삭제) 및 메인 조직명 (영문명 완전 삭제)
       const logoBox = document.getElementById('pv-logo-box');
       const logoSrc = s.logoDataUrl || DEFAULT_LOGO_DATA_URI;
       logoBox.innerHTML = `<img src="${logoSrc}" alt="국민건강보험노동조합 심볼" />`;
 
       document.getElementById('pv-org-ko').textContent = s.orgKo || '국민건강보험노동조합 대전충남본부';
 
+      // 수신자 / (경유) / 제목
       document.getElementById('pv-recipient').textContent = s.recipientText || '';
       document.getElementById('pv-via').textContent = s.via || '';
       document.getElementById('pv-subject').textContent = s.subject || '';
 
+      // 본문 1항, 2항
       document.getElementById('pv-line1').textContent = s.line1 || '';
       document.getElementById('pv-line2').textContent = buildLine2Text(s);
 
+      // 추가 본문 위치 분기
       const extraAboveEl = document.getElementById('pv-extra-body-above');
       const extraBelowEl = document.getElementById('pv-extra-body-below');
       const extraLines = String(s.extraBody || '').split('\n').filter(l => l.trim() !== '');
@@ -3036,6 +3140,7 @@ function formatEndingSentence(rawEnding, hasAttach) {
         extraBelowEl.innerHTML = '';
       }
 
+      // 회의/총회/교육 안내 블록 (일자만 표기 + ※지부 통보 안내 문구 선택)
       const mtgBlock = document.getElementById('pv-meeting-block');
       const eduBranchNoteEl = document.getElementById('pv-edu-branch-note');
       if (s.useMeetingInfo) {
@@ -3049,6 +3154,7 @@ function formatEndingSentence(rawEnding, hasAttach) {
         eduBranchNoteEl.style.display = 'none';
       }
 
+      // 본문 표(Table)
       const tableSec = document.getElementById('pv-table-section');
       if (s.useTable && Array.isArray(s.tableData) && s.tableData.length > 0) {
         tableSec.style.display = 'block';
@@ -3074,27 +3180,51 @@ function formatEndingSentence(rawEnding, hasAttach) {
         tableSec.style.display = 'none';
       }
 
+      // 끝. 및 붙임 규칙 (중복 '끝.' 방지)
       const endLineEl = document.getElementById('pv-end-line');
       const attachLineEl = document.getElementById('pv-attach-line');
       const rulePreviewEl = document.getElementById('attach-rule-preview');
-      const cleanAttach = String(s.attachText || '').trim();
-      const hasValidAttach = Boolean(s.hasAttach && cleanAttach);
+      const cleanAttach = String(s.attachText || '').trim().replace(/\s*끝\.?\s*$/, '').trim();
 
-      endLineEl.style.display = 'none';
-      endLineEl.textContent = '';
-
-      if (hasValidAttach) {
-        const attachBase = cleanAttach.endsWith('.') ? cleanAttach : `${cleanAttach}.`;
-        const attachLine = `붙임  ${attachBase}  끝.`;
+      if (s.hasAttach && cleanAttach) {
+        const attachLine = `붙임  ${cleanAttach}  끝.`;
+        endLineEl.style.display = 'none';
+        endLineEl.textContent = '';
         attachLineEl.style.display = 'block';
         attachLineEl.textContent = attachLine;
         if (rulePreviewEl) rulePreviewEl.textContent = attachLine;
       } else {
         attachLineEl.style.display = 'none';
         attachLineEl.textContent = '';
-        if (rulePreviewEl) rulePreviewEl.textContent = '붙임  [자료명].  끝.';
+        if (rulePreviewEl) rulePreviewEl.textContent = '붙임  [자료명]  끝.';
+
+        // 본문 마지막 줄에 이미 '끝.'이 포함되어 있으면 별도 줄 '끝.' 중복 표시 방지
+        const lastVisibleText = (() => {
+          if (extraLines.length > 0 && s.extraBodyPosition !== 'above_table') {
+            return extraLines[extraLines.length - 1];
+          }
+          if (s.useTable && Array.isArray(s.tableData) && s.tableData.length > 0) {
+            return '';
+          }
+          if (s.useMeetingInfo) {
+            return s.showEduBranchNote ? '' : String(s.mtgTarget || '');
+          }
+          if (extraLines.length > 0 && s.extraBodyPosition === 'above_table') {
+            return extraLines[extraLines.length - 1];
+          }
+          return buildLine2Text(s) || String(s.line1 || '');
+        })();
+
+        if (/끝\.?\s*$/.test(String(lastVisibleText).trim())) {
+          endLineEl.style.display = 'none';
+          endLineEl.textContent = '';
+        } else {
+          endLineEl.style.display = 'block';
+          endLineEl.textContent = '  끝.';
+        }
       }
 
+      // 발신명의 및 직인
       document.getElementById('pv-sender-title').textContent = s.senderTitle || '국민건강보험노동조합 대전충남본부장';
       const sealBox = document.getElementById('pv-seal-box');
       if (s.showSeal) {
@@ -3106,6 +3236,7 @@ function formatEndingSentence(rawEnding, hasAttach) {
         sealBox.style.display = 'none';
       }
 
+      // 결재라인 및 하단 시행정보
       document.getElementById('pv-app1-role').textContent = s.app1Role || '';
       document.getElementById('pv-app1-name').textContent = s.app1Name || '';
       document.getElementById('pv-app2-role').textContent = s.app2Role || '';
@@ -3120,6 +3251,9 @@ function formatEndingSentence(rawEnding, hasAttach) {
       document.getElementById('pv-phone').textContent = s.phone || '044-251-7197';
       document.getElementById('pv-fax').textContent = s.fax || '044-862-9471';
       document.getElementById('pv-public').textContent = s.publicStatus || '공개';
+
+      updateRecommendedDocumentTitle(s);
+      syncDocToNoticeBridge();
     }
 
     function getRecommendedFileBaseName(s) {
@@ -3139,6 +3273,9 @@ function formatEndingSentence(rawEnding, hasAttach) {
       document.title = getRecommendedFileBaseName(s);
     }
 
+    /* ==========================================================================
+       11. 시행번호 자동 증가 / 인쇄 / 단일 HTML 내보내기 / 텍스트 복사
+       ========================================================================== */
     function incrementDocSeq(silent) {
       const curNum = parseInt(String(APP_DATA.current.docSeq || '1').replace(/\D/g, ''), 10) || 0;
       const nextStr = String(curNum + 1).padStart(3, '0');
@@ -3152,15 +3289,8 @@ function formatEndingSentence(rawEnding, hasAttach) {
     }
 
     function printOrSavePdf() {
-      const prevTitle = document.title;
       updateRecommendedDocumentTitle(APP_DATA.current);
-      const restoreTitle = () => {
-        document.title = prevTitle;
-        window.removeEventListener('afterprint', restoreTitle);
-      };
-      window.addEventListener('afterprint', restoreTitle);
       window.print();
-      setTimeout(restoreTitle, 1000);
       if (APP_DATA.current.autoIncrement) {
         setTimeout(() => {
           incrementDocSeq(true);
@@ -3220,11 +3350,14 @@ function formatEndingSentence(rawEnding, hasAttach) {
         lines.push(`\n${s.extraBody}`);
       }
 
-      const cleanAttachCopy = String(s.attachText || '').trim();
+      const cleanAttachCopy = String(s.attachText || '').trim().replace(/\s*끝\.?\s*$/, '').trim();
       if (s.hasAttach && cleanAttachCopy) {
-        const attachBaseCopy = cleanAttachCopy.endsWith('.') ? cleanAttachCopy : `${cleanAttachCopy}.`;
-        lines.push(`\n  끝.`);
-        lines.push(`붙임  ${attachBaseCopy}  끝.`);
+        lines.push(`\n붙임  ${cleanAttachCopy}  끝.`);
+      } else {
+        const lastLine = String(lines[lines.length - 1] || '').trim();
+        if (!/끝\.?\s*$/.test(lastLine)) {
+          lines.push(`\n  끝.`);
+        }
       }
 
       lines.push(`\n${s.senderTitle}`);
@@ -3255,6 +3388,9 @@ function formatEndingSentence(rawEnding, hasAttach) {
       showToast('이메일·메신저 전송용 공문 텍스트가 복사되었습니다.');
     }
 
+    /* ==========================================================================
+       12. 임시저장 문서함 & 백업/복원 & 저장 경로 안내 모달
+       ========================================================================== */
     function updateSavedDocCount() {
       document.getElementById('saved-doc-count').textContent = APP_DATA.savedDocs.length;
     }
@@ -3433,6 +3569,9 @@ function formatEndingSentence(rawEnding, hasAttach) {
       showToast('결재라인과 시행번호를 유지한 채 새 공문 양식으로 초기화했습니다.');
     }
 
+    /* ==========================================================================
+       13. 모바일 뷰 전환 및 유틸리티
+       ========================================================================== */
     function switchMobileView(view) {
       const editorPane = document.getElementById('editor-pane');
       const previewPane = document.getElementById('preview-pane');
@@ -3477,6 +3616,7 @@ function formatEndingSentence(rawEnding, hasAttach) {
     }
   </script>
 
+  <!-- 공문 발송대장 등록 & 커뮤니티 동시 게시 모달 -->
   <div id="central-issue-modal" class="central-modal-backdrop" onclick="if(event.target===this) closeIssueModal()">
     <div class="central-modal-card" style="max-width:560px;">
       <div class="central-modal-head">
@@ -3536,6 +3676,7 @@ function formatEndingSentence(rawEnding, hasAttach) {
     </div>
   </div>
 
+  <!-- 공문 발송대장 조회 & 중앙 URL 설정 모달 -->
   <div id="central-ledger-modal" class="central-modal-backdrop" onclick="if(event.target===this) closeLedgerModal()">
     <div class="central-modal-card">
       <div class="central-modal-head">
@@ -3550,7 +3691,7 @@ function formatEndingSentence(rawEnding, hasAttach) {
           <div style="font-size:12px; font-weight:800; color:#1e293b; margin-bottom:6px;">☁️ 중앙 통합 Google Apps Script Web App URL</div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <input type="text" id="central-webapp-url-input" placeholder="https://script.google.com/macros/s/.../exec"
-              style="flex:1; min-width:240px; padding:7px 10px; border:1px solid #cbd5e1; border-radius:7px; font-size:12px; font-family:monospace;" />
+              style="flex:1; min-width:240px; padding:7px 10px; border:1px solid #cbd5e1; border-radius:7px; font-size:12px; font-family:'Noto Sans KR';" />
             <button type="button" class="btn btn-primary btn-sm" onclick="saveCentralWebAppUrl()">URL 저장</button>
             <button type="button" class="btn btn-emerald btn-sm" onclick="loadCentralLedger()">🔄 새로고침</button>
           </div>
@@ -3586,6 +3727,9 @@ function formatEndingSentence(rawEnding, hasAttach) {
   </div>
 
   <script>
+    /* ==========================================================================
+       14. 4시스템 통합 연동 · 중앙 시트 채번 · 공문 발송대장 · 핸드오프 수신 모듈
+       ========================================================================== */
     const CENTRAL_WEBAPP_URL_KEY = 'nhis_dc_central_webapp_url_v1';
     const SYSTEM_LINKS_KEY = 'nhis_dc_system_links_v1';
     const DOCGEN_HANDOFF_KEY = 'nhis_dc_docgen_handoff_v1';
@@ -3891,6 +4035,973 @@ function formatEndingSentence(rawEnding, hasAttach) {
         updateCentralCloudBadge(false);
       }
     });
+  
+    /* ==========================================================================
+       공문 -> 공지 생성기(notice.html) 연동 브릿지
+       ========================================================================== */
+    const NOTICE_BRIDGE_KEY = 'nhiu_dc_doc_to_notice_v1';
+
+    function formatIsoToNoticeDate(isoStr) {
+      if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return isoStr || '';
+      const [y, m, d] = isoStr.split('-').map(Number);
+      return `${y}년 ${m}월 ${d}일`;
+    }
+
+    function convertDotDateToNoticeDate(text) {
+      return String(text || '').replace(
+        /(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\./g,
+        (_, y, m, d) => `${y}년 ${Number(m)}월 ${Number(d)}일`
+      );
+    }
+
+    function buildNoticePayloadFromDoc() {
+      const s = APP_DATA.current;
+      const year = s.docYear || String(new Date().getFullYear());
+      let cleanSubject = String(s.subject || '').trim()
+        .replace(/^대전충남본부\s*/, '')
+        .replace(/^대충본부\s*/, '')
+        .replace(/\s*통보$/, '');
+
+      let noticeTitle = `${year}년 대전충남본부\n${cleanSubject || '회의 개최'}`;
+      if (s.titlePreset === 'session_committee') {
+        noticeTitle = `${year}년 제${s.sessionNum || 1}차\n본부운영위원회 개최`;
+      } else if (s.titlePreset === 'exec_committee') {
+        noticeTitle = `${year}년 대전충남본부\n상무집행위원회 개최`;
+      } else if (s.titlePreset === 'member_edu') {
+        noticeTitle = `${year}년 대전충남본부\n조합원교육 실시`;
+      } else if (s.titlePreset === 'member_assembly') {
+        noticeTitle = `${year}년\n대전충남본부 조합원 총회`;
+      }
+
+      let noticeDate = formatIsoToNoticeDate(s.docDate);
+      if (s.useMeetingInfo && Array.isArray(s.mtgDates) && s.mtgDates.length > 0) {
+        const dates = s.mtgDates
+          .map(item => convertDotDateToNoticeDate(item.text))
+          .filter(Boolean);
+        if (dates.length > 0) noticeDate = dates.join(', ');
+      }
+
+      const noticePlace = (s.useMeetingInfo && s.mtgPlace && s.mtgPlace.trim())
+        ? s.mtgPlace.trim()
+        : '별도 안내 (공문 참조)';
+
+      const rawNoticeTarget = (s.useMeetingInfo && s.mtgTarget && s.mtgTarget.trim())
+        ? s.mtgTarget.trim()
+        : (s.recipientText || '대전충남본부 조합원');
+      const noticeTarget = String(rawNoticeTarget).replace(/\s*끝\.?\s*$/, '').trim();
+
+      const noticeLines = [];
+      if (s.showEduBranchNote) {
+        noticeLines.push('※ 일자별 교육 대상은 지부에서 각 지사 행지로 직접 통보');
+      }
+      if (s.extraBody && s.extraBody.trim()) {
+        s.extraBody.split('\n').map(v => v.trim()).filter(Boolean).forEach(line => {
+          if (/^끝\.?$/.test(line) || /^(※\s*)?붙임\s*[:：]?/.test(line)) return;
+          noticeLines.push(line.startsWith('※') ? line : `※ ${line}`);
+        });
+      }
+      if (noticeLines.length === 0) {
+        noticeLines.push(
+          s.titlePreset === 'member_assembly'
+            ? '※ 총회 성원 확인을 위해 전원 필히 참석해주시기 바랍니다.'
+            : '※ 원활한 회의(교육) 진행을 위해 시간 엄수 부탁드립니다.'
+        );
+      }
+
+      return {
+        docNo: `${s.docPrefix || '대전충남본부'} ${year}-${s.docSeq || '001'}`,
+        title: noticeTitle,
+        date: noticeDate,
+        place: noticePlace,
+        target: noticeTarget,
+        notices: noticeLines.join('\n'),
+        issueDate: formatIsoToNoticeDate(s.docDate),
+        sender: s.senderTitle || '국민건강보험노동조합 대전충남본부장',
+        updatedAt: Date.now()
+      };
+    }
+
+    function syncDocToNoticeBridge() {
+      try {
+        const payload = buildNoticePayloadFromDoc();
+        localStorage.setItem(NOTICE_BRIDGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function openLinkedNotice() {
+      const payload = buildNoticePayloadFromDoc();
+      try {
+        localStorage.setItem(NOTICE_BRIDGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+      const encoded = encodeURIComponent(JSON.stringify(payload));
+      window.open(`notice_v3.html#doc=${encoded}`, 'nhiu_notice_win');
+      if (typeof showToast === 'function') {
+        showToast('공문 내용이 반영된 공지 생성기를 열었습니다.');
+      }
+    }
+
+
+    /* ==========================================================================
+       HWPX (.hwpx, KS X 6101 OWPML) 순수 JS 생성기 (오프라인 단독 동작)
+       ========================================================================== */
+    const HWPX_CRC32_TABLE = (() => {
+      const table = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        table[i] = c >>> 0;
+      }
+      return table;
+    })();
+
+    function hwpxCrc32(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = HWPX_CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function hwpxBuildZipStore(entries) {
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      const now = new Date();
+      const dosTime = ((now.getHours() & 0x1F) << 11) | ((now.getMinutes() & 0x3F) << 5) | ((now.getSeconds() >> 1) & 0x1F);
+      const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7F) << 9) | (((now.getMonth() + 1) & 0x0F) << 5) | (now.getDate() & 0x1F);
+
+      for (const entry of entries) {
+        const nameBytes = enc.encode(entry.name);
+        const dataBytes = typeof entry.content === 'string' ? enc.encode(entry.content) : entry.content;
+        const crc = hwpxCrc32(dataBytes);
+        const size = dataBytes.length;
+
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034B50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true); // UTF-8 flag
+        lv.setUint16(8, 0, true);      // STORE (no compression)
+        lv.setUint16(10, dosTime, true);
+        lv.setUint16(12, dosDate, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        localHeader.set(nameBytes, 30);
+
+        localParts.push(localHeader, dataBytes);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014B50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, dosTime, true);
+        cv.setUint16(14, dosDate, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        centralHeader.set(nameBytes, 46);
+
+        centralParts.push(centralHeader);
+        offset += localHeader.length + dataBytes.length;
+      }
+
+      let centralSize = 0;
+      for (const p of centralParts) centralSize += p.length;
+
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054B50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, eocd], { type: 'application/hwp+zip' });
+    }
+
+    function hwpxEsc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    async function hwpxExtractImageInfoAsync(imgEl, fallbackDataUrl, maxWidthMm, maxHeightMm, fallbackW, fallbackH, itemId) {
+      let dataUrl = (imgEl && imgEl.src) ? imgEl.src : (fallbackDataUrl || '');
+      if (!dataUrl) return null;
+
+      let nw = (imgEl && imgEl.naturalWidth) ? imgEl.naturalWidth : fallbackW;
+      let nh = (imgEl && imgEl.naturalHeight) ? imgEl.naturalHeight : fallbackH;
+
+      // 모든 이미지를 오프스크린 캔버스로 표준 32비트 RGBA PNG 변환 (SVG/WebP/인덱스 PNG 호환성 보장)
+      let match = null;
+      try {
+        const loadedImg = (imgEl && imgEl.complete && imgEl.naturalWidth > 0)
+          ? imgEl
+          : await new Promise((resolve, reject) => {
+              const tmp = new Image();
+              tmp.crossOrigin = 'anonymous';
+              tmp.onload = () => resolve(tmp);
+              tmp.onerror = reject;
+              tmp.src = dataUrl;
+            });
+        nw = loadedImg.naturalWidth || fallbackW;
+        nh = loadedImg.naturalHeight || fallbackH;
+        const canvas = document.createElement('canvas');
+        canvas.width = nw;
+        canvas.height = nh;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(loadedImg, 0, 0, nw, nh);
+        dataUrl = canvas.toDataURL('image/png');
+        match = dataUrl.match(/^data:image\/(png|jpeg|jpg);base64,(.+)$/i);
+      } catch (e) {
+        console.warn('이미지 캔버스 PNG 변환 폴백:', itemId, e);
+        match = dataUrl.match(/^data:image\/(png|jpeg|jpg);base64,(.+)$/i);
+      }
+      if (!match) return null;
+
+      const ext = match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
+      const mime = ext === 'png' ? 'image/png' : 'image/jpeg';
+      const binStr = atob(match[2]);
+      const bytes = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+
+      // maxWidthMm / maxHeightMm 비율 유지 계산 (CSS object-fit: contain 동일)
+      const aspect = (nw > 0 && nh > 0) ? (nw / nh) : (fallbackW / fallbackH);
+      let wMm = maxWidthMm;
+      let hMm = wMm / aspect;
+      if (maxHeightMm && hMm > maxHeightMm) {
+        hMm = maxHeightMm;
+        wMm = hMm * aspect;
+      }
+
+      return {
+        id: itemId,
+        href: `BinData/${itemId}.${ext}`,
+        mime,
+        bytes,
+        widthHu: Math.round(wMm * 283.465),
+        heightHu: Math.round(hMm * 283.465),
+        dimWidthHu: Math.round(nw * 75),
+        dimHeightHu: Math.round(nh * 75)
+      };
+    }
+
+    function hwpxBuildHeaderXml() {
+      const langs = ['HANGUL', 'LATIN', 'HANJA', 'JAPANESE', 'OTHER', 'SYMBOL', 'USER'];
+      const fontfacesXml = langs.map(lang => `
+      <hh:fontface lang="${lang}" fontCnt="1">
+        <hh:font id="0" face="Noto Sans KR" type="TTF" isEmbedded="0">
+          <hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/>
+        </hh:font>
+      </hh:fontface>`).join('');
+
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<hh:head xmlns:ha="http://www.hancom.co.kr/hwpml/2011/app" xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph" xmlns:hp10="http://www.hancom.co.kr/hwpml/2016/paragraph" xmlns:hs="http://www.hancom.co.kr/hwpml/2011/section" xmlns:hc="http://www.hancom.co.kr/hwpml/2011/core" xmlns:hh="http://www.hancom.co.kr/hwpml/2011/head" xmlns:hhs="http://www.hancom.co.kr/hwpml/2011/history" xmlns:hm="http://www.hancom.co.kr/hwpml/2011/master-page" xmlns:hpf="http://www.hancom.co.kr/schema/2011/hpf" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:opf="http://www.idpf.org/2007/opf/" xmlns:ooxmlchart="http://www.hancom.co.kr/hwpml/2016/ooxmlchart" xmlns:hwpunitchar="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar" xmlns:epub="http://www.idpf.org/2007/ops" xmlns:config="urn:oasis:names:tc:opendocument:xmlns:config:1.0" version="1.4" secCnt="1">
+  <hh:beginNum page="1" footnote="1" endnote="1" pic="1" tbl="1" equation="1"/>
+  <hh:refList>
+    <hh:fontfaces itemCnt="7">${fontfacesXml}
+    </hh:fontfaces>
+    <hh:borderFills itemCnt="5">
+      <hh:borderFill id="1" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0">
+        <hh:slash type="NONE" Crooked="0" isCounter="0"/>
+        <hh:backSlash type="NONE" Crooked="0" isCounter="0"/>
+        <hh:leftBorder type="NONE" width="0.1 mm" color="#000000"/>
+        <hh:rightBorder type="NONE" width="0.1 mm" color="#000000"/>
+        <hh:topBorder type="NONE" width="0.1 mm" color="#000000"/>
+        <hh:bottomBorder type="NONE" width="0.1 mm" color="#000000"/>
+        <hh:diagonal type="NONE" width="0.1 mm" color="#000000"/>
+      </hh:borderFill>
+      <hh:borderFill id="2" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0">
+        <hh:slash type="NONE" Crooked="0" isCounter="0"/>
+        <hh:backSlash type="NONE" Crooked="0" isCounter="0"/>
+        <hh:leftBorder type="SOLID" width="0.12 mm" color="#000000"/>
+        <hh:rightBorder type="SOLID" width="0.12 mm" color="#000000"/>
+        <hh:topBorder type="SOLID" width="0.12 mm" color="#000000"/>
+        <hh:bottomBorder type="SOLID" width="0.12 mm" color="#000000"/>
+        <hh:diagonal type="NONE" width="0.1 mm" color="#000000"/>
+      </hh:borderFill>
+      <hh:borderFill id="3" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0">
+        <hh:slash type="NONE" Crooked="0" isCounter="0"/>
+        <hh:backSlash type="NONE" Crooked="0" isCounter="0"/>
+        <hh:leftBorder type="NONE" width="0.1 mm" color="#000000"/>
+        <hh:rightBorder type="NONE" width="0.1 mm" color="#000000"/>
+        <hh:topBorder type="NONE" width="0.1 mm" color="#000000"/>
+        <hh:bottomBorder type="SOLID" width="0.5 mm" color="#000000"/>
+        <hh:diagonal type="NONE" width="0.1 mm" color="#000000"/>
+      </hh:borderFill>
+      <hh:borderFill id="4" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0">
+        <hh:slash type="NONE" Crooked="0" isCounter="0"/>
+        <hh:backSlash type="NONE" Crooked="0" isCounter="0"/>
+        <hh:leftBorder type="SOLID" width="0.12 mm" color="#000000"/>
+        <hh:rightBorder type="SOLID" width="0.12 mm" color="#000000"/>
+        <hh:topBorder type="SOLID" width="0.12 mm" color="#000000"/>
+        <hh:bottomBorder type="SOLID" width="0.12 mm" color="#000000"/>
+        <hh:diagonal type="NONE" width="0.1 mm" color="#000000"/>
+        <hc:fillBrush>
+          <hc:winBrush faceColor="#F2F3F5" hatchColor="#999999" alpha="0"/>
+        </hc:fillBrush>
+      </hh:borderFill>
+      <hh:borderFill id="5" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0">
+        <hh:slash type="NONE" Crooked="0" isCounter="0"/>
+        <hh:backSlash type="NONE" Crooked="0" isCounter="0"/>
+        <hh:leftBorder type="NONE" width="0.1 mm" color="#000000"/>
+        <hh:rightBorder type="NONE" width="0.1 mm" color="#000000"/>
+        <hh:topBorder type="NONE" width="0.1 mm" color="#000000"/>
+        <hh:bottomBorder type="NONE" width="0.1 mm" color="#000000"/>
+        <hh:diagonal type="NONE" width="0.1 mm" color="#000000"/>
+        <hc:fillBrush>
+          <hc:winBrush faceColor="#C8CBD0" hatchColor="#999999" alpha="0"/>
+        </hc:fillBrush>
+      </hh:borderFill>
+    </hh:borderFills>
+    <hh:charProperties itemCnt="9">
+      <hh:charPr id="0" height="1200" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="1">
+        <hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+        <hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/>
+        <hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+        <hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/>
+        <hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+      </hh:charPr>
+      <hh:charPr id="1" height="1950" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="1">
+        <hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+        <hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/>
+        <hh:spacing hangul="-2" latin="-2" hanja="-2" japanese="-2" other="-2" symbol="-2" user="-2"/>
+        <hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/>
+        <hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+        <hh:bold/>
+      </hh:charPr>
+      <hh:charPr id="2" height="1350" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="1">
+        <hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+        <hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/>
+        <hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+        <hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/>
+        <hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+        <hh:bold/>
+      </hh:charPr>
+      <hh:charPr id="3" height="1350" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="1">
+        <hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+        <hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/>
+        <hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+        <hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/>
+        <hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+      </hh:charPr>
+      <hh:charPr id="4" height="1100" textColor="#222222" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="1">
+        <hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+        <hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/>
+        <hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+        <hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/>
+        <hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+      </hh:charPr>
+      <hh:charPr id="5" height="900" textColor="#222222" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="1">
+        <hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+        <hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/>
+        <hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+        <hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/>
+        <hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+      </hh:charPr>
+      <hh:charPr id="6" height="1050" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="1">
+        <hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+        <hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/>
+        <hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+        <hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/>
+        <hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+        <hh:bold/>
+      </hh:charPr>
+      <hh:charPr id="7" height="1000" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="1">
+        <hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+        <hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/>
+        <hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+        <hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/>
+        <hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+      </hh:charPr>
+      <hh:charPr id="8" height="200" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="1">
+        <hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+        <hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/>
+        <hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+        <hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/>
+        <hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>
+      </hh:charPr>
+    </hh:charProperties>
+    <hh:tabProperties itemCnt="1">
+      <hh:tabPr id="0" autoTabLeft="0" autoTabRight="0"/>
+    </hh:tabProperties>
+    <hh:numberings itemCnt="1">
+      <hh:numbering id="1" start="0">
+        <hh:paraHead start="1" level="1" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="DIGIT" charPrIDRef="4294967295" checkable="0">^1.</hh:paraHead>
+      </hh:numbering>
+    </hh:numberings>
+    <hh:paraProperties itemCnt="8">
+      <hh:paraPr id="0" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0">
+        <hh:align horizontal="LEFT" vertical="BASELINE"/>
+        <hh:heading type="NONE" idRef="0" level="0"/>
+        <hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/>
+        <hh:margin>
+          <hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/>
+          <hc:prev value="0" unit="HWPUNIT"/><hc:next value="240" unit="HWPUNIT"/>
+        </hh:margin>
+        <hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/>
+        <hh:border borderFillIDRef="1" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/>
+      </hh:paraPr>
+      <hh:paraPr id="1" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0">
+        <hh:align horizontal="CENTER" vertical="CENTER"/>
+        <hh:heading type="NONE" idRef="0" level="0"/>
+        <hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/>
+        <hh:margin>
+          <hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/>
+          <hc:prev value="0" unit="HWPUNIT"/><hc:next value="420" unit="HWPUNIT"/>
+        </hh:margin>
+        <hh:lineSpacing type="PERCENT" value="130" unit="HWPUNIT"/>
+        <hh:border borderFillIDRef="1" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/>
+      </hh:paraPr>
+      <hh:paraPr id="2" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0">
+        <hh:align horizontal="LEFT" vertical="BASELINE"/>
+        <hh:heading type="NONE" idRef="0" level="0"/>
+        <hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/>
+        <hh:margin>
+          <hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/>
+          <hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/>
+        </hh:margin>
+        <hh:lineSpacing type="PERCENT" value="120" unit="HWPUNIT"/>
+        <hh:border borderFillIDRef="1" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/>
+      </hh:paraPr>
+      <hh:paraPr id="3" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0">
+        <hh:align horizontal="LEFT" vertical="BASELINE"/>
+        <hh:heading type="NONE" idRef="0" level="0"/>
+        <hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/>
+        <hh:margin>
+          <hc:intent value="0" unit="HWPUNIT"/><hc:left value="1200" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/>
+          <hc:prev value="0" unit="HWPUNIT"/><hc:next value="200" unit="HWPUNIT"/>
+        </hh:margin>
+        <hh:lineSpacing type="PERCENT" value="155" unit="HWPUNIT"/>
+        <hh:border borderFillIDRef="1" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/>
+      </hh:paraPr>
+      <hh:paraPr id="4" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0">
+        <hh:align horizontal="CENTER" vertical="BASELINE"/>
+        <hh:heading type="NONE" idRef="0" level="0"/>
+        <hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/>
+        <hh:margin>
+          <hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/>
+          <hc:prev value="4500" unit="HWPUNIT"/><hc:next value="1134" unit="HWPUNIT"/>
+        </hh:margin>
+        <hh:lineSpacing type="PERCENT" value="120" unit="HWPUNIT"/>
+        <hh:border borderFillIDRef="1" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/>
+      </hh:paraPr>
+      <hh:paraPr id="5" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0">
+        <hh:align horizontal="CENTER" vertical="BASELINE"/>
+        <hh:heading type="NONE" idRef="0" level="0"/>
+        <hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/>
+        <hh:margin>
+          <hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/>
+          <hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/>
+        </hh:margin>
+        <hh:lineSpacing type="PERCENT" value="130" unit="HWPUNIT"/>
+        <hh:border borderFillIDRef="1" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/>
+      </hh:paraPr>
+      <hh:paraPr id="6" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0">
+        <hh:align horizontal="DISTRIBUTE" vertical="BASELINE"/>
+        <hh:heading type="NONE" idRef="0" level="0"/>
+        <hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/>
+        <hh:margin>
+          <hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/>
+          <hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/>
+        </hh:margin>
+        <hh:lineSpacing type="PERCENT" value="130" unit="HWPUNIT"/>
+        <hh:border borderFillIDRef="1" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/>
+      </hh:paraPr>
+      <hh:paraPr id="7" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0">
+        <hh:align horizontal="RIGHT" vertical="BASELINE"/>
+        <hh:heading type="NONE" idRef="0" level="0"/>
+        <hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/>
+        <hh:margin>
+          <hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/>
+          <hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/>
+        </hh:margin>
+        <hh:lineSpacing type="PERCENT" value="130" unit="HWPUNIT"/>
+        <hh:border borderFillIDRef="1" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/>
+      </hh:paraPr>
+    </hh:paraProperties>
+    <hh:styles itemCnt="1">
+      <hh:style id="0" type="PARA" name="바탕글" engName="Normal" paraPrIDRef="0" charPrIDRef="0" nextStyleIDRef="0" langID="1042" lockForm="0"/>
+    </hh:styles>
+  </hh:refList>
+</hh:head>`;
+    }
+
+    function hwpxBuildSectionXml(s, logoInfo, sealInfo) {
+      let pid = 100;
+      const nextId = () => String(++pid);
+      const CONTENT_WIDTH = 48190; // 170mm (A4 210mm - 좌우 20mm*2)
+
+      const makePara = (text, paraPr = 0, charPr = 0, extraRuns = '') => {
+        const runXml = extraRuns || `<hp:run charPrIDRef="${charPr}"><hp:t>${hwpxEsc(text)}</hp:t></hp:run>`;
+        return `  <hp:p id="${nextId()}" paraPrIDRef="${paraPr}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">
+    ${runXml}
+  </hp:p>`;
+      };
+
+      const makePicXml = (info, outMargin = { left: 0, right: 0, top: 0, bottom: 0 }) => {
+        const w = info.widthHu;
+        const h = info.heightHu;
+        const cx = Math.floor(w / 2);
+        const cy = Math.floor(h / 2);
+        const picId = nextId();
+        return `<hp:pic id="${picId}" zOrder="0" numberingType="PICTURE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" href="" groupLevel="0" instid="${picId}" reverse="0">
+        <hp:offset x="0" y="0"/>
+        <hp:orgSz width="${w}" height="${h}"/>
+        <hp:curSz width="${w}" height="${h}"/>
+        <hp:flip horizontal="0" vertical="0"/>
+        <hp:rotationInfo angle="0" centerX="${cx}" centerY="${cy}" rotateimage="1"/>
+        <hp:renderingInfo>
+          <hc:transMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/>
+          <hc:scaMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/>
+          <hc:rotMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/>
+        </hp:renderingInfo>
+        <hc:img binaryItemIDRef="${info.id}" bright="0" contrast="0" effect="REAL_PIC" alpha="0"/>
+        <hp:imgRect>
+          <hc:pt0 x="0" y="0"/><hc:pt1 x="${w}" y="0"/>
+          <hc:pt2 x="${w}" y="${h}"/><hc:pt3 x="0" y="${h}"/>
+        </hp:imgRect>
+        <hp:imgClip left="0" right="${w}" top="0" bottom="${h}"/>
+        <hp:inMargin left="0" right="0" top="0" bottom="0"/>
+        <hp:imgDim dimwidth="${w}" dimheight="${h}"/>
+        <hp:effects/>
+        <hp:sz width="${w}" widthRelTo="ABSOLUTE" height="${h}" heightRelTo="ABSOLUTE" protect="0"/>
+        <hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>
+        <hp:outMargin left="${outMargin.left}" right="${outMargin.right}" top="${outMargin.top}" bottom="${outMargin.bottom}"/>
+      </hp:pic>`;
+      };
+
+      // 텍스트와 절대 겹치지 않는 독립 구분선 표 (borderFill=3: 0.5mm 검은선, borderFill=5: 회색 굵은 바)
+      const makeDividerLine = (borderFillId = 3, heightHu = 160, topGap = 140, bottomGap = 360) => {
+        return `  <hp:p id="${nextId()}" paraPrIDRef="2" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">
+    <hp:run charPrIDRef="8">
+      <hp:tbl id="${nextId()}" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="0" rowCnt="1" colCnt="1" cellSpacing="0" borderFillIDRef="1" noAdjust="0">
+        <hp:sz width="${CONTENT_WIDTH}" widthRelTo="ABSOLUTE" height="${heightHu}" heightRelTo="ABSOLUTE" protect="0"/>
+        <hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="COLUMN" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>
+        <hp:outMargin left="0" right="0" top="${topGap}" bottom="${bottomGap}"/>
+        <hp:inMargin left="0" right="0" top="0" bottom="0"/>
+        <hp:tr>
+          <hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="${borderFillId}">
+            <hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="CENTER" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">
+              <hp:p id="${nextId()}" paraPrIDRef="2" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">
+                <hp:run charPrIDRef="8"><hp:t></hp:t></hp:run>
+              </hp:p>
+            </hp:subList>
+            <hp:cellAddr colAddr="0" rowAddr="0"/>
+            <hp:cellSpan colSpan="1" rowSpan="1"/>
+            <hp:cellSz width="${CONTENT_WIDTH}" height="${heightHu}"/>
+            <hp:cellMargin left="0" right="0" top="0" bottom="0"/>
+          </hp:tc>
+        </hp:tr>
+      </hp:tbl>
+    </hp:run>
+  </hp:p>`;
+      };
+
+      // 범용 무테두리/유테두리 표 (셀별 정렬·글자모양·복수 run·colSpan 지원)
+      const makeGridTable = (rows, colWidths, opts = {}) => {
+        const {
+          hasHeader = false,
+          borderFill = 1,
+          headerBorderFill = 4,
+          rowHeight = 1600,
+          outTop = 100,
+          outBottom = 100,
+          padH = 220,
+          padV = 100,
+          wrapParaPr = 2
+        } = opts;
+        const rowCnt = rows.length;
+        const colCnt = colWidths.length;
+        const totalWidth = colWidths.reduce((a, b) => a + b, 0);
+        const rowsXml = rows.map((row, rIdx) => {
+          const isHeader = hasHeader && rIdx === 0;
+          const bf = isHeader ? headerBorderFill : borderFill;
+          let colCursor = 0;
+          const cellsXml = row.map((cell) => {
+            const isObj = cell && typeof cell === 'object';
+            const colSpan = (isObj && cell.colSpan) ? cell.colSpan : 1;
+            const cAddr = colCursor;
+            let w = 0;
+            for (let k = 0; k < colSpan; k++) {
+              w += colWidths[cAddr + k] || Math.floor(totalWidth / colCnt);
+            }
+            colCursor += colSpan;
+
+            const paraPr = isObj && cell.paraPr != null ? cell.paraPr : (hasHeader ? 5 : 2);
+            const charPr = isObj && cell.charPr != null ? cell.charPr : (isHeader ? 6 : 7);
+            let runsXml = '';
+            if (isObj && cell.rawRunsXml) {
+              runsXml = cell.rawRunsXml;
+            } else if (isObj && Array.isArray(cell.runs)) {
+              runsXml = cell.runs.map(r => `<hp:run charPrIDRef="${r.charPr ?? charPr}"><hp:t>${hwpxEsc(r.text ?? '')}</hp:t></hp:run>`).join('');
+            } else {
+              const text = isObj ? (cell.text ?? '') : cell;
+              runsXml = `<hp:run charPrIDRef="${charPr}"><hp:t>${hwpxEsc(text)}</hp:t></hp:run>`;
+            }
+
+            return `        <hp:tc name="" header="${isHeader ? 1 : 0}" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="${bf}">
+          <hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="CENTER" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">
+            <hp:p id="${nextId()}" paraPrIDRef="${paraPr}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">
+              ${runsXml}
+            </hp:p>
+          </hp:subList>
+          <hp:cellAddr colAddr="${cAddr}" rowAddr="${rIdx}"/>
+          <hp:cellSpan colSpan="${colSpan}" rowSpan="1"/>
+          <hp:cellSz width="${w}" height="${rowHeight}"/>
+          <hp:cellMargin left="${padH}" right="${padH}" top="${padV}" bottom="${padV}"/>
+        </hp:tc>`;
+          }).join('\n');
+          return `      <hp:tr>\n${cellsXml}\n      </hp:tr>`;
+        }).join('\n');
+
+        return `  <hp:p id="${nextId()}" paraPrIDRef="${wrapParaPr}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">
+    <hp:run charPrIDRef="0">
+      <hp:tbl id="${nextId()}" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="${hasHeader ? 1 : 0}" rowCnt="${rowCnt}" colCnt="${colCnt}" cellSpacing="0" borderFillIDRef="${borderFill}" noAdjust="0">
+        <hp:sz width="${totalWidth}" widthRelTo="ABSOLUTE" height="${rowCnt * rowHeight}" heightRelTo="ABSOLUTE" protect="0"/>
+        <hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="COLUMN" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>
+        <hp:outMargin left="0" right="0" top="${outTop}" bottom="${outBottom}"/>
+        <hp:inMargin left="${padH}" right="${padH}" top="${padV}" bottom="${padV}"/>
+${rowsXml}
+      </hp:tbl>
+    </hp:run>
+  </hp:p>`;
+      };
+
+      // 동적 하단 밀어내기용 투명 여백 블록 (borderFill=1)
+      const makeSpacerBox = (heightHu) => {
+        const h = Math.max(200, Math.round(heightHu));
+        return `  <hp:p id="${nextId()}" paraPrIDRef="2" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">
+    <hp:run charPrIDRef="8">
+      <hp:tbl id="${nextId()}" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="0" rowCnt="1" colCnt="1" cellSpacing="0" borderFillIDRef="1" noAdjust="0">
+        <hp:sz width="${CONTENT_WIDTH}" widthRelTo="ABSOLUTE" height="${h}" heightRelTo="ABSOLUTE" protect="0"/>
+        <hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="COLUMN" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>
+        <hp:outMargin left="0" right="0" top="0" bottom="0"/>
+        <hp:inMargin left="0" right="0" top="0" bottom="0"/>
+        <hp:tr>
+          <hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="1">
+            <hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="CENTER" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">
+              <hp:p id="${nextId()}" paraPrIDRef="2" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">
+                <hp:run charPrIDRef="8"><hp:t></hp:t></hp:run>
+              </hp:p>
+            </hp:subList>
+            <hp:cellAddr colAddr="0" rowAddr="0"/>
+            <hp:cellSpan colSpan="1" rowSpan="1"/>
+            <hp:cellSz width="${CONTENT_WIDTH}" height="${h}"/>
+            <hp:cellMargin left="0" right="0" top="0" bottom="0"/>
+          </hp:tc>
+        </hp:tr>
+      </hp:tbl>
+    </hp:run>
+  </hp:p>`;
+      };
+
+      const bodyParts = [];
+      let estimatedHeightHu = 0;
+
+      // 1. 페이지 설정 전용 첫 문단 (secPr과 이미지 분리 → 한글에서 로고 누락 완벽 방지)
+      bodyParts.push(`  <hp:p id="${nextId()}" paraPrIDRef="2" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">
+    <hp:run charPrIDRef="8">
+      <hp:secPr id="" textDirection="HORIZONTAL" spaceColumns="1134" tabStop="8000" outlineShapeIDRef="1" memoShapeIDRef="0" textVerticalWidthHead="0" masterPageCnt="0">
+        <hp:grid lineGrid="0" charGrid="0" wonggojiFormat="0"/>
+        <hp:startNum pageStartsOn="BOTH" page="0" pic="0" tbl="0" equation="0"/>
+        <hp:visibility hideFirstHeader="0" hideFirstFooter="0" hideFirstMasterPage="0" border="SHOW_ALL" fill="SHOW_ALL" hideFirstPageNum="0" hideFirstEmptyLine="0" showLineNumber="0"/>
+        <hp:pagePr landscape="WIDELY" width="59528" height="84188" gutterType="LEFT_ONLY">
+          <hp:margin header="2835" footer="2835" gutter="0" left="5669" right="5669" top="4252" bottom="2835"/>
+        </hp:pagePr>
+        <hp:pageBorderFill type="BOTH" borderFillIDRef="1" textBorder="PAPER" headerInside="0" footerInside="0" fillArea="PAPER">
+          <hp:offset left="1417" right="1417" top="1417" bottom="1417"/>
+        </hp:pageBorderFill>
+      </hp:secPr>
+      <hp:ctrl>
+        <hp:colPr id="" type="NEWSPAPER" layout="LEFT" colCount="1" sameSz="1" sameGap="0"/>
+      </hp:ctrl>
+    </hp:run>
+  </hp:p>`);
+      estimatedHeightHu += 320;
+
+      // 1-1. 상단 로고 & 조직명 (1행 2열 무테두리 표를 가로 중앙 정렬 + 수직 중앙 정렬)
+      const orgTitleText = s.orgKo || '국민건강보험노동조합 대전충남본부';
+      if (logoInfo) {
+        const logoCellW = logoInfo.widthHu + 380;
+        let orgTextW = 0;
+        for (const ch of orgTitleText) {
+          orgTextW += (ch === ' ' ? 700 : (/[A-Za-z0-9]/.test(ch) ? 1150 : 1960));
+        }
+        const orgCellW = Math.min(CONTENT_WIDTH - logoCellW, Math.max(12000, orgTextW + 500));
+        const headerRowH = Math.max(logoInfo.heightHu + 240, 2900);
+        bodyParts.push(makeGridTable([[
+          {
+            paraPr: 5,
+            rawRunsXml: `<hp:run charPrIDRef="1">${makePicXml(logoInfo, { left: 0, right: 0, top: 0, bottom: 0 })}<hp:t/></hp:run>`
+          },
+          { text: orgTitleText, paraPr: 2, charPr: 1 }
+        ]], [logoCellW, orgCellW], {
+          rowHeight: headerRowH,
+          outTop: 40,
+          outBottom: 380,
+          padH: 90,
+          padV: 40,
+          wrapParaPr: 1
+        }));
+        estimatedHeightHu += headerRowH + 500;
+      } else {
+        bodyParts.push(makePara(orgTitleText, 1, 1));
+        estimatedHeightHu += 3100;
+      }
+
+      // 2. 수신자 / (경유) / 제목 (19mm 라벨 균등배분 + 내용 2열 표)
+      bodyParts.push(makeGridTable([
+        [{ text: '수신자', paraPr: 6, charPr: 2 }, { text: s.recipientText || '', paraPr: 2, charPr: 3 }],
+        [{ text: '(경유)', paraPr: 6, charPr: 2 }, { text: s.via || '', paraPr: 2, charPr: 3 }],
+        [{ text: '제목', paraPr: 6, charPr: 2 }, { text: s.subject || '', paraPr: 2, charPr: 2 }]
+      ], [5386, CONTENT_WIDTH - 5386], { rowHeight: 1680, outTop: 0, outBottom: 0, padH: 140, padV: 70 }));
+      estimatedHeightHu += 3 * 1680 + 200;
+
+      // 2-1. 제목 아래 독립 구분선 (0.5mm 검은선, 텍스트 겹침 방지)
+      bodyParts.push(makeDividerLine(3, 140, 120, 420));
+      estimatedHeightHu += 760;
+
+      const addBodyPara = (text, paraPr = 0, charPr = 0) => {
+        bodyParts.push(makePara(text, paraPr, charPr));
+        const charsPerLine = paraPr === 3 ? 38 : 42;
+        const lines = Math.max(1, Math.ceil(String(text || '').length / charsPerLine));
+        estimatedHeightHu += lines * 1950 + 260;
+      };
+
+      // 3. 본문 1항, 2항
+      const line1 = String(s.line1 || '').trim();
+      const line2 = buildLine2Text(s);
+      if (line1) addBodyPara(line1, 0, 0);
+      if (line2) addBodyPara(line2, 0, 0);
+
+      const extraLines = String(s.extraBody || '').split('\n').map(v => v.trim()).filter(Boolean);
+      if (extraLines.length > 0 && s.extraBodyPosition === 'above_table') {
+        extraLines.forEach(line => addBodyPara(line, 0, 0));
+      }
+
+      // 4. 회의/총회/교육 안내 블록
+      if (s.useMeetingInfo) {
+        formatMeetingDatesText(s).split('\n').forEach(dl => addBodyPara(dl, 3, 0));
+        addBodyPara(`○ 장소 : ${s.mtgPlace || ''}`, 3, 0);
+        addBodyPara(`○ 대상 : ${s.mtgTarget || ''}`, 3, 0);
+        if (s.showEduBranchNote) {
+          addBodyPara('※일자별 교육 대상은 지부에서 각 지사 행지로 직접 통보', 3, 0);
+        }
+      }
+
+      // 5. 본문 삽입 표
+      if (s.useTable && Array.isArray(s.tableData) && s.tableData.length > 0) {
+        const capText = [s.tableCaption || '', s.tableUnit || ''].filter(Boolean).join('   ');
+        if (capText) addBodyPara(capText, 0, 6);
+        const colCnt = s.tableData[0].length || 1;
+        const colW = Math.floor(CONTENT_WIDTH / colCnt);
+        const colWidths = Array.from({ length: colCnt }, (_, i) =>
+          i === colCnt - 1 ? CONTENT_WIDTH - colW * (colCnt - 1) : colW
+        );
+        bodyParts.push(makeGridTable(s.tableData, colWidths, {
+          hasHeader: true, borderFill: 2, headerBorderFill: 4, rowHeight: 1800, outTop: 140, outBottom: 220
+        }));
+        estimatedHeightHu += s.tableData.length * 1850 + 420;
+      }
+
+      // 6. 추가 본문 (표/회의안내 아래)
+      if (extraLines.length > 0 && s.extraBodyPosition !== 'above_table') {
+        extraLines.forEach(line => addBodyPara(line, 0, 0));
+      }
+
+      // 7. 끝. 및 붙임
+      const cleanAttach = String(s.attachText || '').trim().replace(/\s*끝\.?\s*$/, '').trim();
+      if (s.hasAttach && cleanAttach) {
+        addBodyPara(`붙임  ${cleanAttach}  끝.`, 0, 0);
+      } else {
+        const lastVisible = (() => {
+          if (extraLines.length > 0 && s.extraBodyPosition !== 'above_table') return extraLines[extraLines.length - 1];
+          if (s.useTable && Array.isArray(s.tableData) && s.tableData.length > 0) return '';
+          if (s.useMeetingInfo) return s.showEduBranchNote ? '' : String(s.mtgTarget || '');
+          if (extraLines.length > 0 && s.extraBodyPosition === 'above_table') return extraLines[extraLines.length - 1];
+          return line2 || line1;
+        })();
+        if (!/끝\.?\s*$/.test(String(lastVisible).trim())) {
+          addBodyPara('  끝.', 0, 0);
+        }
+      }
+
+      // 7-1. A4 1페이지 하단 고정용 동적 여백 계산 (본문이 1페이지 안에 들어갈 때만 하단으로 밀어냄)
+      const PAGE_AVAIL_HU = 84188 - (4252 + 2835 + 2835 + 2835); // 71431 HWPUNIT (약 252mm)
+      const bottomBlockHu = (sealInfo ? (sealInfo.heightHu + 850) : 0) + 1650 + 860 + 1800 + 4050;
+      const spacerHu = PAGE_AVAIL_HU - estimatedHeightHu - bottomBlockHu - 2400;
+      if (spacerHu > 1200) {
+        bodyParts.push(makeSpacerBox(spacerHu));
+      }
+
+      // 8. [수신자] 위 가운데 고정 직인 이미지
+      if (sealInfo) {
+        const sealTopMargin = spacerHu > 1200 ? 300 : 1200;
+        bodyParts.push(`  <hp:p id="${nextId()}" paraPrIDRef="4" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">
+    <hp:run charPrIDRef="0">
+      ${makePicXml(sealInfo, { left: 0, right: 0, top: sealTopMargin, bottom: 425 })}
+      <hp:t/>
+    </hp:run>
+  </hp:p>`);
+      }
+
+      // 9. 수신자 라벨 + 회색 굵은 구분 바 (화면 .doc-single-thick-divider 동일, 겹침 방지)
+      bodyParts.push(makePara('수신자', 2, 4));
+      bodyParts.push(makeDividerLine(5, 520, 100, 220));
+
+      // 10. 결재라인 (직책 일반 10pt + 성명 굵게 10.5pt, 좌/중/우 정렬 3열 표)
+      const makeApprovalCell = (role, name, paraPr) => ({
+        paraPr,
+        runs: [
+          { text: `${role}${name ? '    ' : ''}`, charPr: 7 },
+          ...(name ? [{ text: name, charPr: 6 }] : [])
+        ]
+      });
+      bodyParts.push(makeGridTable([[
+        makeApprovalCell(s.app1Role || '사무국장', s.app1Name || '', 2),
+        makeApprovalCell(s.app2Role || '수석부본부장', s.app2Name || '', 5),
+        makeApprovalCell(s.app3Role || '본부장', s.app3Name || '', 7)
+      ]], [16060, 16060, 16070], { rowHeight: 1550, outTop: 20, outBottom: 200, padH: 40, padV: 60 }));
+
+      // 11. 하단 시행정보 3행 (2행 주소칸 1~2열 병합으로 1줄 출력 보장)
+      const docNumStr = `${s.docPrefix || '대전충남본부'} ${s.docYear || '2026'}-${s.docSeq || '001'}`;
+      bodyParts.push(makeGridTable([
+        [
+          { text: `시행  ${docNumStr}`, paraPr: 2, charPr: 5 },
+          { text: `(전)  (          )  접수`, paraPr: 5, charPr: 5 },
+          { text: `(전)  (        )`, paraPr: 7, charPr: 5 }
+        ],
+        [
+          { text: `우  ${s.zip || ''}`, paraPr: 2, charPr: 5, colSpan: 2 },
+          { text: `/  ${s.homepage || 'nhiu.or.kr'}`, paraPr: 7, charPr: 5 }
+        ],
+        [
+          { text: `전화  ${s.phone || ''}`, paraPr: 2, charPr: 5 },
+          { text: `전송  ${s.fax || ''}`, paraPr: 5, charPr: 5 },
+          { text: `/  ${s.publicStatus || '공개'}`, paraPr: 7, charPr: 5 }
+        ]
+      ], [22000, 14190, 12000], { rowHeight: 1250, outTop: 40, outBottom: 0, padH: 40, padV: 35 }));
+
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<hs:sec xmlns:ha="http://www.hancom.co.kr/hwpml/2011/app" xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph" xmlns:hp10="http://www.hancom.co.kr/hwpml/2016/paragraph" xmlns:hs="http://www.hancom.co.kr/hwpml/2011/section" xmlns:hc="http://www.hancom.co.kr/hwpml/2011/core" xmlns:hh="http://www.hancom.co.kr/hwpml/2011/head" xmlns:hhs="http://www.hancom.co.kr/hwpml/2011/history" xmlns:hm="http://www.hancom.co.kr/hwpml/2011/master-page" xmlns:hpf="http://www.hancom.co.kr/schema/2011/hpf" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:opf="http://www.idpf.org/2007/opf/" xmlns:ooxmlchart="http://www.hancom.co.kr/hwpml/2016/ooxmlchart" xmlns:hwpunitchar="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar" xmlns:epub="http://www.idpf.org/2007/ops" xmlns:config="urn:oasis:names:tc:opendocument:xmlns:config:1.0">
+${bodyParts.join('\n')}
+</hs:sec>`;
+    }
+
+    async function downloadHwpxFile() {
+      try {
+        const s = APP_DATA.current;
+        const baseName = getRecommendedFileBaseName(s);
+        const nowIso = new Date().toISOString();
+
+        // 상단 로고 이미지 추출 (화면 58px ≈ 15.35mm 기준)
+        const logoImgEl = document.querySelector('#pv-logo-box img');
+        const logoInfo = await hwpxExtractImageInfoAsync(
+          logoImgEl,
+          s.logoDataUrl || DEFAULT_LOGO_DATA_URI,
+          15.35, 14, 220, 132, 'logo'
+        );
+
+        // 하단 고정 직인 이미지 추출 (화면 max-width 118mm, max-height 25mm 기준)
+        const fixedSealImg = document.getElementById('pv-fixed-seal-img');
+        const sealInfo = await hwpxExtractImageInfoAsync(
+          fixedSealImg,
+          fixedSealImg ? fixedSealImg.src : '',
+          118, 25, 475, 99, 'seal'
+        );
+
+        const versionXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<hv:HCFVersion xmlns:hv="http://www.hancom.co.kr/hwpml/2011/version" tagetApplication="WORDPROCESSOR" major="5" minor="1" micro="0" buildNumber="1" os="1" xmlVersion="1.4" application="Hancom Office Hangul" appVersion="10, 0, 0, 0"/>`;
+
+        const containerXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<ocf:container xmlns:ocf="urn:oasis:names:tc:opendocument:xmlns:container" xmlns:hpf="http://www.hancom.co.kr/schema/2011/hpf">
+  <ocf:rootfiles>
+    <ocf:rootfile full-path="Contents/content.hpf" media-type="application/hwpml-package+xml"/>
+  </ocf:rootfiles>
+</ocf:container>`;
+
+        const manifestXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<odf:manifest xmlns:odf="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"/>`;
+
+        const binManifestItems = [logoInfo, sealInfo]
+          .filter(Boolean)
+          .map(info => `\n    <opf:item id="${info.id}" href="${info.href}" media-type="${info.mime}" isEmbeded="1"/>`)
+          .join('');
+
+        const contentHpf = `<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<opf:package xmlns:ha="http://www.hancom.co.kr/hwpml/2011/app" xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph" xmlns:hp10="http://www.hancom.co.kr/hwpml/2016/paragraph" xmlns:hs="http://www.hancom.co.kr/hwpml/2011/section" xmlns:hc="http://www.hancom.co.kr/hwpml/2011/core" xmlns:hh="http://www.hancom.co.kr/hwpml/2011/head" xmlns:hhs="http://www.hancom.co.kr/hwpml/2011/history" xmlns:hm="http://www.hancom.co.kr/hwpml/2011/master-page" xmlns:hpf="http://www.hancom.co.kr/schema/2011/hpf" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:opf="http://www.idpf.org/2007/opf/" xmlns:ooxmlchart="http://www.hancom.co.kr/hwpml/2016/ooxmlchart" xmlns:hwpunitchar="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar" xmlns:epub="http://www.idpf.org/2007/ops" xmlns:config="urn:oasis:names:tc:opendocument:xmlns:config:1.0" version="" unique-identifier="" id="">
+  <opf:metadata>
+    <opf:title>${hwpxEsc(s.subject || '공문서')}</opf:title>
+    <opf:language>ko</opf:language>
+    <opf:meta name="creator" content="text">${hwpxEsc(s.orgKo || '국민건강보험노동조합 대전충남본부')}</opf:meta>
+    <opf:meta name="CreatedDate" content="text">${nowIso}</opf:meta>
+    <opf:meta name="ModifiedDate" content="text">${nowIso}</opf:meta>
+  </opf:metadata>
+  <opf:manifest>
+    <opf:item id="header" href="Contents/header.xml" media-type="application/xml"/>
+    <opf:item id="section0" href="Contents/section0.xml" media-type="application/xml"/>${binManifestItems}
+  </opf:manifest>
+  <opf:spine>
+    <opf:itemref idref="header" linear="yes"/>
+    <opf:itemref idref="section0" linear="yes"/>
+  </opf:spine>
+</opf:package>`;
+
+        const entries = [
+          { name: 'mimetype', content: 'application/hwp+zip' },
+          { name: 'version.xml', content: versionXml },
+          { name: 'META-INF/container.xml', content: containerXml },
+          { name: 'META-INF/manifest.xml', content: manifestXml },
+          { name: 'Contents/content.hpf', content: contentHpf },
+          { name: 'Contents/header.xml', content: hwpxBuildHeaderXml() },
+          { name: 'Contents/section0.xml', content: hwpxBuildSectionXml(s, logoInfo, sealInfo) }
+        ];
+        if (logoInfo) entries.push({ name: logoInfo.href, content: logoInfo.bytes });
+        if (sealInfo) entries.push({ name: sealInfo.href, content: sealInfo.bytes });
+
+        const blob = hwpxBuildZipStore(entries);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${baseName}.hwpx`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        if (typeof showToast === 'function') {
+          showToast(`한글(HWPX) 파일이 저장되었습니다: ${baseName}.hwpx`);
+        }
+      } catch (err) {
+        console.error('HWPX 생성 오류:', err);
+        alert('HWPX 파일 생성 중 오류가 발생했습니다: ' + (err && err.message ? err.message : err));
+      }
+    }
+
   </script>
 
 </body>
