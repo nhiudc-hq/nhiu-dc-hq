@@ -512,6 +512,19 @@
       z-index: 1000;
       padding: 16px;
     }
+    /* 관리자 설정 팝업: 뒤쪽 QR 설정 화면을 가리지 않고 입력/수정이 가능하도록 논모달 플로팅 처리 */
+    .modal-backdrop.non-blocking {
+      background: transparent;
+      pointer-events: none;
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding: 20px 24px;
+    }
+    .modal-backdrop.non-blocking .modal {
+      pointer-events: auto;
+      border: 2px solid #1d4ed8;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
+    }
     .modal {
       background: #fff;
       border-radius: 16px;
@@ -523,7 +536,58 @@
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
     }
     .modal.modal-lg {
-      max-width: 680px;
+      max-width: 560px;
+    }
+    .modal-header.draggable-header {
+      cursor: move;
+      user-select: none;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .modal-win-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .modal-win-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-win-btn:hover {
+      background: #e2e8f0;
+    }
+    .modal-win-btn.close:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+    .minimized-admin-bar {
+      position: fixed;
+      left: 20px;
+      bottom: 20px;
+      z-index: 1050;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 2px solid #f59e0b;
+      border-radius: 999px;
+      padding: 8px 14px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+      font-size: 0.85rem;
+      font-weight: 800;
     }
     .admin-section-title {
       font-size: 0.86rem;
@@ -870,12 +934,19 @@
 
 <datalist id="unit-datalist"></datalist>
 
+<!-- 최소화 상태 복원 바 -->
+<div class="minimized-admin-bar" id="minimized-admin-bar">
+  <span>⚙️ 관리자 설정 (최소화됨)</span>
+  <button type="button" class="btn btn-blue btn-sm" onclick="restoreAdminSettingsModal()">창 열기</button>
+  <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminSettingsModal()">✕</button>
+</div>
+
 <!-- 1. 관리자 로그인 모달 -->
 <div class="modal-backdrop" id="admin-login-modal">
   <div class="modal" style="max-width: 400px;">
     <div class="modal-header">
       <h3>🔒 관리자 로그인</h3>
-      <button class="modal-close" onclick="closeAdminLoginModal()">✕</button>
+      <button type="button" class="modal-close" onclick="closeAdminLoginModal()">✕</button>
     </div>
     <p style="font-size:0.86rem; color:#475569; margin-top:0; margin-bottom:14px;">
       QR 관리 탭 열람, 회의 설정, 여비 기준, 시트 연동을 변경하려면 본부 관리자 비밀번호를 입력해 주세요.
@@ -895,17 +966,18 @@
   </div>
 </div>
 
-<!-- 2. 관리자 통합 설정 팝업창 -->
-<div class="modal-backdrop" id="admin-settings-modal">
-  <div class="modal modal-lg">
-    <div class="modal-header">
+<!-- 2. 관리자 통합 설정 팝업창 (논모달 플로팅 · 드래그 이동 · 최소화/닫기 지원) -->
+<div class="modal-backdrop non-blocking" id="admin-settings-modal">
+  <div class="modal modal-lg" id="admin-settings-window">
+    <div class="modal-header draggable-header" id="admin-settings-drag-handle" title="드래그하여 창 위치 이동">
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <h3 id="admin-settings-title">⚙️ 관리자 설정</h3>
         <span class="badge-admin" id="admin-mode-badge">현재 회의 편집</span>
       </div>
-      <div style="display:flex; align-items:center; gap:6px;">
+      <div class="modal-win-controls">
         <button type="button" class="btn btn-outline btn-sm" onclick="changeAdminPin()">비밀번호 변경</button>
-        <button class="modal-close" onclick="closeAdminSettingsModal()">✕</button>
+        <button type="button" class="modal-win-btn" onclick="minimizeAdminSettingsModal()" title="창 최소화" aria-label="창 최소화">−</button>
+        <button type="button" class="modal-win-btn close" onclick="closeAdminSettingsModal()" title="창 닫기" aria-label="창 닫기">✕</button>
       </div>
     </div>
 
@@ -1069,6 +1141,7 @@
     </div>
 
     <div class="modal-footer">
+      <button type="button" class="btn btn-outline" onclick="minimizeAdminSettingsModal()">최소화</button>
       <button type="button" class="btn btn-outline" onclick="closeAdminSettingsModal()">닫기</button>
       <button type="button" class="btn btn-blue" onclick="submitAdminSettingsModal()">저장</button>
     </div>
@@ -1080,7 +1153,7 @@
   <div class="modal">
     <div class="modal-header">
       <h3>개별 참석자 여비 수동 조정</h3>
-      <button class="modal-close" onclick="closeOverrideModal()">✕</button>
+      <button type="button" class="modal-close" onclick="closeOverrideModal()">✕</button>
     </div>
     <p id="override-info" style="font-size:0.88rem; color:var(--muted); margin-top:0;"></p>
     <input type="hidden" id="override-record-id" />
@@ -1093,8 +1166,8 @@
       <input type="text" id="override-reason" placeholder="예: 자택출발, 관내정액, 동승" />
     </div>
     <div class="modal-footer">
-      <button class="btn btn-outline" onclick="closeOverrideModal()">취소</button>
-      <button class="btn btn-blue" onclick="submitOverrideModal()">적용</button>
+      <button type="button" class="btn btn-outline" onclick="closeOverrideModal()">취소</button>
+      <button type="button" class="btn btn-blue" onclick="submitOverrideModal()">적용</button>
     </div>
   </div>
 </div>
@@ -1144,6 +1217,7 @@
   let isAdminAuthenticated = false;
   let PENDING_NEW_MEETING_PREFILL = null;
   let PENDING_AFTER_AUTH_ACTION = 'settings'; // 'settings' | 'members'
+  let isAdminSettingsMinimized = false;
 
   function getLocalAdminPin() {
     try {
@@ -1317,11 +1391,57 @@
 
   window.onload = function() {
     applyAdminAccessUi();
+    initDraggableAdminWindow();
     onMemberCategoryChange('');
     syncData();
     setTimeout(startQrCamera, 400);
     detectIncomingNewMeetingParams();
   };
+
+  function initDraggableAdminWindow() {
+    const handle = document.getElementById('admin-settings-drag-handle');
+    const win = document.getElementById('admin-settings-window');
+    if (!handle || !win) return;
+
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let origLeft = 0;
+    let origTop = 0;
+
+    handle.addEventListener('mousedown', (e) => {
+      if (e.target.closest('button')) return;
+      dragging = true;
+      const rect = win.getBoundingClientRect();
+      win.style.position = 'fixed';
+      win.style.margin = '0';
+      win.style.left = `${rect.left}px`;
+      win.style.top = `${rect.top}px`;
+      origLeft = rect.left;
+      origTop = rect.top;
+      startX = e.clientX;
+      startY = e.clientY;
+      document.body.style.userSelect = 'none';
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      const maxLeft = Math.max(8, window.innerWidth - win.offsetWidth - 8);
+      const maxTop = Math.max(8, window.innerHeight - 60);
+      const nextLeft = Math.min(maxLeft, Math.max(8, origLeft + dx));
+      const nextTop = Math.min(maxTop, Math.max(8, origTop + dy));
+      win.style.left = `${nextLeft}px`;
+      win.style.top = `${nextTop}px`;
+    });
+
+    document.addEventListener('mouseup', () => {
+      if (!dragging) return;
+      dragging = false;
+      document.body.style.userSelect = '';
+    });
+  }
 
   function detectIncomingNewMeetingParams() {
     const applyParams = (paramsObj) => {
@@ -1992,6 +2112,11 @@
   }
 
   function openAdminSettingsEntry() {
+    if (isAdminAuthenticated && isAdminSettingsMinimized) {
+      switchMainTab('members');
+      restoreAdminSettingsModal();
+      return;
+    }
     PENDING_AFTER_AUTH_ACTION = 'settings';
     if (!isAdminAuthenticated) {
       openAdminLoginModal();
@@ -2078,6 +2203,15 @@
   }
 
   function openAdminSettingsModal() {
+    isAdminSettingsMinimized = false;
+    document.getElementById('minimized-admin-bar').style.display = 'none';
+    const win = document.getElementById('admin-settings-window');
+    if (win) {
+      win.style.position = '';
+      win.style.left = '';
+      win.style.top = '';
+      win.style.margin = '';
+    }
     const useNew = Boolean(PENDING_NEW_MEETING_PREFILL);
     populateAdminSettingsFields(useNew);
     if (PENDING_NEW_MEETING_PREFILL) {
@@ -2096,7 +2230,21 @@
     document.getElementById('admin-settings-modal').style.display = 'flex';
   }
 
+  function minimizeAdminSettingsModal() {
+    isAdminSettingsMinimized = true;
+    document.getElementById('admin-settings-modal').style.display = 'none';
+    document.getElementById('minimized-admin-bar').style.display = 'flex';
+  }
+
+  function restoreAdminSettingsModal() {
+    isAdminSettingsMinimized = false;
+    document.getElementById('minimized-admin-bar').style.display = 'none';
+    document.getElementById('admin-settings-modal').style.display = 'flex';
+  }
+
   function closeAdminSettingsModal() {
+    isAdminSettingsMinimized = false;
+    document.getElementById('minimized-admin-bar').style.display = 'none';
     document.getElementById('admin-settings-modal').style.display = 'none';
   }
 
