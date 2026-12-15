@@ -1760,7 +1760,7 @@
       <div class="qr-card">
         <div class="qr-card-top">
           <span class="pill-cat">${formatCategoryDisplay(m.category)}</span>
-          <span class="pill-vote ${m.hasVote ? '' : 'no'}">${formatVoteDisplay(m.hasVote)}</span>
+          ${m.hasVote ? `<span class="pill-vote">${formatVoteDisplay(m.hasVote)}</span>` : ''}
           <button class="btn btn-blue btn-sm" onclick="editMember('${m.memberId}')">수정</button>
           <button class="btn btn-danger btn-sm" onclick="removeMember('${m.memberId}')">삭제</button>
         </div>
@@ -1822,10 +1822,12 @@
     ctx.font = 'bold 20px "Malgun Gothic", "Pretendard", sans-serif';
     ctx.fillText(formatCategoryDisplay(m.category), 30, 42);
 
-    const voteText = formatVoteDisplay(m.hasVote);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = m.hasVote ? '#166534' : '#64748b';
-    ctx.fillText(voteText, W - 30, 42);
+    if (m.hasVote) {
+      const voteText = formatVoteDisplay(m.hasVote);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#166534';
+      ctx.fillText(voteText, W - 30, 42);
+    }
 
     const qrSize = 250;
     const qrX = (W - qrSize) / 2;
