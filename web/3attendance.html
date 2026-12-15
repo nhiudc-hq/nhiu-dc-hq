@@ -1754,7 +1754,9 @@
 
     const sortedMembers = getSortedMembers();
 
-    wrap.innerHTML = sortedMembers.map(m => `
+    wrap.innerHTML = sortedMembers.map(m => {
+      const displayPos = m.position || (m.category === '지부장' ? '지부장' : '');
+      return `
       <div class="qr-card">
         <div class="qr-card-top">
           <span class="pill-cat">${formatCategoryDisplay(m.category)}</span>
@@ -1764,7 +1766,7 @@
         </div>
         <div class="qr-box" id="qr-${m.memberId}"></div>
         <div class="qr-name-row">
-          ${m.position ? `<span class="qr-pos">${m.position}</span>` : ''}
+          ${displayPos ? `<span class="qr-pos">${displayPos}</span>` : ''}
           <span class="qr-name">${m.name}</span>
         </div>
         <div class="qr-meta">${m.branch} · ${m.empId}</div>
@@ -1774,7 +1776,8 @@
           <button class="btn btn-green btn-sm" onclick="quickAttendFromCard('${m.memberId}')">즉시 출석</button>
         </div>
       </div>
-    `).join('');
+    `;
+    }).join('');
 
     sortedMembers.forEach(m => {
       const box = document.getElementById(`qr-${m.memberId}`);
@@ -1832,7 +1835,7 @@
     ctx.strokeRect(qrX - 12, qrY - 12, qrSize + 24, qrSize + 24);
     ctx.drawImage(source, qrX, qrY, qrSize, qrSize);
 
-    const posText = String(m.position || '').trim();
+    const posText = String(m.position || (m.category === '지부장' ? '지부장' : '')).trim();
     const nameText = String(m.name || '').trim();
     const centerY = 398;
 
