@@ -40,9 +40,14 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    .hidden {
+      display: none;
+    }
     .modal-backdrop {
       position: fixed;
       inset: 0;
+      z-index: 50;
+      padding: 1rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1006,12 +1011,20 @@
     const DOCGEN_HANDOFF_KEY = 'nhis_dc_docgen_handoff_v1';
 
     const DEFAULT_CENTRAL_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbx1ciEmpkNtpe1immcgbHHD2oXUyo9YL1bV69ObbtswEeW-ed3dcPuiuGsKSs60-eYi/exec';
-    const DEFAULT_SYSTEM_LINKS = {
-      system: '/1system',
-      community: '/2community',
-      attendance: '/3attendance',
-      docgen: '/4docgen'
-    };
+    const IS_FILE_OR_HTML_PATH = window.location.protocol === 'file:' || /\.html$/i.test(window.location.pathname);
+    const DEFAULT_SYSTEM_LINKS = IS_FILE_OR_HTML_PATH
+      ? {
+          system: '1system.html',
+          community: '2community.html',
+          attendance: '3attendance.html',
+          docgen: '4docgen.html'
+        }
+      : {
+          system: '/1system',
+          community: '/2community',
+          attendance: '/3attendance',
+          docgen: '/4docgen'
+        };
 
     const SUBTYPE_PRESETS = {
       internal: ['상무집행위원회', '본부운영위원회', '조합원교육', '대동제', '지부순방', '대의원대회', '지부장회의', '간부수련회', '투쟁집회', '기타'],
@@ -1556,10 +1569,17 @@
 
     function navigateToSystem(targetKey, queryParams = '') {
       const links = getSystemLinks();
-      let base = links[targetKey] || DEFAULT_SYSTEM_LINKS[targetKey];
+      let base = String(links[targetKey] || DEFAULT_SYSTEM_LINKS[targetKey] || '').trim();
       if (!base) return;
-      if (!base.startsWith('/') && !base.startsWith('http')) {
-        base = '/' + base.replace(/\.html$/i, '');
+      if (!/^https?:\/\//i.test(base)) {
+        if (window.location.protocol === 'file:' || /\.html$/i.test(window.location.pathname)) {
+          base = base.replace(/^\/+/, '');
+          if (!/\.[a-z0-9]+$/i.test(base)) {
+            base += '.html';
+          }
+        } else if (!base.startsWith('/')) {
+          base = '/' + base;
+        }
       }
       const url = queryParams ? `${base}${base.includes('?') ? '&' : '?'}${queryParams}` : base;
       window.location.href = url;
@@ -1827,8 +1847,7 @@
               location: '지역본부 2층 대회의실',
               author: '사무국장 김민수',
               attendees: '상집간부 및 21개 지부 운영위원 22명',
-              agenda: '1. 하반기 지부순방 및 조합원 교육 계획
-2. 대동제 및 현장 투쟁 일정 심의',
+              agenda: '1. 하반기 지부순방 및 조합원 교육 계획\n2. 대동제 및 현장 투쟁 일정 심의',
               result: '원안 의결 및 지부별 세부 일정 확정',
               followup: '지부순방 공문 발송 및 교육 자료 제작 완료',
               status: '완료',
@@ -1844,8 +1863,7 @@
               location: '지역본부 소회의실',
               author: '정책부장 이정호',
               attendees: '노조 본부대표단 5명, 사측 지역본부 담당부서 4명',
-              agenda: '1. 현장 인력 결원 충원 및 업무부담 완화
-2. 하절기 안전보건 물품 지원 및 근무환경 개선',
+              agenda: '1. 현장 인력 결원 충원 및 업무부담 완화\n2. 하절기 안전보건 물품 지원 및 근무환경 개선',
               result: '결원 지부 우선 배치 검토 및 하절기 보호장구 조기 지급 합의',
               followup: '지부별 결원 현황 자료 제출 및 사측 이행 점검 예정',
               status: '후속진행중',
@@ -2812,17 +2830,13 @@ ${r.followup}`
         lines.push(`UID:${s.id}@nhis-dc.org`);
         lines.push(`DTSTART:${ymd}T${st}`);
         lines.push(`DTEND:${ymd}T${et}`);
-        lines.push(`SUMMARY:${(s.title || '').replace(/?
-/g, ' ')}`);
-        lines.push(`LOCATION:${(s.location || '').replace(/?
-/g, ' ')}`);
-        lines.push(`DESCRIPTION:${(s.description || '').replace(/?
-/g, ' ')}`);
+        lines.push(`SUMMARY:${(s.title || '').replace(/\r?\n/g, ' ')}`);
+        lines.push(`LOCATION:${(s.location || '').replace(/\r?\n/g, ' ')}`);
+        lines.push(`DESCRIPTION:${(s.description || '').replace(/\r?\n/g, ' ')}`);
         lines.push('END:VEVENT');
       });
       lines.push('END:VCALENDAR');
-      const blob = new Blob([lines.join('
-')], { type: 'text/calendar;charset=utf-8' });
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'nhis_dc_schedules.ics';
@@ -2900,8 +2914,7 @@ ${r.followup}`
       const headers = ['ID', '구분', '세부유형', '제목', '일자', '시간', '장소', '작성자', '상태'];
       const rows = reports.map(r => [r.id, r.category, r.subtype, r.title, r.date, r.time, r.location, r.author, r.status]
         .map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
-      const csv = '﻿' + [headers.join(','), ...rows].join('
-');
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
