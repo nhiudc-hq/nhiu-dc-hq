@@ -8,18 +8,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest" onerror="window.__iconLibFailed=true"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" onerror="window.__qrLibFailed=true"></script>
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans KR"', '"Inter"', 'sans-serif'],
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Noto Sans KR"', '"Inter"', 'sans-serif'],
+            },
           },
         },
-      },
-    };
+      };
+    }
   </script>
   <style>
     body {
@@ -37,6 +39,17 @@
     .no-scrollbar {
       -ms-overflow-style: none;
       scrollbar-width: none;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(15, 23, 42, 0.65);
+    }
+    .modal-backdrop.hidden {
+      display: none;
     }
     @media print {
       .no-print {
@@ -62,16 +75,16 @@
   <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-2 flex-wrap lg:flex-nowrap">
       <div class="flex items-center gap-2.5 min-w-0 shrink-0">
-        <div class="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-blue-600 text-white flex flex-col items-center justify-center font-extrabold text-[11px] sm:text-xs leading-tight tracking-wider shrink-0 shadow-sm">
+        <div class="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-blue-600 text-white flex flex-col items-center justify-center font-extrabold text-[11px] sm:text-xs leading-tight tracking-wider shrink-0">
           <span>건보노조</span>
           <span>대충본부</span>
         </div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-lg font-extrabold tracking-tight truncate">
-            통합운영시스템
+            통합운영시스템 <span id="net-mode-tag" class="text-xs font-bold text-emerald-400">· 온라인</span>
           </h1>
           <p class="text-[11px] text-slate-400 truncate">
-            활동보고 · 토론 · 건의 · Q&amp;A · 일정
+            활동보고 · 토론 · 건의 · Q&amp;A · 일정 (온·오프라인 겸용)
           </p>
         </div>
       </div>
@@ -79,24 +92,25 @@
       <!-- 상단 유틸리티 & 시스템 간 이동 버튼 -->
       <div class="flex items-center gap-1.5 flex-wrap lg:flex-nowrap shrink-0">
         <button type="button" onclick="navigateToSystem('community')"
-          class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-[#0f172a] hover:bg-[#334155] text-[#e2e8f0] hover:text-white border border-[#475569] rounded-[7px] transition whitespace-nowrap shrink-0" title="조합원 커뮤니티로 이동">
+          class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-slate-900 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-600 rounded-lg transition whitespace-nowrap shrink-0" title="조합원 커뮤니티로 이동">
           💬 커뮤니티
         </button>
 
         <button type="button" onclick="navigateToSystem('attendance')"
-          class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-[#0f172a] hover:bg-[#334155] text-[#e2e8f0] hover:text-white border border-[#475569] rounded-[7px] transition whitespace-nowrap shrink-0" title="QR 전자서명부로 이동">
+          class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-slate-900 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-600 rounded-lg transition whitespace-nowrap shrink-0" title="QR 전자서명부로 이동">
           📱 전자서명부
         </button>
 
         <button type="button" onclick="navigateToSystem('docgen')"
-          class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-[#0f172a] hover:bg-[#334155] text-[#e2e8f0] hover:text-white border border-[#475569] rounded-[7px] transition whitespace-nowrap shrink-0" title="문서작성으로 이동">
+          class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-slate-900 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-600 rounded-lg transition whitespace-nowrap shrink-0" title="문서작성으로 이동">
           📝 문서작성
         </button>
 
         <button type="button" id="cloud-pull-btn" onclick="syncSystemFromCloud(true)"
-          class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl transition whitespace-nowrap text-center" title="구글 시트와 동기화">
+          class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl transition whitespace-nowrap text-center" title="구글 시트와 동기화 및 오프라인 대기열 전송">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0"></i>
           <span>동기화</span>
+          <span id="queue-count-badge" class="hidden px-1.5 py-0.2 text-[10px] font-extrabold rounded-full bg-amber-500 text-slate-950">0</span>
         </button>
 
         <div class="relative">
@@ -111,7 +125,7 @@
           </button>
 
           <div id="notif-dropdown"
-            class="hidden fixed sm:absolute inset-x-3 sm:inset-x-auto sm:right-0 top-14 sm:top-auto sm:mt-2 sm:w-96 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 z-50 overflow-hidden">
+            class="hidden fixed sm:absolute inset-x-3 sm:inset-x-auto sm:right-0 top-14 sm:top-auto sm:mt-2 bg-white text-slate-800 rounded-2xl border border-slate-200 z-50 overflow-hidden" style="max-width:24rem;width:100%;">
             <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
               <span class="text-xs font-bold flex items-center gap-1.5">
                 <i data-lucide="bell-ring" class="w-4 h-4 text-amber-400"></i>
@@ -126,7 +140,7 @@
         </div>
 
         <button type="button" id="drive-sync-btn" onclick="openDriveHubModal()"
-          class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-300 border border-slate-600 rounded-xl transition shadow-xs whitespace-nowrap text-center">
+          class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-300 border border-slate-600 rounded-xl transition whitespace-nowrap text-center">
           <i data-lucide="settings" class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0"></i>
           <span>연동·설정</span>
         </button>
@@ -152,14 +166,14 @@
     </div>
 
     <!-- 5대 메인 메뉴 바 + QR 로그인 상태 바 -->
-    <div class="bg-slate-950/80 border-t border-slate-800">
+    <div class="bg-slate-950 border-t border-slate-800">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex flex-col md:flex-row md:items-center justify-between gap-2">
         <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <button type="button" onclick="switchMainMenu('report')" id="menu-btn-report"
-            class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-xs transition shrink-0 whitespace-nowrap">
+            class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white transition shrink-0 whitespace-nowrap">
             <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
             <span>1. 활동보고</span>
-            <span id="badge-menu-report" class="px-1.5 py-0.2 text-[10px] rounded-full bg-white/20 text-white">0</span>
+            <span id="badge-menu-report" class="px-1.5 py-0.2 text-[10px] rounded-full bg-blue-800 text-white">0</span>
           </button>
 
           <button type="button" onclick="switchMainMenu('debate')" id="menu-btn-debate"
@@ -194,7 +208,7 @@
         <!-- QR 로그인 상태 / 접속자 식별자 -->
         <div class="flex items-center justify-between md:justify-end gap-2 text-xs">
           <div id="auth-status-bar" class="flex items-center gap-1.5 flex-wrap">
-            <span id="auth-badge" class="px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold text-[11px]">
+            <span id="auth-badge" class="px-2 py-1 rounded-lg bg-amber-900 text-amber-300 font-bold text-[11px]">
               🔒 자료작성 미로그인
             </span>
             <span class="text-slate-400 shrink-0 hidden sm:inline">접속자:</span>
@@ -206,7 +220,7 @@
               📷 QR 로그인
             </button>
             <button type="button" id="btn-qr-logout" onclick="logoutQrSession()"
-              class="hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-rose-300 border border-slate-700 font-bold text-[11px] transition whitespace-nowrap">
+              class="hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-900 text-rose-300 border border-slate-700 font-bold text-[11px] transition whitespace-nowrap">
               로그아웃
             </button>
           </div>
@@ -226,29 +240,29 @@
   <!-- ==================== [섹션 1] 활동보고 ==================== -->
   <div id="view-report" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 no-print">
-      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-xs">
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200">
         <p class="text-[11px] sm:text-xs font-medium text-slate-500">누적 전체 보고서</p>
         <p id="stat-total" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0건</p>
         <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">동일 양식 통합 축적</p>
       </div>
-      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-xs">
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200">
         <p class="text-[11px] sm:text-xs font-medium text-blue-600">본부 자체 행사·회의</p>
         <p id="stat-internal" class="text-xl sm:text-2xl font-extrabold text-blue-700 mt-1">0건</p>
         <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate">상집·운영위·교육·대동제·순방</p>
       </div>
-      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-xs">
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200">
         <p class="text-[11px] sm:text-xs font-medium text-emerald-600">사측협의</p>
         <p id="stat-negotiation" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">0건</p>
         <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate">노사협의회·실무협의·간담회</p>
       </div>
-      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-xs">
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200">
         <p class="text-[11px] sm:text-xs font-medium text-amber-600">후속조치 진행 / 미결</p>
         <p id="stat-pending" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">0건</p>
         <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">지속 관리 및 재협의 대상</p>
       </div>
     </section>
 
-    <div class="lg:hidden grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs no-print">
+    <div class="lg:hidden grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 no-print">
       <button type="button" onclick="scrollToSection('report-form-section')"
         class="py-2 text-xs font-bold rounded-xl bg-blue-50 text-blue-800 border border-blue-200 text-center">
         ✏️ 보고서 작성하기
@@ -260,7 +274,7 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-      <section id="report-form-section" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden no-print">
+      <section id="report-form-section" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 overflow-hidden no-print">
         <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-slate-900 text-white flex items-center justify-between">
           <div class="flex items-center gap-2">
             <i data-lucide="file-plus-2" class="w-4 h-4 text-blue-400"></i>
@@ -386,9 +400,9 @@
             </div>
           </div>
 
-          <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-2.5">
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2.5">
             <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" id="report-publish-community" onchange="toggleReportCommunityOptions()" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+              <input type="checkbox" id="report-publish-community" onchange="toggleReportCommunityOptions()" class="w-4 h-4 rounded" />
               <span class="text-xs font-extrabold text-emerald-900">대전충남본부 커뮤니티 「알립니다」에 동시 자동 게시</span>
             </label>
             <div id="report-community-options" class="hidden grid grid-cols-2 gap-2 pt-1">
@@ -412,7 +426,7 @@
           </div>
 
           <button type="submit" id="submit-btn"
-            class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-center">
+            class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl transition flex items-center justify-center gap-2 text-center">
             <i data-lucide="send" class="w-4 h-4 shrink-0"></i>
             <span>보고서 저장 및 본부 시트 전송</span>
           </button>
@@ -420,7 +434,7 @@
       </section>
 
       <section id="report-archive-section" class="lg:col-span-7 space-y-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-xs space-y-3 no-print">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 space-y-3 no-print">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 flex-wrap">
               <button type="button" onclick="setCategoryFilter('all')" id="filter-cat-all"
@@ -468,7 +482,7 @@
   <!-- ==================== [섹션 2] 토론합시다 ==================== -->
   <div id="view-debate" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-      <section id="debate-form-section" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <section id="debate-form-section" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 overflow-hidden">
         <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-indigo-900 text-white flex items-center gap-2">
           <i data-lucide="messages-square" class="w-4 h-4 text-indigo-300"></i>
           <h2 class="font-bold text-sm sm:text-base">토론 안건 개설</h2>
@@ -539,7 +553,7 @@
           </div>
 
           <label class="flex items-center gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
-            <input type="checkbox" id="debate-vote-enabled" class="w-4 h-4 rounded text-amber-600" />
+            <input type="checkbox" id="debate-vote-enabled" class="w-4 h-4 rounded" />
             <span class="text-xs font-bold text-amber-950">찬반투표 진행 여부 (체크 시 투표 패널 활성화)</span>
           </label>
 
@@ -551,7 +565,7 @@
       </section>
 
       <section id="debate-list-section" class="lg:col-span-7 space-y-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-2.5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2.5">
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="text-xs font-bold text-slate-500 mr-1">그룹 필터:</span>
             <button type="button" onclick="setDebateGroupFilter('all')" id="dbg-filter-all"
@@ -579,7 +593,7 @@
   <!-- ==================== [섹션 3] 건의합니다 ==================== -->
   <div id="view-suggestion" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-      <section id="suggestion-form-section" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <section id="suggestion-form-section" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 overflow-hidden">
         <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-emerald-900 text-white flex items-center gap-2">
           <i data-lucide="lightbulb" class="w-4 h-4 text-emerald-300"></i>
           <h2 class="font-bold text-sm sm:text-base">건의사항 작성</h2>
@@ -609,7 +623,7 @@
           </div>
 
           <label class="flex items-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-            <input type="checkbox" id="sug-anonymous" class="w-4 h-4 rounded text-emerald-600" />
+            <input type="checkbox" id="sug-anonymous" class="w-4 h-4 rounded" />
             <span class="text-xs font-bold text-slate-800">익명으로 게시하기 (작성자명 비공개)</span>
           </label>
 
@@ -621,7 +635,7 @@
       </section>
 
       <section id="suggestion-list-section" class="lg:col-span-7 space-y-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-2.5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2.5">
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="text-xs font-bold text-slate-500 mr-1">구분 필터:</span>
             <button type="button" onclick="setSuggestionFilter('all')" id="sug-filter-all"
@@ -651,7 +665,7 @@
   <!-- ==================== [섹션 4] Q&A ==================== -->
   <div id="view-qna" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-      <section id="qna-form-section" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <section id="qna-form-section" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 overflow-hidden">
         <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-amber-900 text-white flex items-center gap-2">
           <i data-lucide="help-circle" class="w-4 h-4 text-amber-300"></i>
           <h2 class="font-bold text-sm sm:text-base">질문 등록</h2>
@@ -671,7 +685,7 @@
           </div>
 
           <label class="flex items-center gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
-            <input type="checkbox" id="qna-anonymous" class="w-4 h-4 rounded text-amber-600" />
+            <input type="checkbox" id="qna-anonymous" class="w-4 h-4 rounded" />
             <span class="text-xs font-bold text-amber-950">질문자 익명 처리 (게시판에 '익명 질문자'로 표시)</span>
           </label>
 
@@ -683,7 +697,7 @@
       </section>
 
       <section id="qna-list-section" class="lg:col-span-7 space-y-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs space-y-2.5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2.5">
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" onclick="setQnaFilter('all')" id="qna-filter-all"
               class="px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-600 text-white">전체 질문</button>
@@ -692,12 +706,9 @@
             <button type="button" onclick="setQnaFilter('answered')" id="qna-filter-answered"
               class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">답변 완료</button>
           </div>
-          <div class="relative">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input type="text" id="qna-search-input" oninput="renderQnas()"
-              placeholder="질문 제목, 내용, 답변 내용 검색..."
-              class="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          </div>
+          <input type="text" id="qna-search-input" oninput="renderQnas()"
+            placeholder="질문 제목, 내용, 답변 내용 검색..."
+            class="w-full px-3.5 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-xl" />
         </div>
 
         <div id="qna-list-container" class="space-y-4"></div>
@@ -708,7 +719,7 @@
   <!-- ==================== [섹션 5] 일정·구글캘린더 ==================== -->
   <div id="view-schedule" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-      <section id="schedule-form-section" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <section id="schedule-form-section" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 overflow-hidden">
         <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-teal-800 text-white flex items-center justify-between">
           <div class="flex items-center gap-2">
             <i data-lucide="calendar-plus" class="w-4 h-4 text-teal-200"></i>
@@ -720,7 +731,7 @@
           <div>
             <label for="sched-title" class="block text-xs font-bold text-slate-700 mb-1">일정 제목 <span class="text-rose-500">*</span></label>
             <input type="text" id="sched-title" required placeholder="예: 2026년 제4차 본부 상집회의"
-              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg" />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -761,13 +772,13 @@
               class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg"></textarea>
           </div>
 
-          <div class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 space-y-2">
+          <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-200 space-y-2">
             <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" id="sched-sync-community" checked class="w-4 h-4 rounded text-teal-600" />
+              <input type="checkbox" id="sched-sync-community" checked class="w-4 h-4 rounded" />
               <span class="text-xs font-bold text-teal-950">대전충남본부 커뮤니티 「일정」 게시판에 동시 등록</span>
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" id="sched-open-gcal" class="w-4 h-4 rounded text-blue-600" />
+              <input type="checkbox" id="sched-open-gcal" class="w-4 h-4 rounded" />
               <span class="text-xs font-bold text-blue-900">저장 즉시 내 Google 캘린더 추가 창 열기</span>
             </label>
           </div>
@@ -781,14 +792,14 @@
       </section>
 
       <section id="schedule-list-section" class="lg:col-span-7 space-y-4">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-sm font-bold text-slate-900">본부 주요 일정표</h3>
-            <p class="text-xs text-slate-500">Google 캘린더 추가 또는 [전자서명부 회의 개설]로 출석·여비정산 회의를 바로 생성할 수 있습니다.</p>
+            <p class="text-xs text-slate-500">Google 캘린더 추가 또는 [전자서명부 개설]로 출석·여비정산 회의를 바로 생성할 수 있습니다.</p>
           </div>
           <button type="button" onclick="exportSchedulesToICS()"
             class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white rounded-lg transition whitespace-nowrap">
-            <i data-lucide="download" class="w-3.5 h-3.5 text-teal-300 shrink-0"></i>
+            <i data-lucide="download" class="w-3.5 h-3.5 text-teal-200 shrink-0"></i>
             <span>전체 일정(.ics) 내려받기</span>
           </button>
         </div>
@@ -799,8 +810,8 @@
   </div>
 
   <!-- ==================== QR 로그인 모달 ==================== -->
-  <div id="qr-login-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto no-print">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+  <div id="qr-login-modal" class="fixed inset-0 z-50 hidden modal-backdrop p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div class="flex items-center gap-2">
           <i data-lucide="qr-code" class="w-5 h-5 text-blue-400"></i>
@@ -813,7 +824,7 @@
 
       <div class="p-5 space-y-4">
         <p class="text-xs text-slate-600 leading-relaxed">
-          등록된 조합원·간부 QR 코드를 카메라에 비추거나 멤버ID·사번·성명을 입력하세요. (열람은 언제든 가능하며, 자료 작성·수정·삭제·투표·의견 등록 시 인증이 필요합니다.)
+          등록된 조합원·간부 QR 코드를 카메라에 비추거나 멤버ID·사번·성명을 입력하세요. (오프라인에서도 입력 로그인 및 자료 작성이 가능하며, 온라인 복구 시 자동 동기화됩니다.)
         </p>
 
         <div class="bg-slate-900 rounded-xl p-3 text-white text-center space-y-2.5">
@@ -828,8 +839,8 @@
               카메라 켜기
             </button>
           </div>
-          <div id="login-qr-reader" class="w-full min-h-[190px] rounded-lg overflow-hidden bg-slate-800 flex items-center justify-center text-xs text-slate-400">
-            카메라 대기 중 (직접 입력 로그인 가능)
+          <div id="login-qr-reader" class="w-full rounded-lg overflow-hidden bg-slate-800 flex items-center justify-center text-xs text-slate-400 p-4" style="min-height:140px;">
+            카메라 대기 중 (오프라인/미지원 환경에서는 아래 직접 입력 사용)
           </div>
           <p id="login-qr-status" class="text-[11px] text-slate-300">QR 코드를 스캔하거나 아래에 멤버ID/사번/성명을 입력하세요.</p>
         </div>
@@ -841,7 +852,7 @@
           <div class="flex gap-2">
             <input type="text" id="qr-login-manual-input" placeholder="예: 홍길동 또는 사번 또는 MEM-..."
               onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitQrLoginCode(this.value); }"
-              class="flex-1 px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              class="flex-1 px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl" />
             <button type="button" onclick="submitQrLoginCode(document.getElementById('qr-login-manual-input').value)"
               class="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shrink-0">
               로그인
@@ -854,8 +865,8 @@
   </div>
 
   <!-- ==================== 상세 보기 및 인쇄 모달 ==================== -->
-  <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
-    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden modal-backdrop p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full border border-slate-200 overflow-hidden flex flex-col" style="max-height:92vh;">
       <div class="px-5 sm:px-6 py-4 bg-slate-900 text-white flex items-center justify-between no-print shrink-0">
         <span class="text-sm font-bold">활동·협의 결과 보고서 상세</span>
         <div class="flex items-center gap-2">
@@ -873,8 +884,8 @@
   </div>
 
   <!-- ==================== 삭제 확인 모달 ==================== -->
-  <div id="delete-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden modal-backdrop p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 border border-slate-200 space-y-4">
       <h3 class="text-base font-bold text-slate-900">보고서 삭제 확인</h3>
       <p class="text-xs sm:text-sm text-slate-600">선택한 보고서를 삭제하시겠습니까? 삭제 후에는 되돌릴 수 없습니다.</p>
       <div class="flex justify-end gap-2 pt-2">
@@ -891,8 +902,8 @@
   </div>
 
   <!-- ==================== 연동 · 시스템 경로 설정 모달 ==================== -->
-  <div id="drive-hub-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
-    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+  <div id="drive-hub-modal" class="fixed inset-0 z-50 hidden modal-backdrop p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full border border-slate-200 overflow-hidden flex flex-col" style="max-height:92vh;">
       <div class="px-5 sm:px-6 py-4 bg-emerald-900 text-white flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2">
           <i data-lucide="settings" class="w-5 h-5 text-emerald-300"></i>
@@ -905,16 +916,16 @@
 
       <div class="p-4 sm:p-6 space-y-4 text-xs sm:text-sm overflow-y-auto">
         <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-1">
-          <p class="font-extrabold">통합 Google Apps Script 웹 앱 연동</p>
+          <p class="font-extrabold">통합 Google Apps Script 웹 앱 연동 (온·오프라인 겸용)</p>
           <p class="text-xs leading-relaxed">
-            전자서명부·커뮤니티·통합운영시스템이 하나의 구글 스프레드시트(`Code.gs`)를 공유하도록 웹 앱 URL을 연결합니다.
+            온라인 상태에서는 구글 시트(`Code.gs`)와 실시간 동기화하며, 오프라인에서는 로컬 저장소에 보관한 뒤 온라인 복구 시 자동 전송합니다.
           </p>
         </div>
 
         <div>
           <label for="central-webapp-url-input" class="block text-xs font-bold text-slate-700 mb-1">Google Apps Script 웹 앱 URL</label>
           <input type="url" id="central-webapp-url-input" placeholder="https://script.google.com/macros/s/.../exec"
-            class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-xl" />
         </div>
 
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
@@ -947,7 +958,7 @@
   </div>
 
   <!-- 모바일 하단 고정 내비게이션 바 -->
-  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-1.5 py-1.5 shadow-lg no-print">
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-900 border-t border-slate-800 px-1.5 py-1.5 no-print">
     <div class="max-w-lg mx-auto grid grid-cols-5 gap-1 items-center">
       <button type="button" onclick="switchMainMenu('report'); window.scrollTo({top: 0, behavior: 'smooth'});" id="mob-nav-report"
         class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-blue-400">
@@ -977,11 +988,12 @@
     </div>
   </nav>
 
-  <div id="toast-container" class="fixed bottom-20 lg:bottom-5 inset-x-4 sm:inset-x-auto sm:right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-20 lg:bottom-5 inset-x-4 z-50 flex flex-col gap-2 pointer-events-none" style="max-width:24rem;margin-left:auto;"></div>
 
   <script>
     const STORAGE_KEY = 'daejeong_hq_unified_reports_v1';
     const COMMUNITY_STORAGE_KEY = 'daejeong_hq_community_state_v1';
+    const OFFLINE_QUEUE_KEY = 'daejeong_hq_offline_queue_v1';
     const BAND_SESSION_KEY = 'nhis_dc_band_session_v1';
     const MEMBERS_SHARED_KEY = 'nhis_dc_members_v1';
     const SYSTEM_QR_AUTH_KEY = 'nhis_dc_system_qr_auth_v1';
@@ -1013,6 +1025,7 @@
     let schedules = [];
     let notifications = [];
     let sheetMembers = [];
+    let offlineQueue = [];
 
     let currentMainMenu = 'report';
     let currentFilterCategory = 'all';
@@ -1027,9 +1040,95 @@
     let isLoginCamRunning = false;
     let isLoginCamBusy = false;
 
+    function refreshIconsSafe() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (e) {}
+    }
+
+    function updateNetworkModeBadge() {
+      const online = navigator.onLine !== false;
+      const tag = document.getElementById('net-mode-tag');
+      if (tag) {
+        tag.textContent = online ? '· 온라인' : '· 오프라인(로컬 저장)';
+        tag.className = online ? 'text-xs font-bold text-emerald-400' : 'text-xs font-bold text-amber-300';
+      }
+      const qBadge = document.getElementById('queue-count-badge');
+      if (qBadge) {
+        if (offlineQueue.length > 0) {
+          qBadge.textContent = `(${offlineQueue.length})`;
+          qBadge.classList.remove('hidden');
+        } else {
+          qBadge.textContent = '';
+          qBadge.classList.add('hidden');
+        }
+      }
+    }
+
+    function loadOfflineQueue() {
+      try {
+        const raw = localStorage.getItem(OFFLINE_QUEUE_KEY);
+        offlineQueue = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(offlineQueue)) offlineQueue = [];
+      } catch (e) {
+        offlineQueue = [];
+      }
+      updateNetworkModeBadge();
+    }
+
+    function saveOfflineQueue() {
+      try {
+        localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(offlineQueue));
+      } catch (e) {}
+      updateNetworkModeBadge();
+    }
+
+    function enqueueOfflinePayload(payloadObj) {
+      offlineQueue.push({
+        queuedAt: new Date().toISOString(),
+        payload: payloadObj
+      });
+      saveOfflineQueue();
+    }
+
+    function flushOfflineQueue() {
+      const url = getCentralWebAppUrl();
+      if (!url || navigator.onLine === false || offlineQueue.length === 0) {
+        updateNetworkModeBadge();
+        return Promise.resolve(false);
+      }
+      const batch = offlineQueue.slice();
+      offlineQueue = [];
+      saveOfflineQueue();
+
+      return batch.reduce((chain, entry) => {
+        return chain.then(() => {
+          return fetch(url, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(entry.payload)
+          })
+            .then(res => res.json())
+            .then(data => {
+              if (!data || !data.ok) enqueueOfflinePayload(entry.payload);
+            })
+            .catch(() => {
+              enqueueOfflinePayload(entry.payload);
+            });
+        });
+      }, Promise.resolve()).then(() => {
+        updateNetworkModeBadge();
+        return offlineQueue.length === 0;
+      });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       try {
         getClientUid();
+        loadOfflineQueue();
         loadCachedMembers();
         loadReports();
         loadCommunityState();
@@ -1042,7 +1141,9 @@
         populateSubtypeFilter();
         renderAll();
         checkIncomingAttendanceHandoff();
-        syncSystemFromCloud(false);
+        if (navigator.onLine !== false) {
+          flushOfflineQueue().then(() => syncSystemFromCloud(false));
+        }
 
         if (!isWriterLoggedIn()) {
           setTimeout(() => openQrLoginModal(), 150);
@@ -1051,7 +1152,7 @@
         console.error('초기화 오류:', err);
         openQrLoginModal();
       }
-      if (window.lucide) lucide.createIcons();
+      refreshIconsSafe();
     });
 
     function escapeHtml(str) {
@@ -1072,7 +1173,7 @@
         info: 'bg-slate-900 text-white'
       };
       const el = document.createElement('div');
-      el.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold pointer-events-auto transition ${colorMap[type] || colorMap.info}`;
+      el.className = `px-4 py-2.5 rounded-xl text-xs font-bold pointer-events-auto transition ${colorMap[type] || colorMap.info}`;
       el.textContent = msg;
       container.appendChild(el);
       setTimeout(() => {
@@ -1250,7 +1351,7 @@
         const display = formatRoleAndName(auth.role, auth.name, auth.name || auth.memberId);
         if (badge) {
           badge.textContent = `✅ QR 인증됨 (${display || '인증완료'})`;
-          badge.className = 'px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold text-[11px]';
+          badge.className = 'px-2 py-1 rounded-lg bg-emerald-900 text-emerald-300 font-bold text-[11px]';
         }
         if (nameInput) nameInput.value = display;
         if (authorInput) {
@@ -1265,7 +1366,7 @@
       } else {
         if (badge) {
           badge.textContent = '🔒 자료작성 미로그인';
-          badge.className = 'px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold text-[11px]';
+          badge.className = 'px-2 py-1 rounded-lg bg-amber-900 text-amber-300 font-bold text-[11px]';
         }
         if (nameInput) nameInput.value = '';
         if (authorInput && isCodeLike(authorInput.value)) authorInput.value = '';
@@ -1293,7 +1394,7 @@
       const inputEl = document.getElementById('qr-login-manual-input');
       if (inputEl) inputEl.value = '';
       modal.classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
+      refreshIconsSafe();
       setTimeout(() => {
         if (!modal.classList.contains('hidden')) startLoginQrCamera();
       }, 200);
@@ -1308,7 +1409,11 @@
 
     function startLoginQrCamera() {
       const statusEl = document.getElementById('login-qr-status');
-      if (typeof Html5Qrcode === 'undefined' || isLoginCamRunning || isLoginCamBusy) return;
+      if (navigator.onLine === false || window.__qrLibFailed || typeof Html5Qrcode === 'undefined') {
+        if (statusEl) statusEl.textContent = '오프라인 또는 QR 라이브러리 미로드 상태입니다. 아래 입력란에 직접 입력해 로그인하세요.';
+        return;
+      }
+      if (isLoginCamRunning || isLoginCamBusy) return;
       if (window.isSecureContext === false && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
         if (statusEl) statusEl.textContent = 'HTTPS 또는 localhost 환경에서만 카메라가 작동합니다. 아래에 직접 입력해 로그인하세요.';
         return;
@@ -1497,7 +1602,8 @@
 
     function postToCentralApi(payloadObj) {
       const url = getCentralWebAppUrl();
-      if (!url || !navigator.onLine) {
+      if (!url || navigator.onLine === false) {
+        enqueueOfflinePayload(payloadObj);
         updateDriveButtonStatus(false);
         return Promise.resolve(null);
       }
@@ -1509,73 +1615,79 @@
       })
         .then(res => res.json())
         .then(data => {
-          updateDriveButtonStatus(Boolean(data && data.ok));
+          const ok = Boolean(data && data.ok);
+          if (!ok) enqueueOfflinePayload(payloadObj);
+          updateDriveButtonStatus(ok);
           return data;
         })
         .catch(() => {
+          enqueueOfflinePayload(payloadObj);
           updateDriveButtonStatus(false);
           return null;
         });
     }
 
     function syncSystemFromCloud(manual = false) {
+      updateNetworkModeBadge();
       const url = getCentralWebAppUrl();
-      if (!url || !navigator.onLine) {
+      if (!url || navigator.onLine === false) {
         updateDriveButtonStatus(false);
-        if (manual) showToast('오프라인이거나 웹 앱 URL이 설정되지 않았습니다.', 'info');
+        if (manual) showToast('오프라인 상태입니다. 변경 사항은 로컬에 저장되며 연결 시 동기화됩니다.', 'info');
         return;
       }
-      fetch(`${url}?action=get_system_state`)
-        .then(res => res.json())
-        .then(res => {
-          if (res && res.ok && res.state) {
-            const st = res.state;
-            if (Array.isArray(st.members) && st.members.length > 0) {
-              sheetMembers = mergeMembersList(st.members, sheetMembers);
-              try { localStorage.setItem(MEMBERS_SHARED_KEY, JSON.stringify(sheetMembers)); } catch (e) {}
-              updateAuthUi();
-            }
-            const deletedSet = new Set(Array.isArray(st.deletedIds) ? st.deletedIds : []);
-            let changed = false;
 
-            if (Array.isArray(st.reports)) {
-              reports = mergeById(st.reports, reports, 'id', deletedSet);
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
-              changed = true;
+      flushOfflineQueue().then(() => {
+        return fetch(`${url}?action=get_system_state`)
+          .then(res => res.json())
+          .then(res => {
+            if (res && res.ok && res.state) {
+              const st = res.state;
+              if (Array.isArray(st.members) && st.members.length > 0) {
+                sheetMembers = mergeMembersList(st.members, sheetMembers);
+                try { localStorage.setItem(MEMBERS_SHARED_KEY, JSON.stringify(sheetMembers)); } catch (e) {}
+                updateAuthUi();
+              }
+              const deletedSet = new Set(Array.isArray(st.deletedIds) ? st.deletedIds : []);
+              let changed = false;
+
+              if (Array.isArray(st.reports)) {
+                reports = mergeById(st.reports, reports, 'id', deletedSet);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+                changed = true;
+              }
+              if (Array.isArray(st.debates)) {
+                debates = mergeById(st.debates, debates, 'id', deletedSet);
+                changed = true;
+              }
+              if (Array.isArray(st.suggestions)) {
+                suggestions = mergeById(st.suggestions, suggestions, 'id', deletedSet);
+                changed = true;
+              }
+              if (Array.isArray(st.qnas)) {
+                qnas = mergeById(st.qnas, qnas, 'id', deletedSet);
+                changed = true;
+              }
+              if (Array.isArray(st.schedules)) {
+                schedules = mergeById(st.schedules, schedules, 'id', deletedSet);
+                changed = true;
+              }
+              if (Array.isArray(st.notifications)) {
+                notifications = mergeById(st.notifications, notifications, 'id', deletedSet);
+                changed = true;
+              }
+              if (changed) {
+                localStorage.setItem(COMMUNITY_STORAGE_KEY, JSON.stringify({ debates, suggestions, qnas, schedules, notifications }));
+                populateSubtypeFilter();
+                renderAll();
+              }
+              updateDriveButtonStatus(true);
+              if (manual) showToast('구글 시트 동기화가 완료되었습니다.', 'success');
             }
-            if (Array.isArray(st.debates)) {
-              debates = mergeById(st.debates, debates, 'id', deletedSet);
-              changed = true;
-            }
-            if (Array.isArray(st.suggestions)) {
-              suggestions = mergeById(st.suggestions, suggestions, 'id', deletedSet);
-              changed = true;
-            }
-            if (Array.isArray(st.qnas)) {
-              qnas = mergeById(st.qnas, qnas, 'id', deletedSet);
-              changed = true;
-            }
-            if (Array.isArray(st.schedules)) {
-              schedules = mergeById(st.schedules, schedules, 'id', deletedSet);
-              changed = true;
-            }
-            if (Array.isArray(st.notifications)) {
-              notifications = mergeById(st.notifications, notifications, 'id', deletedSet);
-              changed = true;
-            }
-            if (changed) {
-              localStorage.setItem(COMMUNITY_STORAGE_KEY, JSON.stringify({ debates, suggestions, qnas, schedules, notifications }));
-              populateSubtypeFilter();
-              renderAll();
-            }
-            updateDriveButtonStatus(true);
-            if (manual) showToast('구글 시트 동기화가 완료되었습니다.', 'success');
-          }
-        })
-        .catch(() => {
-          updateDriveButtonStatus(false);
-          if (manual) showToast('시트 동기화 중 오류가 발생했습니다.', 'error');
-        });
+          });
+      }).catch(() => {
+        updateDriveButtonStatus(false);
+        if (manual) showToast('시트 동기화 중 오류가 발생했습니다.', 'error');
+      });
     }
 
     function mergeById(primaryArr, secondaryArr, idKey, deletedSet = null) {
@@ -1594,12 +1706,13 @@
     }
 
     function updateDriveButtonStatus(isConnected) {
+      updateNetworkModeBadge();
       const btn = document.getElementById('drive-sync-btn');
       if (!btn) return;
       if (isConnected) {
-        btn.className = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white border border-transparent rounded-xl transition shadow-xs whitespace-nowrap text-center';
+        btn.className = 'inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white border border-transparent rounded-xl transition whitespace-nowrap text-center';
       } else {
-        btn.className = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-300 border border-slate-600 rounded-xl transition shadow-xs whitespace-nowrap text-center';
+        btn.className = 'inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-300 border border-slate-600 rounded-xl transition whitespace-nowrap text-center';
       }
     }
 
@@ -1614,16 +1727,22 @@
       if (commEl) commEl.value = links.community;
       if (attEl) attEl.value = links.attendance;
       if (docEl) docEl.value = links.docgen || DEFAULT_SYSTEM_LINKS.docgen;
-      updateDriveButtonStatus(Boolean(url) && navigator.onLine);
+      updateDriveButtonStatus(Boolean(url) && navigator.onLine !== false);
     }
 
-    window.addEventListener('online', () => updateDriveButtonStatus(Boolean(getCentralWebAppUrl())));
-    window.addEventListener('offline', () => updateDriveButtonStatus(false));
+    window.addEventListener('online', () => {
+      updateNetworkModeBadge();
+      flushOfflineQueue().then(() => syncSystemFromCloud(false));
+    });
+    window.addEventListener('offline', () => {
+      updateDriveButtonStatus(false);
+      showToast('오프라인 모드로 전환되었습니다. 데이터는 로컬에 안전하게 저장됩니다.', 'info');
+    });
 
     function openDriveHubModal() {
       loadCentralSyncConfig();
       document.getElementById('drive-hub-modal').classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
+      refreshIconsSafe();
     }
 
     function closeDriveHubModal() {
@@ -1708,7 +1827,8 @@
               location: '지역본부 2층 대회의실',
               author: '사무국장 김민수',
               attendees: '상집간부 및 21개 지부 운영위원 22명',
-              agenda: '1. 하반기 지부순방 및 조합원 교육 계획\n2. 대동제 및 현장 투쟁 일정 심의',
+              agenda: '1. 하반기 지부순방 및 조합원 교육 계획
+2. 대동제 및 현장 투쟁 일정 심의',
               result: '원안 의결 및 지부별 세부 일정 확정',
               followup: '지부순방 공문 발송 및 교육 자료 제작 완료',
               status: '완료',
@@ -1724,7 +1844,8 @@
               location: '지역본부 소회의실',
               author: '정책부장 이정호',
               attendees: '노조 본부대표단 5명, 사측 지역본부 담당부서 4명',
-              agenda: '1. 현장 인력 결원 충원 및 업무부담 완화\n2. 하절기 안전보건 물품 지원 및 근무환경 개선',
+              agenda: '1. 현장 인력 결원 충원 및 업무부담 완화
+2. 하절기 안전보건 물품 지원 및 근무환경 개선',
               result: '결원 지부 우선 배치 검토 및 하절기 보호장구 조기 지급 합의',
               followup: '지부별 결원 현황 자료 제출 및 사측 이행 점검 예정',
               status: '후속진행중',
@@ -1828,7 +1949,7 @@
               id: 'NTF-INIT-1',
               type: 'broadcast',
               menuLabel: '시스템 안내',
-              message: '대충본부 통합운영시스템이 정상 가동 중입니다.',
+              message: '대충본부 통합운영시스템이 온·오프라인 겸용 모드로 가동 중입니다.',
               targetUid: null,
               readBy: [],
               createdAt: new Date().toLocaleString('ko-KR')
@@ -1872,15 +1993,15 @@
         if (!viewEl || !btnEl) return;
         if (key === menuKey) {
           viewEl.classList.remove('hidden');
-          btnEl.className = 'flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-xs transition shrink-0 whitespace-nowrap';
-          if (mobBtnEl) mobBtnEl.className = 'flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-extrabold text-blue-400 bg-slate-800/80';
+          btnEl.className = 'flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white transition shrink-0 whitespace-nowrap';
+          if (mobBtnEl) mobBtnEl.className = 'flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-extrabold text-blue-400 bg-slate-800';
         } else {
           viewEl.classList.add('hidden');
           btnEl.className = 'flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition shrink-0 whitespace-nowrap';
           if (mobBtnEl) mobBtnEl.className = 'flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-slate-300';
         }
       });
-      if (window.lucide) lucide.createIcons();
+      refreshIconsSafe();
     }
 
     function scrollToSection(sectionId) {
@@ -2011,7 +2132,7 @@
       populateSubtypeFilter();
       renderAll();
       resetForm();
-      showToast(editId ? '보고서가 수정되었습니다.' : '새 보고서가 저장되었습니다.', 'success');
+      showToast(navigator.onLine === false ? '오프라인 저장 완료 (온라인 복구 시 전송)' : (editId ? '보고서가 수정되었습니다.' : '새 보고서가 저장되었습니다.'), 'success');
     }
 
     function setCategoryFilter(cat) {
@@ -2081,7 +2202,7 @@
         const isNeg = r.category === 'negotiation';
         const catBadge = isNeg
           ? 'bg-emerald-100 text-emerald-800'
-          : 'bg-blue-100 text-blue-800';
+          : 'bg-blue-50 text-blue-800';
         const catLabel = isNeg ? '사측협의' : '본부 자체 행사·회의';
         const statusBadge = r.status === '완료'
           ? 'bg-slate-100 text-slate-700'
@@ -2092,7 +2213,7 @@
         const displayAuthor = formatRoleAndName('', r.author, r.author || '간부');
 
         return `
-          <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+          <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="px-2.5 py-0.5 text-[11px] font-extrabold rounded-full ${catBadge}">${catLabel}</span>
@@ -2104,7 +2225,7 @@
 
             <div>
               <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(r.title)}</h3>
-              <p class="text-xs text-slate-600 mt-1 line-clamp-2">${escapeHtml(r.result || r.agenda || '')}</p>
+              <p class="text-xs text-slate-600 mt-1">${escapeHtml(r.result || r.agenda || '')}</p>
             </div>
 
             <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -2146,7 +2267,7 @@
           <p class="text-xs font-bold text-slate-700 mb-1">주요 안건 및 논의/협의 내용</p>
           <p class="text-xs text-slate-800 whitespace-pre-line">${escapeHtml(r.agenda || '-')}</p>
         </div>
-        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200">
+        <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
           <p class="text-xs font-bold text-blue-900 mb-1">결과 및 의결/합의 사항</p>
           <p class="text-xs text-slate-900 whitespace-pre-line">${escapeHtml(r.result || '-')}</p>
         </div>
@@ -2219,7 +2340,14 @@
           title: r.title,
           date: r.date,
           location: r.location,
-          content: `[주요안건]\n${r.agenda}\n\n[결과]\n${r.result}\n\n[후속조치]\n${r.followup}`
+          content: `[주요안건]
+${r.agenda}
+
+[결과]
+${r.result}
+
+[후속조치]
+${r.followup}`
         }));
       } catch (e) {}
       navigateToSystem('docgen', `fromReport=1&title=${encodeURIComponent(r.title)}`);
@@ -2349,14 +2477,14 @@
       }
 
       container.innerHTML = list.map(d => `
-        <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+        <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <span class="px-2.5 py-0.5 text-[11px] font-extrabold rounded-full bg-indigo-100 text-indigo-800">${escapeHtml(d.group)}</span>
             <span class="text-xs text-slate-400">${escapeHtml(d.author)} · ${escapeHtml(d.createdAt || '')}</span>
           </div>
           <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(d.topic)}</h3>
           <p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line">${escapeHtml(d.proposal)}</p>
-          ${d.attachment ? `<p class="text-xs text-indigo-700 font-semibold">📎 첨부: ${escapeHtml(d.attachment.name)}</p>` : ''}
+          ${d.attachment ? `<p class="text-xs text-blue-700 font-semibold">📎 첨부: ${escapeHtml(d.attachment.name)}</p>` : ''}
 
           ${d.voteEnabled ? `
             <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -2369,9 +2497,9 @@
           ` : ''}
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2">
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
               <p class="text-xs font-extrabold text-emerald-800">찬성 의견 (${(d.proOpinions || []).length})</p>
-              <div class="space-y-1.5 max-h-32 overflow-y-auto">
+              <div class="space-y-1.5 overflow-y-auto" style="max-height:8rem;">
                 ${(d.proOpinions || []).map(op => `<div class="text-xs bg-white p-2 rounded-lg border border-emerald-100"><strong>${escapeHtml(op.author)}:</strong> ${escapeHtml(op.text)}</div>`).join('')}
               </div>
               <div class="flex gap-1.5">
@@ -2380,9 +2508,9 @@
               </div>
             </div>
 
-            <div class="p-3 rounded-xl bg-rose-50/60 border border-rose-200 space-y-2">
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 space-y-2">
               <p class="text-xs font-extrabold text-rose-800">반대 의견 (${(d.conOpinions || []).length})</p>
-              <div class="space-y-1.5 max-h-32 overflow-y-auto">
+              <div class="space-y-1.5 overflow-y-auto" style="max-height:8rem;">
                 ${(d.conOpinions || []).map(op => `<div class="text-xs bg-white p-2 rounded-lg border border-rose-100"><strong>${escapeHtml(op.author)}:</strong> ${escapeHtml(op.text)}</div>`).join('')}
               </div>
               <div class="flex gap-1.5">
@@ -2474,7 +2602,7 @@
       }
 
       container.innerHTML = list.map(s => `
-        <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+        <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
               <span class="px-2.5 py-0.5 text-[11px] font-extrabold rounded-full bg-emerald-100 text-emerald-800">${escapeHtml(s.category)}</span>
@@ -2491,7 +2619,7 @@
               <option value="검토중" ${s.status === '검토중' ? 'selected' : ''}>검토중</option>
               <option value="완료" ${s.status === '완료' ? 'selected' : ''}>완료</option>
             </select>
-            <input type="text" id="sug-reply-input-${s.id}" value="${escapeHtml(s.reply || '')}" placeholder="검토/처리 결과 입력..." class="flex-1 min-w-[160px] px-2.5 py-1 text-xs border border-slate-300 rounded-lg" />
+            <input type="text" id="sug-reply-input-${s.id}" value="${escapeHtml(s.reply || '')}" placeholder="검토/처리 결과 입력..." class="flex-1 px-2.5 py-1 text-xs border border-slate-300 rounded-lg" style="min-width:10rem;" />
             <button type="button" onclick="saveSuggestionReply('${s.id}')" class="px-3 py-1 text-xs font-bold bg-emerald-600 text-white rounded-lg">답변 저장</button>
           </div>
         </article>
@@ -2583,7 +2711,7 @@
       container.innerHTML = list.map(item => {
         const hasAns = Array.isArray(item.answers) && item.answers.length > 0;
         return `
-          <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+          <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <span class="px-2.5 py-0.5 text-[11px] font-extrabold rounded-full ${hasAns ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${hasAns ? '답변 완료' : '답변 대기'}</span>
               <span class="text-xs text-slate-400">${escapeHtml(item.author)} · ${escapeHtml(item.createdAt || '')}</span>
@@ -2591,7 +2719,7 @@
             <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(item.title)}</h3>
             <p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line">${escapeHtml(item.content)}</p>
             <div class="space-y-2 pt-1">
-              ${(item.answers || []).map(a => `<div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-slate-900"><strong>답변 (${escapeHtml(a.author)} · ${escapeHtml(a.createdAt || '')}):</strong> ${escapeHtml(a.text)}</div>`).join('')}
+              ${(item.answers || []).map(a => `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-slate-900"><strong>답변 (${escapeHtml(a.author)} · ${escapeHtml(a.createdAt || '')}):</strong> ${escapeHtml(a.text)}</div>`).join('')}
             </div>
             <div class="flex gap-2">
               <input type="text" id="qna-ans-input-${item.id}" placeholder="답변을 입력하세요..." class="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-lg" />
@@ -2649,6 +2777,10 @@
     function openGoogleCalendarForSchedule(schId) {
       const s = schedules.find(item => item.id === schId);
       if (!s) return;
+      if (navigator.onLine === false) {
+        showToast('오프라인 상태입니다. [.ics 내려받기]를 이용해 캘린더에 추가하세요.', 'info');
+        return;
+      }
       const ymd = String(s.date || '').replace(/-/g, '');
       const st = String(s.startTime || '09:00').replace(/:/g, '') + '00';
       const et = String(s.endTime || '10:00').replace(/:/g, '') + '00';
@@ -2680,13 +2812,17 @@
         lines.push(`UID:${s.id}@nhis-dc.org`);
         lines.push(`DTSTART:${ymd}T${st}`);
         lines.push(`DTEND:${ymd}T${et}`);
-        lines.push(`SUMMARY:${(s.title || '').replace(/\r?\n/g, ' ')}`);
-        lines.push(`LOCATION:${(s.location || '').replace(/\r?\n/g, ' ')}`);
-        lines.push(`DESCRIPTION:${(s.description || '').replace(/\r?\n/g, ' ')}`);
+        lines.push(`SUMMARY:${(s.title || '').replace(/?
+/g, ' ')}`);
+        lines.push(`LOCATION:${(s.location || '').replace(/?
+/g, ' ')}`);
+        lines.push(`DESCRIPTION:${(s.description || '').replace(/?
+/g, ' ')}`);
         lines.push('END:VEVENT');
       });
       lines.push('END:VCALENDAR');
-      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const blob = new Blob([lines.join('
+')], { type: 'text/calendar;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'nhis_dc_schedules.ics';
@@ -2701,7 +2837,7 @@
         return;
       }
       container.innerHTML = schedules.map(s => `
-        <article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <article class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="space-y-1">
             <div class="flex items-center gap-2 text-xs">
               <span class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 font-bold">${escapeHtml(s.category || '본부 일정')}</span>
@@ -2750,7 +2886,7 @@
         return;
       }
       listEl.innerHTML = notifications.slice(0, 20).map(n => `
-        <div class="p-3 text-xs space-y-0.5 ${(n.readBy || []).includes(uid) ? 'bg-white' : 'bg-amber-50/50'}">
+        <div class="p-3 text-xs space-y-0.5 ${(n.readBy || []).includes(uid) ? 'bg-white' : 'bg-amber-50'}">
           <div class="flex items-center justify-between text-[11px] text-slate-400">
             <strong class="text-slate-700">${escapeHtml(n.menuLabel)}</strong>
             <span>${escapeHtml(n.createdAt || '')}</span>
@@ -2764,7 +2900,8 @@
       const headers = ['ID', '구분', '세부유형', '제목', '일자', '시간', '장소', '작성자', '상태'];
       const rows = reports.map(r => [r.id, r.category, r.subtype, r.title, r.date, r.time, r.location, r.author, r.status]
         .map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
-      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const csv = '﻿' + [headers.join(','), ...rows].join('
+');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -2773,7 +2910,7 @@
     }
 
     function exportBackupJSON() {
-      const payload = { reports, debates, suggestions, qnas, schedules, notifications };
+      const payload = { reports, debates, suggestions, qnas, schedules, notifications, offlineQueue };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -2800,6 +2937,10 @@
             notifications = data.notifications || notifications;
             saveCommunityState(false);
           }
+          if (Array.isArray(data.offlineQueue)) {
+            offlineQueue = data.offlineQueue;
+            saveOfflineQueue();
+          }
           populateSubtypeFilter();
           renderAll();
           showToast('백업 데이터를 복원했습니다.', 'success');
@@ -2811,6 +2952,7 @@
     }
 
     function renderAll() {
+      updateNetworkModeBadge();
       renderStats();
       renderReports();
       renderDebates();
@@ -2818,7 +2960,7 @@
       renderQnas();
       renderSchedules();
       renderNotifications();
-      if (window.lucide) lucide.createIcons();
+      refreshIconsSafe();
     }
   </script>
 </body>
