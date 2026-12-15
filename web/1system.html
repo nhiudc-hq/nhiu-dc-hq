@@ -12,6 +12,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- QR Scanner -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -82,7 +84,6 @@
 
       <!-- 상단 유틸리티 & 시스템 간 이동 버튼 -->
       <div class="flex items-center gap-1.5 flex-wrap lg:flex-nowrap shrink-0">
-        <!-- 다른 시스템 바로가기 -->
         <button type="button" onclick="navigateToSystem('community')"
           class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-[#0f172a] hover:bg-[#334155] text-[#e2e8f0] hover:text-white border border-[#475569] rounded-[7px] transition whitespace-nowrap shrink-0" title="조합원 커뮤니티로 이동">
           💬 커뮤니티
@@ -158,7 +159,7 @@
       </div>
     </div>
 
-    <!-- 5대 메인 메뉴 바 + 접속자 알림 식별 바 -->
+    <!-- 5대 메인 메뉴 바 + QR 로그인 상태 바 -->
     <div class="bg-slate-950/80 border-t border-slate-800">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex flex-col md:flex-row md:items-center justify-between gap-2">
         <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
@@ -198,13 +199,24 @@
           </button>
         </nav>
 
-        <!-- 현재 접속자 식별자 + 모바일 단축 버튼 -->
+        <!-- QR 로그인 상태 / 접속자 식별자 + 모바일 단축 버튼 -->
         <div class="flex items-center justify-between md:justify-end gap-2 text-xs">
-          <div class="flex items-center gap-1.5">
-            <span class="text-slate-400 shrink-0">접속자명:</span>
+          <div id="auth-status-bar" class="flex items-center gap-1.5 flex-wrap">
+            <span id="auth-badge" class="px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold text-[11px]">
+              🔒 자료작성 미로그인
+            </span>
+            <span class="text-slate-400 shrink-0 hidden sm:inline">접속자:</span>
             <input type="text" id="current-user-name" onchange="saveCurrentUserName(this.value)"
-              placeholder="이름 입력"
+              placeholder="QR 로그인 후 표시"
               class="w-28 sm:w-36 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs focus:outline-none focus:ring-1 focus:ring-blue-400" />
+            <button type="button" id="btn-open-qr-login" onclick="openQrLoginModal()"
+              class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-[11px] transition whitespace-nowrap">
+              📷 QR 로그인
+            </button>
+            <button type="button" id="btn-qr-logout" onclick="logoutQrSession()"
+              class="hidden px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-rose-300 border border-slate-700 font-bold text-[11px] transition whitespace-nowrap">
+              로그아웃
+            </button>
           </div>
           <div class="flex xl:hidden items-center gap-1">
             <button type="button" onclick="exportToCSV()" class="px-2 py-1 rounded-lg bg-slate-800 text-emerald-400 border border-slate-700 font-bold text-[11px]">CSV</button>
@@ -852,6 +864,59 @@
     </div>
   </div>
 
+  <!-- ==================== QR 로그인 모달 ==================== -->
+  <div id="qr-login-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="qr-code" class="w-5 h-5 text-blue-400"></i>
+          <h3 class="font-bold text-sm sm:text-base">QR 코드 로그인 (자료 작성 인증)</h3>
+        </div>
+        <button type="button" onclick="closeQrLoginModal()" class="p-1 text-slate-400 hover:text-white rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          자료 작성·수정·삭제 및 의견/투표 등록을 위해 조합원·간부 QR 코드(멤버ID 또는 사번)를 카메라에 비추거나 직접 입력해 로그인해 주세요.
+        </p>
+
+        <div class="bg-slate-900 rounded-xl p-3 text-white text-center space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <select id="login-qr-camera-select" onchange="restartLoginQrCamera()"
+              class="flex-1 px-2.5 py-1.5 text-xs font-bold bg-slate-800 text-white border border-slate-700 rounded-lg">
+              <option value="user">전면 카메라</option>
+              <option value="environment">후면 카메라</option>
+            </select>
+            <button type="button" id="btn-login-cam-toggle" onclick="toggleLoginQrCamera()"
+              class="px-3 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shrink-0">
+              카메라 켜기
+            </button>
+          </div>
+          <div id="login-qr-reader" class="w-full min-h-[210px] rounded-lg overflow-hidden bg-slate-800"></div>
+          <p id="login-qr-status" class="text-[11px] text-slate-300">QR 코드를 스캔하거나 아래에 사번/멤버ID를 입력하세요.</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="qr-login-manual-input" class="block text-xs font-bold text-slate-700">
+            QR 코드 / 사번 / 성명 직접 입력
+          </label>
+          <div class="flex gap-2">
+            <input type="text" id="qr-login-manual-input" placeholder="예: MEM-001 또는 사번(202101) 또는 성명"
+              onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitQrLoginCode(this.value); }"
+              class="flex-1 px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button type="button" onclick="submitQrLoginCode(document.getElementById('qr-login-manual-input').value)"
+              class="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shrink-0">
+              로그인
+            </button>
+          </div>
+          <p id="qr-login-error" class="hidden text-xs font-bold text-rose-600 pt-0.5"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 상세 보기 및 인쇄 모달 ==================== -->
   <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
@@ -983,7 +1048,7 @@
     /**
      * 대충본부 통합운영시스템 (1system.html)
      * - 5대 메뉴: 활동보고, 토론합시다, 건의합니다, Q&A, 일정·캘린더
-     * - 통합 Code.gs 클라우드 동기화 + 커뮤니티(2community) + 전자서명부(3attendance) + 공문작성(4docgen) 상호 연계
+     * - QR 로그인 인증 후 자료 작성/수정/삭제/투표/의견 등록 허용
      */
 
     const STORAGE_KEY = 'daejeong_hq_unified_reports_v1';
@@ -991,6 +1056,7 @@
     const BAND_POSTS_SHARED_KEY = 'nhis_dc_band_posts_v1';
     const BAND_SCHEDULES_SHARED_KEY = 'nhis_dc_band_schedules_v1';
     const BAND_SESSION_KEY = 'nhis_dc_band_session_v1';
+    const SYSTEM_QR_AUTH_KEY = 'nhis_dc_system_qr_auth_v1';
     const USER_CLIENT_ID_KEY = 'daejeong_hq_client_uid_v1';
     const USER_NAME_KEY = 'daejeong_hq_client_name_v1';
     const CENTRAL_URL_KEY = 'daejeong_hq_central_webapp_url_v1';
@@ -1018,6 +1084,7 @@
     let qnas = [];
     let schedules = [];
     let notifications = [];
+    let sheetMembers = [];
 
     let currentMainMenu = 'report';
     let currentFilterCategory = 'all';
@@ -1026,13 +1093,19 @@
     let currentQnaFilter = 'all';
     let targetDeleteId = null;
     let pendingDebateAttachment = null;
+    let pendingAuthCallback = null;
+
+    // QR 로그인 카메라 상태
+    let loginQrScanner = null;
+    let isLoginCamRunning = false;
+    let isLoginCamBusy = false;
 
     document.addEventListener('DOMContentLoaded', () => {
       getClientUid();
-      loadCurrentUserName();
       loadReports();
       loadCommunityState();
       loadCentralSyncConfig();
+      updateAuthUi();
       setTodayDate();
       const schedDateEl = document.getElementById('sched-date');
       if (schedDateEl) schedDateEl.value = new Date().toISOString().split('T')[0];
@@ -1043,6 +1116,219 @@
       syncSystemFromCloud(false);
       if (window.lucide) lucide.createIcons();
     });
+
+    /* ==================== QR 로그인 인증 제어 ==================== */
+    function getQrAuthSession() {
+      try {
+        const raw = sessionStorage.getItem(SYSTEM_QR_AUTH_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const bandSess = getSessionUser();
+      if (bandSess && bandSess.name) {
+        return {
+          memberId: bandSess.id || '',
+          empId: bandSess.empId || '',
+          name: bandSess.name,
+          role: bandSess.role || '',
+          branch: bandSess.branch || '',
+          loggedInAt: new Date().toISOString()
+        };
+      }
+      return null;
+    }
+
+    function isWriterLoggedIn() {
+      return Boolean(getQrAuthSession());
+    }
+
+    function ensureWriterAuth(actionCallback) {
+      if (isWriterLoggedIn()) {
+        if (typeof actionCallback === 'function') actionCallback();
+        return true;
+      }
+      pendingAuthCallback = typeof actionCallback === 'function' ? actionCallback : null;
+      openQrLoginModal();
+      return false;
+    }
+
+    function updateAuthUi() {
+      const auth = getQrAuthSession();
+      const badge = document.getElementById('auth-badge');
+      const logoutBtn = document.getElementById('btn-qr-logout');
+      const loginBtn = document.getElementById('btn-open-qr-login');
+      const nameInput = document.getElementById('current-user-name');
+      const authorInput = document.getElementById('report-author');
+
+      if (auth) {
+        const display = `${auth.role ? auth.role + ' ' : ''}${auth.name}`.trim();
+        if (badge) {
+          badge.textContent = `✅ QR 인증됨 (${display})`;
+          badge.className = 'px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold text-[11px]';
+        }
+        if (nameInput) nameInput.value = display;
+        if (authorInput && !authorInput.value.trim()) authorInput.value = display;
+        localStorage.setItem(USER_NAME_KEY, display);
+        if (logoutBtn) logoutBtn.classList.remove('hidden');
+        if (loginBtn) loginBtn.classList.add('hidden');
+      } else {
+        if (badge) {
+          badge.textContent = '🔒 자료작성 미로그인';
+          badge.className = 'px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold text-[11px]';
+        }
+        if (nameInput) nameInput.value = '';
+        if (logoutBtn) logoutBtn.classList.add('hidden');
+        if (loginBtn) loginBtn.classList.remove('hidden');
+      }
+    }
+
+    function logoutQrSession() {
+      try { sessionStorage.removeItem(SYSTEM_QR_AUTH_KEY); } catch (e) {}
+      localStorage.removeItem(USER_NAME_KEY);
+      updateAuthUi();
+      showToast('로그아웃되었습니다. 자료 작성 시 QR 로그인이 필요합니다.', 'info');
+    }
+
+    function openQrLoginModal() {
+      const errEl = document.getElementById('qr-login-error');
+      if (errEl) {
+        errEl.classList.add('hidden');
+        errEl.textContent = '';
+      }
+      const inputEl = document.getElementById('qr-login-manual-input');
+      if (inputEl) inputEl.value = '';
+      document.getElementById('qr-login-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+      setTimeout(startLoginQrCamera, 200);
+    }
+
+    function closeQrLoginModal() {
+      stopLoginQrCamera(() => {
+        document.getElementById('qr-login-modal').classList.add('hidden');
+      });
+    }
+
+    function startLoginQrCamera() {
+      const statusEl = document.getElementById('login-qr-status');
+      if (typeof Html5Qrcode === 'undefined' || isLoginCamRunning || isLoginCamBusy) return;
+      if (!loginQrScanner) {
+        loginQrScanner = new Html5Qrcode('login-qr-reader');
+      }
+      const facing = document.getElementById('login-qr-camera-select')?.value || 'user';
+      isLoginCamBusy = true;
+      if (statusEl) statusEl.textContent = '카메라 연결 중...';
+
+      loginQrScanner.start(
+        { facingMode: facing },
+        { fps: 10, qrbox: { width: 180, height: 180 } },
+        (decodedText) => {
+          const code = String(decodedText || '').trim();
+          if (code) submitQrLoginCode(code);
+        },
+        () => {}
+      ).then(() => {
+        isLoginCamRunning = true;
+        isLoginCamBusy = false;
+        const btn = document.getElementById('btn-login-cam-toggle');
+        if (btn) {
+          btn.textContent = '카메라 끄기';
+          btn.className = 'px-3 py-1.5 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-lg shrink-0';
+        }
+        if (statusEl) statusEl.textContent = 'QR 코드를 사각형 안에 비춰주세요.';
+      }).catch(() => {
+        isLoginCamRunning = false;
+        isLoginCamBusy = false;
+        if (statusEl) statusEl.textContent = '카메라를 열 수 없습니다. 아래 입력란에 사번/코드를 직접 입력해 주세요.';
+      });
+    }
+
+    function stopLoginQrCamera(cb) {
+      if (!loginQrScanner || !isLoginCamRunning || isLoginCamBusy) {
+        if (typeof cb === 'function') cb();
+        return;
+      }
+      isLoginCamBusy = true;
+      loginQrScanner.stop().then(() => {
+        isLoginCamRunning = false;
+        isLoginCamBusy = false;
+        const btn = document.getElementById('btn-login-cam-toggle');
+        if (btn) {
+          btn.textContent = '카메라 켜기';
+          btn.className = 'px-3 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shrink-0';
+        }
+        if (typeof cb === 'function') cb();
+      }).catch(() => {
+        isLoginCamRunning = false;
+        isLoginCamBusy = false;
+        if (typeof cb === 'function') cb();
+      });
+    }
+
+    function toggleLoginQrCamera() {
+      if (isLoginCamRunning) stopLoginQrCamera();
+      else startLoginQrCamera();
+    }
+
+    function restartLoginQrCamera() {
+      if (isLoginCamRunning) {
+        stopLoginQrCamera(() => startLoginQrCamera());
+      }
+    }
+
+    function submitQrLoginCode(rawCode) {
+      const code = String(rawCode || '').trim();
+      const errEl = document.getElementById('qr-login-error');
+      if (!code) {
+        if (errEl) {
+          errEl.textContent = 'QR 코드 또는 사번/성명을 입력해 주세요.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const matched = (sheetMembers || []).find(m =>
+        String(m.memberId || '').trim().toLowerCase() === code.toLowerCase() ||
+        String(m.empId || '').trim() === code ||
+        String(m.name || '').trim() === code
+      );
+
+      let sessionObj;
+      if (matched) {
+        sessionObj = {
+          memberId: matched.memberId || code,
+          empId: matched.empId || '',
+          name: matched.name,
+          role: matched.position || matched.category || '',
+          branch: matched.branch || '',
+          loggedInAt: new Date().toISOString()
+        };
+      } else if (/^MEM-/i.test(code) || /^\d{4,}$/.test(code) || code.length >= 2) {
+        sessionObj = {
+          memberId: /^MEM-/i.test(code) ? code : '',
+          empId: /^\d+$/.test(code) ? code : '',
+          name: code,
+          role: '',
+          branch: '',
+          loggedInAt: new Date().toISOString()
+        };
+      } else {
+        if (errEl) {
+          errEl.textContent = '유효한 QR 코드 또는 사번/성명을 확인해 주세요.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      try { sessionStorage.setItem(SYSTEM_QR_AUTH_KEY, JSON.stringify(sessionObj)); } catch (e) {}
+      updateAuthUi();
+      closeQrLoginModal();
+      showToast(`${sessionObj.name}님 QR 로그인이 완료되었습니다.`, 'success');
+
+      const nextFn = pendingAuthCallback;
+      pendingAuthCallback = null;
+      if (typeof nextFn === 'function') {
+        nextFn();
+      }
+    }
 
     /* ==================== 시스템 간 이동 링크 ==================== */
     function getSystemLinks() {
@@ -1084,21 +1370,18 @@
     }
 
     function getCurrentUserName() {
+      const auth = getQrAuthSession();
+      if (auth && auth.name) {
+        return `${auth.role ? auth.role + ' ' : ''}${auth.name}`.trim();
+      }
       const inputEl = document.getElementById('current-user-name');
       if (inputEl && inputEl.value.trim()) return inputEl.value.trim();
-      return localStorage.getItem(USER_NAME_KEY) || '대충본부 간부';
-    }
-
-    function loadCurrentUserName() {
-      const session = getSessionUser();
-      const saved = localStorage.getItem(USER_NAME_KEY);
-      const display = saved || (session ? `${session.role ? session.role + ' ' : ''}${session.name}` : '대충본부 간부');
-      const el = document.getElementById('current-user-name');
-      if (el) el.value = display;
+      return localStorage.getItem(USER_NAME_KEY) || '';
     }
 
     function saveCurrentUserName(val) {
-      localStorage.setItem(USER_NAME_KEY, (val || '').trim() || '대충본부 간부');
+      const trimmed = (val || '').trim();
+      if (trimmed) localStorage.setItem(USER_NAME_KEY, trimmed);
     }
 
     /* ==================== 클라우드(Code.gs) 동기화 ==================== */
@@ -1143,6 +1426,7 @@
         .then(res => {
           if (res && res.ok && res.state) {
             const st = res.state;
+            if (Array.isArray(st.members)) sheetMembers = st.members;
             const deletedSet = new Set(Array.isArray(st.deletedIds) ? st.deletedIds : []);
             let changed = false;
 
@@ -1549,6 +1833,8 @@
 
     function handleReportSubmit(event) {
       event.preventDefault();
+      if (!ensureWriterAuth(() => document.getElementById('report-form').requestSubmit())) return;
+
       const editId = document.getElementById('edit-report-id').value.trim();
       const category = document.getElementById('report-category').value;
       const subtype = document.getElementById('report-subtype').value.trim();
@@ -1556,7 +1842,7 @@
       const date = document.getElementById('report-date').value;
       const time = document.getElementById('report-time').value.trim();
       const location = document.getElementById('report-location').value.trim();
-      const author = document.getElementById('report-author').value.trim();
+      const author = document.getElementById('report-author').value.trim() || getCurrentUserName();
       const attendees = document.getElementById('report-attendees').value.trim();
       const agenda = document.getElementById('report-agenda').value.trim();
       const result = document.getElementById('report-result').value.trim();
@@ -1612,11 +1898,16 @@
       document.getElementById('submit-btn').innerHTML = '<i data-lucide="send" class="w-4 h-4 shrink-0"></i><span>보고서 저장 및 본부 시트 전송</span>';
       toggleReportCommunityOptions();
       document.getElementById('report-date').value = new Date().toISOString().split('T')[0];
+      const auth = getQrAuthSession();
+      if (auth && auth.name) {
+        document.getElementById('report-author').value = `${auth.role ? auth.role + ' ' : ''}${auth.name}`.trim();
+      }
       selectCategory('internal');
       if (window.lucide) lucide.createIcons();
     }
 
     function editReport(id) {
+      if (!ensureWriterAuth(() => editReport(id))) return;
       const r = reports.find(item => item.id === id);
       if (!r) return;
       switchMainMenu('report');
@@ -1642,6 +1933,7 @@
     }
 
     function promptDelete(id) {
+      if (!ensureWriterAuth(() => promptDelete(id))) return;
       targetDeleteId = id;
       document.getElementById('delete-modal').classList.remove('hidden');
     }
@@ -1823,6 +2115,7 @@
 
     /* ==================== 토론/건의 -> 보고서 안건 가져오기 ==================== */
     function importToReport(type, itemId) {
+      if (!ensureWriterAuth(() => importToReport(type, itemId))) return;
       switchMainMenu('report');
       resetForm();
       if (type === 'debate') {
@@ -1864,6 +2157,7 @@
     }
 
     function publishReportToCommunity(reportId, step1 = '본부 알림', step2 = '회의결과') {
+      if (!ensureWriterAuth(() => publishReportToCommunity(reportId, step1, step2))) return;
       const r = reports.find(item => item.id === reportId);
       if (!r) return;
       const session = getSessionUser();
@@ -1876,7 +2170,7 @@
         title: `[${r.subtype}] ${r.title}`,
         content: `■ 일시/장소: ${r.date} ${r.time || ''} / ${r.location || '-'}\n■ 참석: ${r.attendees || '-'}\n■ 주요 안건:\n${r.agenda}\n■ 결과:\n${r.result}${r.followup ? `\n■ 후속조치:\n${r.followup}` : ''}`,
         authorId: session ? session.id : 'MEM-ADMIN-01',
-        authorName: r.author || '대충본부',
+        authorName: r.author || getCurrentUserName() || '대충본부',
         authorBranch: session ? session.branch : '대전충남본부',
         authorRole: '본부 집행부',
         authorMemberType: '조합원',
@@ -1890,6 +2184,7 @@
     }
 
     function publishItemToCommunity(type, itemId) {
+      if (!ensureWriterAuth(() => publishItemToCommunity(type, itemId))) return;
       const session = getSessionUser();
       const branch = session ? session.branch : '대전충남본부';
       const nowStr = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -1989,6 +2284,8 @@
 
     function handleDebateSubmit(event) {
       event.preventDefault();
+      if (!ensureWriterAuth(() => document.getElementById('debate-form').requestSubmit())) return;
+
       const group = document.querySelector('input[name="debate-group"]:checked').value;
       const topic = document.getElementById('debate-topic').value.trim();
       const proposal = document.getElementById('debate-proposal').value.trim();
@@ -2039,12 +2336,13 @@
     }
 
     function addDebateOpinion(debateId, side) {
+      if (!ensureWriterAuth(() => addDebateOpinion(debateId, side))) return;
       const input = document.getElementById(`debate-opinion-input-${debateId}`);
       const text = input.value.trim();
       if (!text) return;
       const d = debates.find(x => x.id === debateId);
       if (!d) return;
-      const author = getCurrentUserName() || '참석위원';
+      const author = getCurrentUserName();
       const nowStr = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
       if (side === 'pro') d.proOpinions.push({ author, text, createdAt: nowStr });
       else d.conOpinions.push({ author, text, createdAt: nowStr });
@@ -2054,23 +2352,26 @@
     }
 
     function castDebateVote(debateId, choice) {
+      if (!ensureWriterAuth(() => castDebateVote(debateId, choice))) return;
       const d = debates.find(x => x.id === debateId);
       if (!d || !d.voteEnabled) return;
-      const uid = getClientUid();
+      const auth = getQrAuthSession();
+      const voterKey = (auth && (auth.memberId || auth.empId || auth.name)) || getClientUid();
       d.votes.voters = d.votes.voters || [];
-      if (d.votes.voters.includes(uid)) {
+      if (d.votes.voters.includes(voterKey)) {
         showToast('이미 해당 안건에 투표하셨습니다.', 'info');
         return;
       }
       if (choice === 'agree') d.votes.agree += 1;
       else d.votes.disagree += 1;
-      d.votes.voters.push(uid);
+      d.votes.voters.push(voterKey);
       saveCommunityState(true);
       renderDebates();
       showToast('투표가 반영되었습니다.', 'success');
     }
 
     function deleteDebate(id) {
+      if (!ensureWriterAuth(() => deleteDebate(id))) return;
       if (!confirm('이 토론 안건을 삭제하시겠습니까?')) return;
       debates = debates.filter(x => x.id !== id);
       saveCommunityState(false);
@@ -2172,11 +2473,13 @@
     /* ==================== 건의합니다 (상태관리 & 검토결과 포함) ==================== */
     function handleSuggestionSubmit(event) {
       event.preventDefault();
+      if (!ensureWriterAuth(() => document.getElementById('suggestion-form').requestSubmit())) return;
+
       const category = document.getElementById('sug-category').value;
       const title = document.getElementById('sug-title').value.trim();
       const content = document.getElementById('sug-content').value.trim();
       const isAnonymous = document.getElementById('sug-anonymous').checked;
-      const author = isAnonymous ? '익명' : (getCurrentUserName() || '조합원');
+      const author = isAnonymous ? '익명' : getCurrentUserName();
       const nowStr = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
 
       suggestions.unshift({
@@ -2206,6 +2509,7 @@
     }
 
     function updateSuggestionStatus(sugId, nextStatus) {
+      if (!ensureWriterAuth(() => updateSuggestionStatus(sugId, nextStatus))) return;
       const s = suggestions.find(x => x.id === sugId);
       if (!s) return;
       s.status = nextStatus;
@@ -2215,13 +2519,14 @@
     }
 
     function saveSuggestionReply(sugId) {
+      if (!ensureWriterAuth(() => saveSuggestionReply(sugId))) return;
       const input = document.getElementById(`sug-reply-input-${sugId}`);
       const text = input ? input.value.trim() : '';
       if (!text) return;
       const s = suggestions.find(x => x.id === sugId);
       if (!s) return;
       s.reply = text;
-      s.replyAuthor = getCurrentUserName() || '대충본부';
+      s.replyAuthor = getCurrentUserName();
       if (!s.status || s.status === '접수') s.status = '검토중';
       saveCommunityState(true);
       renderSuggestions();
@@ -2229,6 +2534,7 @@
     }
 
     function deleteSuggestion(id) {
+      if (!ensureWriterAuth(() => deleteSuggestion(id))) return;
       if (!confirm('이 건의사항을 삭제하시겠습니까?')) return;
       suggestions = suggestions.filter(x => x.id !== id);
       saveCommunityState(false);
@@ -2320,10 +2626,12 @@
     /* ==================== Q&A ==================== */
     function handleQnaSubmit(event) {
       event.preventDefault();
+      if (!ensureWriterAuth(() => document.getElementById('qna-form').requestSubmit())) return;
+
       const title = document.getElementById('qna-title').value.trim();
       const content = document.getElementById('qna-content').value.trim();
       const isAnonymous = document.getElementById('qna-anonymous').checked;
-      const rawName = getCurrentUserName() || '질문자';
+      const rawName = getCurrentUserName();
       const askerUid = getClientUid();
       const nowStr = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
 
@@ -2364,12 +2672,13 @@
     }
 
     function addQnaAnswer(qnaId) {
+      if (!ensureWriterAuth(() => addQnaAnswer(qnaId))) return;
       const input = document.getElementById(`qna-ans-input-${qnaId}`);
       const text = input.value.trim();
       if (!text) return;
       const q = qnas.find(x => x.id === qnaId);
       if (!q) return;
-      const author = getCurrentUserName() || '대충본부 답변자';
+      const author = getCurrentUserName();
       const nowStr = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
 
       q.answers.push({
@@ -2394,6 +2703,7 @@
     }
 
     function deleteQna(id) {
+      if (!ensureWriterAuth(() => deleteQna(id))) return;
       if (!confirm('이 Q&A 글을 삭제하시겠습니까?')) return;
       qnas = qnas.filter(x => x.id !== id);
       saveCommunityState(false);
@@ -2579,6 +2889,8 @@
 
     function handleScheduleSubmit(event) {
       event.preventDefault();
+      if (!ensureWriterAuth(() => document.getElementById('schedule-form').requestSubmit())) return;
+
       const title = document.getElementById('sched-title').value.trim();
       const category = document.getElementById('sched-category').value;
       const location = document.getElementById('sched-location').value.trim();
@@ -2588,7 +2900,7 @@
       const description = document.getElementById('sched-desc').value.trim();
       const syncComm = document.getElementById('sched-sync-community').checked;
       const openGcal = document.getElementById('sched-open-gcal').checked;
-      const author = getCurrentUserName() || '대충본부';
+      const author = getCurrentUserName();
 
       const newSched = {
         id: 'SCH-' + Date.now(),
@@ -2628,6 +2940,7 @@
     }
 
     function deleteSchedule(id) {
+      if (!ensureWriterAuth(() => deleteSchedule(id))) return;
       if (!confirm('이 일정을 삭제하시겠습니까?')) return;
       schedules = schedules.filter(s => s.id !== id);
       saveCommunityState(false);
@@ -2815,6 +3128,10 @@
     }
 
     function importBackupJSON(event) {
+      if (!ensureWriterAuth()) {
+        event.target.value = '';
+        return;
+      }
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
