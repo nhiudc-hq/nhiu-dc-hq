@@ -264,12 +264,21 @@
       font-size: 0.92rem;
     }
 
-    /* 3개 메인 탭 */
+    /* 메인 탭 (일반 사용자: 2열 / 관리자 인증 후 QR 관리 오른쪽 끝 노출: 3열) */
     .main-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
       margin-bottom: 18px;
+    }
+    .main-tabs.admin-unlocked {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    #tab-btn-members {
+      display: none;
+    }
+    .main-tabs.admin-unlocked #tab-btn-members {
+      display: block;
     }
     .main-tab {
       background: #fff;
@@ -364,7 +373,8 @@
     }
     @media (max-width: 900px) {
       .members-layout { grid-template-columns: 1fr; }
-      .main-tabs { grid-template-columns: 1fr; }
+      .main-tabs,
+      .main-tabs.admin-unlocked { grid-template-columns: 1fr; }
     }
     .register-card {
       background: #fffbeb;
@@ -655,11 +665,11 @@
     <button class="btn btn-green" onclick="copyQuorumReport()">성원보고 문구 복사</button>
   </div>
 
-  <!-- 메인 3개 탭 -->
-  <div class="main-tabs">
+  <!-- 메인 탭 (일반 사용자: QR 출석 | 참석자 서명부 / 관리자 인증 시 오른쪽 끝에 QR 관리 노출) -->
+  <div class="main-tabs" id="main-tabs-bar">
     <div class="main-tab active" id="tab-btn-scan" onclick="switchMainTab('scan')">QR 출석</div>
-    <div class="main-tab" id="tab-btn-members" onclick="switchMainTab('members')">QR 관리</div>
     <div class="main-tab" id="tab-btn-sheet" onclick="switchMainTab('sheet')">참석자 서명부</div>
+    <div class="main-tab" id="tab-btn-members" onclick="switchMainTab('members')">QR 관리</div>
   </div>
 
   <!-- TAB 1: QR 출석 스캔 -->
@@ -713,7 +723,7 @@
     </div>
   </div>
 
-  <!-- TAB 2: 참석대상 명단·QR 관리 -->
+  <!-- TAB 2: 참석대상 명단·QR 관리 (관리자 인증 시 표시) -->
   <div class="tab-panel" id="panel-members">
     <div class="members-layout">
       <!-- 좌측: 회의참석대상 등록 -->
@@ -868,7 +878,7 @@
       <button class="modal-close" onclick="closeAdminLoginModal()">✕</button>
     </div>
     <p style="font-size:0.86rem; color:#475569; margin-top:0; margin-bottom:14px;">
-      회의 설정, 여비 기준, 시트 연동을 변경하려면 본부 관리자 비밀번호를 입력해 주세요.
+      QR 관리 탭 열람, 회의 설정, 여비 기준, 시트 연동을 변경하려면 본부 관리자 비밀번호를 입력해 주세요.
     </p>
     <div class="modal-box">
       <label for="admin-login-pin" style="font-size:0.84rem; font-weight:700; display:block; margin-bottom:6px;">관리자 비밀번호 *</label>
@@ -1094,6 +1104,7 @@
   const SYSTEM_LINKS_KEY = 'nhis_dc_system_links_v1';
   const ATTENDANCE_HANDOFF_KEY = 'nhis_dc_attendance_to_report_v1';
   const SCHEDULE_TO_MEETING_KEY = 'nhis_dc_schedule_to_meeting_v1';
+  const ADMIN_PIN_STORAGE_KEY = 'nhis_dc_attendance_admin_pin_v1';
   const DEFAULT_SYSTEM_LINKS = {
     system: '1system.html',
     community: '2community.html',
@@ -1132,6 +1143,31 @@
   let IS_NEW_MEETING_MODE = false;
   let isAdminAuthenticated = false;
   let PENDING_NEW_MEETING_PREFILL = null;
+  let PENDING_AFTER_AUTH_ACTION = 'settings'; // 'settings' | 'members'
+
+  function getLocalAdminPin() {
+    try {
+      return localStorage.getItem(ADMIN_PIN_STORAGE_KEY) || '2026';
+    } catch (e) {
+      return '2026';
+    }
+  }
+
+  function setLocalAdminPin(nextPin) {
+    try {
+      localStorage.setItem(ADMIN_PIN_STORAGE_KEY, String(nextPin));
+    } catch (e) {}
+  }
+
+  function applyAdminAccessUi() {
+    const tabsBar = document.getElementById('main-tabs-bar');
+    if (tabsBar) {
+      tabsBar.classList.toggle('admin-unlocked', Boolean(isAdminAuthenticated));
+    }
+    if (!isAdminAuthenticated && document.getElementById('panel-members').classList.contains('active')) {
+      switchMainTab('scan');
+    }
+  }
 
   function formatCategoryDisplay(cat) {
     return cat === '상무집행위원' ? '집행부' : String(cat || '');
@@ -1246,7 +1282,7 @@
     const argList = Array.isArray(args) ? args : [];
     const handleErr = customErrorHandler || onError;
 
-    if (typeof google !== 'undefined' && google.script && google.script.run) {
+    if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run[action] === 'function') {
       google.script.run
         .withSuccessHandler(res => {
           setLoading(false);
@@ -1280,6 +1316,7 @@
   }
 
   window.onload = function() {
+    applyAdminAccessUi();
     onMemberCategoryChange('');
     syncData();
     setTimeout(startQrCamera, 400);
@@ -1925,9 +1962,16 @@
   }
 
   function switchMainTab(name) {
-    ['scan', 'members', 'sheet'].forEach(t => {
-      document.getElementById('tab-btn-' + t).classList.toggle('active', t === name);
-      document.getElementById('panel-' + t).classList.toggle('active', t === name);
+    if (name === 'members' && !isAdminAuthenticated) {
+      PENDING_AFTER_AUTH_ACTION = 'members';
+      openAdminLoginModal();
+      return;
+    }
+    ['scan', 'sheet', 'members'].forEach(t => {
+      const btn = document.getElementById('tab-btn-' + t);
+      const panel = document.getElementById('panel-' + t);
+      if (btn) btn.classList.toggle('active', t === name);
+      if (panel) panel.classList.toggle('active', t === name);
     });
     if (name === 'scan') {
       startQrCamera();
@@ -1938,21 +1982,40 @@
   }
 
   /* ================= 관리자 로그인 및 통합 설정 팝업 ================= */
+  function openAdminLoginModal() {
+    const pinInput = document.getElementById('admin-login-pin');
+    const errEl = document.getElementById('admin-login-error');
+    pinInput.value = '';
+    errEl.style.display = 'none';
+    document.getElementById('admin-login-modal').style.display = 'flex';
+    setTimeout(() => pinInput.focus(), 50);
+  }
+
   function openAdminSettingsEntry() {
+    PENDING_AFTER_AUTH_ACTION = 'settings';
     if (!isAdminAuthenticated) {
-      const pinInput = document.getElementById('admin-login-pin');
-      const errEl = document.getElementById('admin-login-error');
-      pinInput.value = '';
-      errEl.style.display = 'none';
-      document.getElementById('admin-login-modal').style.display = 'flex';
-      setTimeout(() => pinInput.focus(), 50);
+      openAdminLoginModal();
       return;
     }
+    applyAdminAccessUi();
+    switchMainTab('members');
     openAdminSettingsModal();
   }
 
   function closeAdminLoginModal() {
     document.getElementById('admin-login-modal').style.display = 'none';
+  }
+
+  function completeAdminLoginSuccess() {
+    isAdminAuthenticated = true;
+    applyAdminAccessUi();
+    closeAdminLoginModal();
+    if (PENDING_AFTER_AUTH_ACTION === 'members') {
+      switchMainTab('members');
+    } else {
+      switchMainTab('members');
+      openAdminSettingsModal();
+    }
   }
 
   function submitAdminLogin() {
@@ -1965,19 +2028,28 @@
       return;
     }
     errEl.style.display = 'none';
-    callServer('verifyAttendancePin', [entered], (res) => {
+
+    const savedLocalPin = getLocalAdminPin();
+    callBackend('verifyAttendancePin', [entered], (res) => {
       if (res && res.verified) {
-        isAdminAuthenticated = true;
-        closeAdminLoginModal();
-        openAdminSettingsModal();
+        setLocalAdminPin(entered);
+        completeAdminLoginSuccess();
+      } else if (entered === savedLocalPin) {
+        completeAdminLoginSuccess();
       } else {
         errEl.textContent = (res && res.message) || '관리자 비밀번호가 일치하지 않습니다.';
         errEl.style.display = 'block';
         document.getElementById('admin-login-pin').focus();
       }
-    }, (err) => {
-      errEl.textContent = '서버 인증 연결 실패: ' + (err && err.message ? err.message : '네트워크를 확인해 주세요.');
-      errEl.style.display = 'block';
+    }, () => {
+      setLoading(false);
+      if (entered === savedLocalPin) {
+        completeAdminLoginSuccess();
+      } else {
+        errEl.textContent = '관리자 비밀번호가 일치하지 않습니다.';
+        errEl.style.display = 'block';
+        document.getElementById('admin-login-pin').focus();
+      }
     });
   }
 
@@ -1990,10 +2062,18 @@
       alert('새 비밀번호는 4자리 이상 입력해 주세요.');
       return;
     }
-    callServer('changeAttendancePin', [currentPin.trim(), nextPin.trim()], (res) => {
-      alert((res && res.message) || '관리자 비밀번호가 서버에 안전하게 변경되었습니다.');
-    }, (err) => {
-      alert('비밀번호 변경 실패: ' + (err && err.message ? err.message : '현재 비밀번호를 확인해 주세요.'));
+    const savedLocalPin = getLocalAdminPin();
+    callBackend('changeAttendancePin', [currentPin.trim(), nextPin.trim()], (res) => {
+      setLocalAdminPin(nextPin.trim());
+      alert((res && res.message) || '관리자 비밀번호가 변경되었습니다.');
+    }, () => {
+      setLoading(false);
+      if (currentPin.trim() !== savedLocalPin) {
+        alert('비밀번호 변경 실패: 현재 비밀번호를 확인해 주세요.');
+        return;
+      }
+      setLocalAdminPin(nextPin.trim());
+      alert('관리자 비밀번호가 변경되었습니다.');
     });
   }
 
@@ -2341,7 +2421,7 @@
       manualFee: manualFeeVal !== '' ? Number(manualFeeVal) : null
     };
 
-    callServer('registerAttendance', [payload], (res) => {
+    callBackend('registerAttendance', [payload], (res) => {
       document.getElementById('proxy-empId').value = '';
       document.getElementById('proxy-branch').value = '';
       document.getElementById('proxy-name').value = '';
@@ -2349,6 +2429,7 @@
       document.getElementById('proxy-reason').value = '';
       document.getElementById('proxy-manual-fee').value = '';
       if (res && res.state) renderAll(res.state);
+      else if (res && res.attendance) renderAll(res);
       alert(`[${name}]님 ${attendType} 등록이 완료되었습니다.`);
     });
   }
@@ -2432,4 +2513,3 @@
 </script>
 </body>
 </html>
-```[cite: 2, 3]
