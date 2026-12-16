@@ -4,24 +4,36 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>대충본부 통합운영시스템</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    window.__offlineMode = (typeof navigator !== 'undefined' && navigator.onLine === false);
+    window.refreshIconsSafe = function () {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (e) {}
+    };
+  </script>
+  <script src="https://cdn.tailwindcss.com" onerror="window.__tailwindFailed=true"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <script src="https://unpkg.com/lucide@latest" onerror="window.__iconLibFailed=true"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" onerror="window.__qrLibFailed=true"></script>
   <script>
-    if (window.tailwind) {
-      tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['"Noto Sans KR"', '"Inter"', 'sans-serif'],
+    try {
+      if (window.tailwind) {
+        tailwind.config = {
+          theme: {
+            extend: {
+              fontFamily: {
+                sans: ['"Noto Sans KR"', '"Inter"', 'sans-serif'],
+              },
             },
           },
-        },
-      };
-    }
+        };
+      }
+    } catch (e) {}
   </script>
   <style>
     body {
@@ -56,13 +68,164 @@
     .modal-backdrop.hidden {
       display: none;
     }
+
+    /* 보고서 상단 헤더 (화면: 중앙 제목 + 상단 작성일 / 인쇄: 좌측 제목 + 우측 결재칸 + 상단 작성일) */
+    .rpt-top-header {
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .rpt-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rpt-title-box {
+      text-align: center;
+    }
+    .rpt-doc-title {
+      font-size: 19pt;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 0.08em;
+      line-height: 1.25;
+    }
+    .print-only-approval {
+      display: none;
+    }
+    .rpt-approval-table {
+      border-collapse: collapse;
+      border: 1.5px solid #0f172a;
+      font-size: 9pt;
+      color: #0f172a;
+    }
+    .rpt-approval-table th,
+    .rpt-approval-table td {
+      border: 1px solid #334155;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .rpt-approval-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      padding: 3px 6px;
+      width: 66px;
+    }
+    .rpt-approval-table th.rpt-approval-vertical {
+      width: 24px;
+      padding: 4px 3px;
+      line-height: 1.35;
+    }
+    .rpt-approval-sign {
+      height: 46px;
+      width: 66px;
+      background: #ffffff;
+    }
+    .rpt-top-date {
+      text-align: right;
+      font-size: 10pt;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 8px;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 18mm 16mm 18mm 16mm;
+    }
     @media print {
       .no-print {
         display: none !important;
       }
       body {
         background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
       }
+      body.printing-report header,
+      body.printing-report nav,
+      body.printing-report #report-form-section,
+      body.printing-report #report-archive-section,
+      body.printing-report #report-toolbar-bar,
+      body.printing-report .modal-backdrop {
+        display: none !important;
+      }
+      body.printing-report #view-report {
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      body.printing-report #report-preview-section {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+      }
+      body.printing-report #report-a4-sheet {
+        width: 100% !important;
+        min-height: 257mm !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      /* 인쇄 시: 좌측 '활동결과보고서' 제목 + 우측 결재칸(작성자-사무국장-본부장) */
+      .rpt-header-row {
+        display: flex !important;
+        align-items: flex-end !important;
+        justify-content: space-between !important;
+        gap: 12px !important;
+      }
+      .rpt-title-box {
+        text-align: left !important;
+        flex: 1 1 auto !important;
+      }
+      .rpt-doc-title {
+        font-size: 18pt !important;
+        letter-spacing: 0.06em !important;
+        padding-bottom: 4px !important;
+      }
+      .print-only-approval {
+        display: block !important;
+        flex-shrink: 0 !important;
+      }
+      .rpt-approval-table th {
+        background: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+    .report-a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      padding: 20mm 18mm 18mm 18mm;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.14);
+      color: #0f172a;
+      font-size: 11pt;
+      line-height: 1.65;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .report-doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1.5px solid #0f172a;
+      font-size: 10.5pt;
+    }
+    .report-doc-table th,
+    .report-doc-table td {
+      border: 1px solid #334155;
+      padding: 7px 10px;
+      vertical-align: top;
+      word-break: keep-all;
+    }
+    .report-doc-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      text-align: center;
+      width: 22%;
     }
     ::-webkit-scrollbar {
       width: 6px;
@@ -71,6 +234,111 @@
     ::-webkit-scrollbar-thumb {
       background: #cbd5e1;
       border-radius: 9999px;
+    }
+
+    /* 오프라인 환경(외부 Tailwind CDN 미로드 시) 레이아웃·팝업·폼 보존 폴백 */
+    * { box-sizing: border-box; }
+    body { margin: 0; background-color: #f1f5f9; color: #0f172a; }
+    header { background-color: #0f172a; color: #ffffff; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .justify-end { justify-content: flex-end; }
+    .shrink-0 { flex-shrink: 0; }
+    .flex-1 { flex: 1 1 0%; }
+    .w-full { width: 100%; }
+    .max-w-7xl { max-width: 80rem; margin-left: auto; margin-right: auto; }
+    .max-w-2xl { max-width: 42rem; margin-left: auto; margin-right: auto; }
+    .max-w-md { max-width: 28rem; margin-left: auto; margin-right: auto; }
+    .max-w-sm { max-width: 24rem; margin-left: auto; margin-right: auto; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-5 { gap: 1.25rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    .space-y-5 > * + * { margin-top: 1.25rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-6 { padding: 1.5rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border-width: 1px; border-style: solid; border-color: #cbd5e1; }
+    .border-slate-200 { border-color: #e2e8f0; }
+    .border-slate-300 { border-color: #cbd5e1; }
+    .border-slate-600 { border-color: #475569; }
+    .border-slate-700 { border-color: #334155; }
+    .border-slate-800 { border-color: #1e293b; }
+    .bg-white { background-color: #ffffff; }
+    .bg-slate-50 { background-color: #f8fafc; }
+    .bg-slate-100 { background-color: #f1f5f9; }
+    .bg-slate-800 { background-color: #1e293b; }
+    .bg-slate-900 { background-color: #0f172a; }
+    .bg-slate-950 { background-color: #020617; }
+    .bg-blue-50 { background-color: #eff6ff; }
+    .bg-blue-600 { background-color: #2563eb; }
+    .bg-sky-600 { background-color: #0284c7; }
+    .bg-emerald-600 { background-color: #059669; }
+    .bg-emerald-700 { background-color: #047857; }
+    .bg-emerald-900 { background-color: #064e3b; }
+    .bg-amber-900 { background-color: #78350f; }
+    .bg-rose-600 { background-color: #e11d48; }
+    .bg-rose-700 { background-color: #be123c; }
+    .text-white { color: #ffffff; }
+    .text-slate-200 { color: #e2e8f0; }
+    .text-slate-300 { color: #cbd5e1; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-600 { color: #475569; }
+    .text-slate-700 { color: #334155; }
+    .text-slate-900 { color: #0f172a; }
+    .text-blue-400 { color: #60a5fa; }
+    .text-blue-800 { color: #1e40af; }
+    .text-emerald-300 { color: #6ee7b7; }
+    .text-emerald-400 { color: #34d399; }
+    .text-amber-300 { color: #fcd34d; }
+    .text-rose-300 { color: #fda4af; }
+    .text-rose-600 { color: #e11d48; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:col-span-5 { grid-column: span 5 / span 5; }
+      .lg\:col-span-7 { grid-column: span 7 / span 7; }
+      .lg\:flex { display: flex !important; }
+      .lg\:hidden { display: none !important; }
     }
   </style>
 </head>
@@ -210,16 +478,18 @@
           </button>
         </nav>
 
-        <!-- QR 로그인 상태 / 접속자 식별자 -->
+        <!-- QR 로그인 상태 / 접속자 식별자 (직책 + 성명 표시) -->
         <div class="flex items-center justify-between md:justify-end gap-2 text-xs">
           <div id="auth-status-bar" class="flex items-center gap-1.5 flex-wrap">
             <span id="auth-badge" class="px-2 py-1 rounded-lg bg-amber-900 text-amber-300 font-bold text-[11px]">
               🔒 자료작성 미로그인
             </span>
-            <span class="text-slate-400 shrink-0 hidden sm:inline">접속자:</span>
-            <input type="text" id="current-user-name" readonly
-              placeholder="직책 성명"
-              class="w-32 sm:w-44 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-white font-semibold text-xs focus:outline-none" />
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-300 font-semibold whitespace-nowrap">
+              <span>[접속자:</span>
+              <span id="current-user-display" class="text-white font-extrabold">미접속</span>
+              <span>]</span>
+            </span>
+            <input type="hidden" id="current-user-name" value="" />
             <button type="button" id="btn-open-qr-login" onclick="openQrLoginModal()"
               class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-[11px] transition whitespace-nowrap">
               📷 QR 로그인
@@ -267,17 +537,49 @@
       </div>
     </section>
 
+    <!-- 저장·출력 전용 상단 액션 바 -->
+    <section id="report-toolbar-bar" class="bg-slate-900 text-white rounded-2xl p-3 sm:px-4 border border-slate-800 flex flex-wrap items-center justify-between gap-2 no-print">
+      <div class="flex items-center gap-2 text-xs font-bold text-slate-300">
+        <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-extrabold">활동보고 문서</span>
+        <span>좌측 작성 시 우측 A4 보고서 실시간 반영</span>
+      </div>
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" onclick="saveCurrentReportDraft()"
+          class="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-600 hover:bg-sky-500 text-white transition whitespace-nowrap">
+          💾 저장
+        </button>
+        <button type="button" onclick="printOrSaveReportPdf()"
+          class="px-3 py-1.5 text-xs font-bold rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition whitespace-nowrap">
+          🖨️ 인쇄 / PDF 저장
+        </button>
+        <button type="button" onclick="downloadReportHwpxFile()"
+          class="px-3 py-1.5 text-xs font-bold rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 transition whitespace-nowrap">
+          📄 HWPX 저장
+        </button>
+        <button type="button" onclick="saveCurrentReportToBox()"
+          class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 transition whitespace-nowrap">
+          📥 문서함 저장
+        </button>
+        <button type="button" onclick="openReportBoxModal()"
+          class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 transition whitespace-nowrap">
+          🗂️ 문서함 열기/백업 (<span id="report-box-count">0</span>)
+        </button>
+      </div>
+    </section>
+
+    <!-- 모바일/태블릿 뷰 전환 탭 -->
     <div class="lg:hidden grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 no-print">
-      <button type="button" onclick="scrollToSection('report-form-section')"
-        class="py-2 text-xs font-bold rounded-xl bg-blue-50 text-blue-800 border border-blue-200 text-center">
-        ✏️ 보고서 작성하기
+      <button type="button" id="mob-rpt-tab-edit" onclick="switchReportMobilePane('edit')"
+        class="py-2 text-xs font-bold rounded-xl bg-blue-600 text-white text-center">
+        1. 보고서 작성
       </button>
-      <button type="button" onclick="scrollToSection('report-archive-section')"
+      <button type="button" id="mob-rpt-tab-preview" onclick="switchReportMobilePane('preview')"
         class="py-2 text-xs font-bold rounded-xl bg-slate-100 text-slate-800 text-center">
-        📋 누적 보고서 목록 보기
+        2. A4 미리보기
       </button>
     </div>
 
+    <!-- 좌측: 보고서 작성 / 우측: 실시간 A4 보고서 미리보기 -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
       <section id="report-form-section" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 overflow-hidden no-print">
         <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-slate-900 text-white flex items-center justify-between">
@@ -290,7 +592,7 @@
           </button>
         </div>
 
-        <form id="report-form" onsubmit="handleReportSubmit(event)" class="p-4 sm:p-5 space-y-4">
+        <form id="report-form" onsubmit="handleReportSubmit(event)" oninput="syncReportPreview()" onchange="syncReportPreview()" class="p-4 sm:p-5 space-y-4">
           <input type="hidden" id="edit-report-id" value="" />
 
           <div>
@@ -438,50 +740,164 @@
         </form>
       </section>
 
-      <section id="report-archive-section" class="lg:col-span-7 space-y-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 space-y-3 no-print">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <button type="button" onclick="setCategoryFilter('all')" id="filter-cat-all"
-                class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-white transition">
-                전체
-              </button>
-              <button type="button" onclick="setCategoryFilter('internal')" id="filter-cat-internal"
-                class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-                본부 자체 행사·회의
-              </button>
-              <button type="button" onclick="setCategoryFilter('negotiation')" id="filter-cat-negotiation"
-                class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-                사측협의
-              </button>
+      <!-- 우측: 실시간 A4 보고서 미리보기 패널 -->
+      <section id="report-preview-section" class="hidden lg:flex lg:col-span-7 flex-col items-center gap-3 sticky top-24">
+        <div class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 flex items-center justify-between flex-wrap gap-2 text-xs font-bold text-slate-600 no-print">
+          <span>📄 A4 세로 (210×297mm) · 실시간 보고서 미리보기</span>
+          <span id="pv-rpt-status-pill" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">완료 (종결)</span>
+        </div>
+
+        <div class="w-full overflow-x-auto flex justify-center pb-4">
+          <article id="report-a4-sheet" class="report-a4-sheet">
+            <div>
+              <!-- 상단 헤더: 화면에서는 중앙 제목 + 상단 작성일 / 인쇄 시에는 좌측 제목 + 우측 결재칸(작성자-사무국장-본부장) + 상단 작성일 -->
+              <div id="pv-rpt-top-header" class="rpt-top-header">
+                <div class="rpt-header-row">
+                  <div class="rpt-title-box">
+                    <div id="pv-rpt-doc-banner" class="rpt-doc-title">활 동 결 과 보 고 서</div>
+                  </div>
+
+                  <!-- 인쇄 파일 우측 결재칸 (작성자 - 사무국장 - 본부장) -->
+                  <div class="rpt-approval-box print-only-approval">
+                    <table class="rpt-approval-table">
+                      <tbody>
+                        <tr>
+                          <th rowspan="2" class="rpt-approval-vertical">결<br />재</th>
+                          <th>작성자</th>
+                          <th>사무국장</th>
+                          <th>본부장</th>
+                        </tr>
+                        <tr>
+                          <td class="rpt-approval-sign"></td>
+                          <td class="rpt-approval-sign"></td>
+                          <td class="rpt-approval-sign"></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- 상단으로 이동된 작성일 -->
+                <div class="rpt-top-date">
+                  작성일 : <span id="pv-rpt-footer-date" style="color:#0f172a;">-</span>
+                </div>
+              </div>
+
+              <table class="report-doc-table" style="margin-bottom:16px;">
+                <tbody>
+                  <tr>
+                    <th>활동 구분</th>
+                    <td id="pv-rpt-category" style="width:28%;">본부 자체 행사·회의</td>
+                    <th>세부 유형</th>
+                    <td id="pv-rpt-subtype" style="width:28%;">-</td>
+                  </tr>
+                  <tr>
+                    <th>제 목</th>
+                    <td colspan="3" id="pv-rpt-title" style="font-weight:700; font-size:11.5pt;">(제목을 입력하세요)</td>
+                  </tr>
+                  <tr>
+                    <th>일 시</th>
+                    <td id="pv-rpt-datetime">-</td>
+                    <th>장 소</th>
+                    <td id="pv-rpt-location">-</td>
+                  </tr>
+                  <tr>
+                    <th>작 성 자</th>
+                    <td id="pv-rpt-author">-</td>
+                    <th>이행 상태</th>
+                    <td id="pv-rpt-status">완료</td>
+                  </tr>
+                  <tr>
+                    <th>참석 대상</th>
+                    <td colspan="3" id="pv-rpt-attendees">-</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div>
+                <div style="margin-bottom:14px;">
+                  <div id="pv-rpt-agenda-head" style="font-size:11.5pt; font-weight:800; background:#f1f5f9; border-left:4px solid #1d4ed8; padding:5px 10px; margin-bottom:6px;">
+                    1. 주요 안건 및 논의 사항
+                  </div>
+                  <div id="pv-rpt-agenda" style="white-space:pre-wrap; padding:4px 8px; min-height:54px;">(주요 안건 및 논의 사항을 입력하면 이곳에 표시됩니다.)</div>
+                </div>
+
+                <div style="margin-bottom:14px;">
+                  <div id="pv-rpt-result-head" style="font-size:11.5pt; font-weight:800; background:#eff6ff; border-left:4px solid #0284c7; padding:5px 10px; margin-bottom:6px;">
+                    2. 결과 및 의결 사항
+                  </div>
+                  <div id="pv-rpt-result" style="white-space:pre-wrap; padding:4px 8px; min-height:54px;">(결과 및 의결/합의 사항을 입력하면 이곳에 표시됩니다.)</div>
+                </div>
+
+                <div style="margin-bottom:14px;">
+                  <div style="font-size:11.5pt; font-weight:800; background:#f8fafc; border-left:4px solid #475569; padding:5px 10px; margin-bottom:6px;">
+                    3. 후속조치 및 향후 계획
+                  </div>
+                  <div id="pv-rpt-followup" style="white-space:pre-wrap; padding:4px 8px; min-height:42px;">-</div>
+                </div>
+
+                <div id="pv-rpt-tags-wrap" style="font-size:9.5pt; color:#475569; padding-top:4px;">
+                  핵심 키워드: <span id="pv-rpt-tags">-</span>
+                </div>
+              </div>
             </div>
 
-            <div class="flex items-center gap-2">
-              <select id="filter-subtype" onchange="renderReports()"
-                class="px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
-                <option value="all">세부유형 전체</option>
-              </select>
-              <select id="filter-status" onchange="renderReports()"
-                class="px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
-                <option value="all">상태 전체</option>
-                <option value="완료">완료</option>
-                <option value="후속진행중">후속진행중</option>
-                <option value="미결/재협의">미결/재협의</option>
-              </select>
+            <!-- 하단 기관명 (상단 중복 제거 후 하단에만 단일 유지) -->
+            <div style="margin-top:24px; padding-top:16px; border-top:1.5px solid #0f172a;">
+              <div style="text-align:center; font-size:14pt; font-weight:800; letter-spacing:0.06em;">
+                국민건강보험노동조합 대전충남본부
+              </div>
             </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <!-- 하단 누적 보고서 목록 -->
+    <section id="report-archive-section" class="space-y-4 pt-2 no-print">
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-xs font-extrabold text-slate-800 mr-1">📋 누적 보고서 목록</span>
+            <button type="button" onclick="setCategoryFilter('all')" id="filter-cat-all"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-white transition">
+              전체
+            </button>
+            <button type="button" onclick="setCategoryFilter('internal')" id="filter-cat-internal"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              본부 자체 행사·회의
+            </button>
+            <button type="button" onclick="setCategoryFilter('negotiation')" id="filter-cat-negotiation"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              사측협의
+            </button>
           </div>
 
-          <div class="relative">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input type="text" id="search-input" oninput="renderReports()"
-              placeholder="제목, 세부유형, 작성자, 안건, 결과, 키워드로 검색..."
-              class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <div class="flex items-center gap-2">
+            <select id="filter-subtype" onchange="renderReports()"
+              class="px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
+              <option value="all">세부유형 전체</option>
+            </select>
+            <select id="filter-status" onchange="renderReports()"
+              class="px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
+              <option value="all">상태 전체</option>
+              <option value="완료">완료</option>
+              <option value="후속진행중">후속진행중</option>
+              <option value="미결/재협의">미결/재협의</option>
+            </select>
           </div>
         </div>
 
-        <div id="report-list-container" class="space-y-3.5"></div>
-      </section>
-    </div>
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="search-input" oninput="renderReports()"
+            placeholder="제목, 세부유형, 작성자, 안건, 결과, 키워드로 검색..."
+            class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+      </div>
+
+      <div id="report-list-container" class="space-y-3.5"></div>
+    </section>
   </div>
 
   <!-- ==================== [섹션 2] 토론합시다 ==================== -->
@@ -814,56 +1230,71 @@
     </div>
   </div>
 
-  <!-- ==================== QR 로그인 모달 ==================== -->
-  <div id="qr-login-modal" class="fixed inset-0 z-50 hidden modal-backdrop p-4 overflow-y-auto no-print">
-    <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 overflow-hidden">
-      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+  <!-- ==================== QR 로그인 모달 (접속자 직책·성명 인증) ==================== -->
+  <div id="qr-login-modal" class="fixed inset-0 hidden modal-backdrop p-4 overflow-y-auto no-print"
+    style="position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.72); align-items:flex-start; justify-content:center; padding-top:44px; overflow-y:auto;">
+    <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 overflow-hidden shadow-2xl"
+      style="background:#ffffff; border-radius:16px; max-width:440px; width:100%; margin:0 auto; overflow:hidden; box-shadow:0 24px 48px rgba(15,23,42,0.35);">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between" style="background:#0f172a; color:#ffffff; padding:14px 18px; display:flex; align-items:center; justify-content:space-between;">
         <div class="flex items-center gap-2">
           <i data-lucide="qr-code" class="w-5 h-5 text-blue-400"></i>
-          <h3 class="font-bold text-sm sm:text-base">QR 코드 로그인 (명단 인증)</h3>
+          <h3 class="font-bold text-sm sm:text-base" style="margin:0; font-size:15px; font-weight:800;">📷 QR 코드 로그인 (접속자 직책·성명 인증)</h3>
         </div>
-        <button type="button" onclick="closeQrLoginModal()" class="p-1 text-slate-400 hover:text-white rounded-lg">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button type="button" onclick="closeQrLoginModal()" title="팝업 닫기"
+          class="px-2 py-1 text-xs font-bold text-slate-300 hover:text-white bg-slate-800 rounded-lg"
+          style="background:#1e293b; color:#e2e8f0; border:1px solid #334155; border-radius:8px; padding:4px 8px; font-size:11px;">
+          ✕ 닫기
         </button>
       </div>
 
-      <div class="p-5 space-y-4">
-        <p class="text-xs text-slate-600 leading-relaxed">
-          등록된 조합원·간부 QR 코드를 카메라에 비추거나 멤버ID·사번·성명을 입력하세요. (오프라인에서도 입력 로그인 및 자료 작성이 가능하며, 온라인 복구 시 자동 동기화됩니다.)
+      <div class="p-5 space-y-4" style="padding:18px;">
+        <p class="text-xs text-slate-600 leading-relaxed" style="margin:0; font-size:12px; color:#475569; line-height:1.55;">
+          등록된 간부·조합원 QR 코드를 스캔하거나 <strong>직책 성명</strong>(예: <code style="background:#f1f5f9; padding:1px 4px; border-radius:4px;">사무국장 홍길동</code>)·사번·멤버ID를 입력하세요.<br/>
+          <span style="color:#0369a1; font-weight:700;">※ 로그인 완료 시 상단 접속자 및 보고서 작성자에 직책과 성명이 자동 표시됩니다.</span>
         </p>
 
-        <div class="bg-slate-900 rounded-xl p-3 text-white text-center space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
+        <div id="qr-recent-users-wrap" class="hidden space-y-1.5" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px;">
+          <div style="font-size:11px; font-weight:700; color:#334155;">최근/저장된 접속자 빠른 로그인 (오프라인 지원)</div>
+          <div id="qr-recent-users-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="bg-slate-900 rounded-xl p-3 text-white text-center space-y-2.5" style="background:#0f172a; color:#ffffff; border-radius:12px; padding:12px; text-align:center;">
+          <div class="flex items-center justify-between gap-2" style="display:flex; gap:8px; margin-bottom:8px;">
             <select id="login-qr-camera-select" onchange="restartLoginQrCamera()"
-              class="flex-1 px-2.5 py-1.5 text-xs font-bold bg-slate-800 text-white border border-slate-700 rounded-lg">
+              class="flex-1 px-2.5 py-1.5 text-xs font-bold bg-slate-800 text-white border border-slate-700 rounded-lg"
+              style="flex:1; background:#1e293b; color:#ffffff; border:1px solid #334155; border-radius:8px; padding:6px 8px; font-size:12px;">
               <option value="user">전면 카메라</option>
               <option value="environment">후면 카메라</option>
             </select>
             <button type="button" id="btn-login-cam-toggle" onclick="toggleLoginQrCamera()"
-              class="px-3 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shrink-0">
+              class="px-3 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shrink-0"
+              style="background:#059669; color:#ffffff; border:none; border-radius:8px; padding:6px 12px; font-size:12px; font-weight:700;">
               카메라 켜기
             </button>
           </div>
-          <div id="login-qr-reader" class="w-full rounded-lg overflow-hidden bg-slate-800 flex items-center justify-center text-xs text-slate-400 p-4" style="min-height:140px;">
+          <div id="login-qr-reader" class="w-full rounded-lg overflow-hidden bg-slate-800 flex items-center justify-center text-xs text-slate-400 p-4"
+            style="width:100%; min-height:120px; background:#1e293b; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:12px; color:#94a3b8; padding:12px;">
             카메라 대기 중 (오프라인/미지원 환경에서는 아래 직접 입력 사용)
           </div>
-          <p id="login-qr-status" class="text-[11px] text-slate-300">QR 코드를 스캔하거나 아래에 멤버ID/사번/성명을 입력하세요.</p>
+          <p id="login-qr-status" class="text-[11px] text-slate-300" style="margin:6px 0 0; font-size:11px; color:#cbd5e1;">QR 코드를 스캔하거나 아래에 직책 성명 / 멤버ID / 사번을 입력하세요.</p>
         </div>
 
         <div class="space-y-1.5">
-          <label for="qr-login-manual-input" class="block text-xs font-bold text-slate-700">
-            QR 코드 / 멤버ID / 사번 / 성명 직접 입력
+          <label for="qr-login-manual-input" class="block text-xs font-bold text-slate-700" style="display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:6px;">
+            직책 성명 / QR 코드 / 멤버ID / 사번 직접 입력
           </label>
-          <div class="flex gap-2">
-            <input type="text" id="qr-login-manual-input" placeholder="예: 홍길동 또는 사번 또는 MEM-..."
+          <div class="flex gap-2" style="display:flex; gap:8px;">
+            <input type="text" id="qr-login-manual-input" placeholder="예: 사무국장 홍길동 또는 사번 또는 MEM-..."
               onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitQrLoginCode(this.value); }"
-              class="flex-1 px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl" />
+              class="flex-1 px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl"
+              style="flex:1; padding:8px 12px; font-size:13px; border:1px solid #cbd5e1; border-radius:10px;" />
             <button type="button" onclick="submitQrLoginCode(document.getElementById('qr-login-manual-input').value)"
-              class="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shrink-0">
+              class="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shrink-0"
+              style="background:#2563eb; color:#ffffff; border:none; border-radius:10px; padding:8px 16px; font-size:13px; font-weight:700;">
               로그인
             </button>
           </div>
-          <p id="qr-login-error" class="hidden text-xs font-bold text-rose-600 pt-0.5"></p>
+          <p id="qr-login-error" class="hidden text-xs font-bold text-rose-600 pt-0.5" style="color:#e11d48; font-size:12px; font-weight:700; margin:4px 0 0;"></p>
         </div>
       </div>
     </div>
@@ -959,6 +1390,27 @@
           <button type="button" onclick="saveCentralSyncConfig()" class="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl">설정 저장</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== 보고서 문서함 열기/백업 모달 ==================== -->
+  <div id="report-box-modal" class="fixed inset-0 z-50 hidden modal-backdrop p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full border border-slate-200 overflow-hidden flex flex-col" style="max-height:88vh;">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-sm sm:text-base">🗂️ 보고서 문서함 열기 / JSON 백업·복원</h3>
+        <button type="button" onclick="closeReportBoxModal()" class="p-1.5 text-slate-400 hover:text-white rounded-lg">✕</button>
+      </div>
+      <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <span class="text-xs text-slate-600">문서함에 보관한 보고서를 불러와 수정하거나 백업 파일(.json)로 내보낼 수 있습니다.</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="exportReportBoxBackup()" class="px-3 py-1.5 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg">📤 문서함 백업(.json)</button>
+          <label class="px-3 py-1.5 text-xs font-bold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg cursor-pointer">
+            📥 백업 복원
+            <input type="file" accept=".json" onchange="importReportBoxBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+      <div id="report-box-list" class="p-4 space-y-2.5 overflow-y-auto flex-1"></div>
     </div>
   </div>
 
@@ -1153,6 +1605,9 @@
         selectCategory('internal');
         populateSubtypeFilter();
         renderAll();
+        restoreReportDraftIfExists();
+        syncReportPreview();
+        updateReportBoxCount();
         checkIncomingAttendanceHandoff();
         if (navigator.onLine !== false) {
           flushOfflineQueue().then(() => syncSystemFromCloud(false));
@@ -1198,13 +1653,18 @@
     function isCodeLike(val) {
       const s = String(val || '').trim();
       if (!s) return false;
-      return /^MEM[-_]/i.test(s) || /^[A-Z]{2,5}[-_]\d+/i.test(s) || /^\d{5,}$/.test(s);
+      return /^MEM[-_]/i.test(s) || /^[A-Z]{2,5}[-_]\d+/i.test(s) || /^\d{4,}$/.test(s);
+    }
+
+    function isPlaceholderGenericName(val) {
+      const s = String(val || '').trim();
+      return !s || s === '간부' || s === '미접속' || s === '인증완료' || s === '조합원';
     }
 
     function formatRoleAndName(roleOrPos, nameOrCode, fallback = '') {
       const cleanName = String(nameOrCode || '').trim();
       const cleanRole = String(roleOrPos || '').trim();
-      const safeName = isCodeLike(cleanName) ? '' : cleanName;
+      const safeName = (isCodeLike(cleanName) || cleanName === '간부') ? '' : cleanName;
       const safeRole = isCodeLike(cleanRole) ? '' : cleanRole;
 
       if (safeRole && safeName) {
@@ -1215,8 +1675,205 @@
       if (safeRole) return safeRole;
 
       const safeFallback = String(fallback || '').trim();
-      if (safeFallback && !isCodeLike(safeFallback)) return safeFallback;
+      if (safeFallback && !isCodeLike(safeFallback) && safeFallback !== '간부') return safeFallback;
       return '';
+    }
+
+    const RECENT_USERS_KEY = 'nhis_dc_recent_users_v1';
+
+    function extractMemberRoleAndName(m) {
+      if (!m || typeof m !== 'object') return { role: '', name: '' };
+      const rawRole = String(
+        m.position || m.role || m.duty || m.title || m.grade || m.rank ||
+        m['직책'] || m['직위'] || m['직급'] || m['담당'] || ''
+      ).trim();
+      const rawName = String(
+        m.name || m.memberName || m.userName || m['성명'] || m['이름'] || ''
+      ).trim();
+      return {
+        role: isCodeLike(rawRole) ? '' : rawRole,
+        name: (isCodeLike(rawName) || rawName === '간부') ? '' : rawName
+      };
+    }
+
+    function parseManualRoleAndName(rawInput) {
+      const trimmed = String(rawInput || '').trim();
+      if (!trimmed) return { role: '', name: '' };
+
+      // JSON 형태 QR 코드 파싱 지원
+      if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+        try {
+          const obj = JSON.parse(trimmed);
+          const info = extractMemberRoleAndName(obj);
+          return {
+            role: info.role,
+            name: info.name,
+            memberId: String(obj.memberId || obj.id || '').trim(),
+            empId: String(obj.empId || '').trim(),
+            branch: String(obj.branch || '').trim()
+          };
+        } catch (e) {}
+      }
+
+      // URL 파라미터 형태 QR 코드 파싱 지원
+      if (/^https?:\/\//i.test(trimmed) || trimmed.includes('memberId=') || trimmed.includes('name=')) {
+        try {
+          const u = new URL(trimmed, window.location.origin);
+          const mId = u.searchParams.get('memberId') || u.searchParams.get('id') || '';
+          const eId = u.searchParams.get('empId') || '';
+          const rVal = u.searchParams.get('position') || u.searchParams.get('role') || '';
+          const nVal = u.searchParams.get('name') || '';
+          if (mId || eId || rVal || nVal) {
+            return {
+              role: isCodeLike(rVal) ? '' : rVal.trim(),
+              name: isCodeLike(nVal) ? '' : nVal.trim(),
+              memberId: mId.trim(),
+              empId: eId.trim(),
+              branch: (u.searchParams.get('branch') || '').trim()
+            };
+          }
+        } catch (e) {}
+      }
+
+      // 파이프(|) 또는 슬래시(/) 구분 QR 코드 파싱 지원 (예: MEM-001|사무국장|홍길동 또는 사무국장|홍길동)
+      if (trimmed.includes('|') || trimmed.includes('/')) {
+        const sep = trimmed.includes('|') ? '|' : '/';
+        const parts = trimmed.split(sep).map(p => p.trim()).filter(Boolean);
+        let memberId = '';
+        let empId = '';
+        const textParts = [];
+        parts.forEach(p => {
+          if (/^MEM[-_]/i.test(p)) memberId = p;
+          else if (/^\d{4,}$/.test(p)) empId = p;
+          else textParts.push(p);
+        });
+        if (textParts.length >= 2) {
+          return { role: textParts[0], name: textParts.slice(1).join(' '), memberId, empId };
+        }
+        if (textParts.length === 1) {
+          const sub = textParts[0].split(/\s+/).filter(Boolean);
+          if (sub.length >= 2) return { role: sub[0], name: sub.slice(1).join(' '), memberId, empId };
+          return { role: '', name: textParts[0], memberId, empId };
+        }
+        return { role: '', name: '', memberId, empId };
+      }
+
+      const tokens = trimmed.split(/\s+/).filter(Boolean);
+      if (tokens.length >= 2) {
+        return { role: tokens[0], name: tokens.slice(1).join(' ') };
+      }
+      return { role: '', name: tokens[0] || '' };
+    }
+
+    function saveRecentUserProfile(profile) {
+      if (!profile || (!profile.name && !profile.memberId)) return;
+      if (profile.name === '간부' && !profile.role) return;
+      try {
+        const raw = localStorage.getItem(RECENT_USERS_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        const safeList = Array.isArray(list) ? list : [];
+        const key = String(profile.memberId || profile.empId || `${profile.role || ''}_${profile.name || ''}`).toLowerCase();
+        const filtered = safeList.filter(item => {
+          const itemKey = String(item.memberId || item.empId || `${item.role || ''}_${item.name || ''}`).toLowerCase();
+          return itemKey !== key;
+        });
+        filtered.unshift({
+          memberId: profile.memberId || '',
+          empId: profile.empId || '',
+          role: profile.role || '',
+          name: profile.name || '',
+          branch: profile.branch || ''
+        });
+        localStorage.setItem(RECENT_USERS_KEY, JSON.stringify(filtered.slice(0, 6)));
+      } catch (e) {}
+    }
+
+    function getRecentUserProfiles() {
+      const results = [];
+      const seen = new Set();
+      const pushUnique = (obj) => {
+        if (!obj || (!obj.name && !obj.memberId)) return;
+        const label = formatRoleAndName(obj.role, obj.name, obj.name || obj.memberId);
+        if (!label || isCodeLike(label) || isPlaceholderGenericName(label) || seen.has(label)) return;
+        seen.add(label);
+        results.push({
+          memberId: obj.memberId || '',
+          empId: obj.empId || '',
+          role: obj.role || '',
+          name: obj.name || '',
+          branch: obj.branch || '',
+          label
+        });
+      };
+
+      try {
+        const raw = localStorage.getItem(RECENT_USERS_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) arr.forEach(pushUnique);
+        }
+      } catch (e) {}
+
+      try {
+        const band = getSessionUser();
+        if (band && (band.name || band.id)) {
+          const info = extractMemberRoleAndName(band);
+          pushUnique({ memberId: band.id || band.memberId || '', empId: band.empId || '', role: info.role, name: info.name, branch: band.branch || '' });
+        }
+      } catch (e) {}
+
+      try {
+        const cachedDisplay = localStorage.getItem(USER_NAME_KEY);
+        if (cachedDisplay && !isCodeLike(cachedDisplay) && !isPlaceholderGenericName(cachedDisplay)) {
+          const parsed = parseManualRoleAndName(cachedDisplay);
+          pushUnique({ role: parsed.role, name: parsed.name });
+        }
+      } catch (e) {}
+
+      return results.slice(0, 5);
+    }
+
+    function renderQuickLoginProfiles() {
+      const wrap = document.getElementById('qr-recent-users-wrap');
+      const listEl = document.getElementById('qr-recent-users-list');
+      if (!wrap || !listEl) return;
+      const profiles = getRecentUserProfiles();
+      if (profiles.length === 0) {
+        wrap.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      listEl.innerHTML = profiles.map((p, idx) => `
+        <button type="button" onclick="quickLoginFromProfile(${idx})"
+          class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white hover:bg-blue-50 text-slate-800 border border-slate-300 transition"
+          style="background:#ffffff; color:#0f172a; border:1px solid #cbd5e1; border-radius:8px; padding:4px 10px; font-size:11.5px; font-weight:700;">
+          👤 ${escapeHtml(p.label)}
+        </button>
+      `).join('');
+    }
+
+    function quickLoginFromProfile(idx) {
+      const profiles = getRecentUserProfiles();
+      const p = profiles[idx];
+      if (!p) return;
+      const sessionObj = {
+        memberId: p.memberId || '',
+        empId: p.empId || '',
+        name: p.name || '',
+        role: p.role || '',
+        branch: p.branch || '',
+        loggedInAt: new Date().toISOString()
+      };
+      try { sessionStorage.setItem(SYSTEM_QR_AUTH_KEY, JSON.stringify(sessionObj)); } catch (e) {}
+      saveRecentUserProfile(sessionObj);
+      updateAuthUi();
+      closeQrLoginModal();
+      const displayLabel = formatRoleAndName(sessionObj.role, sessionObj.name, sessionObj.name || sessionObj.memberId);
+      showToast(`${displayLabel} 접속이 완료되었습니다.`, 'success');
+      const nextFn = pendingAuthCallback;
+      pendingAuthCallback = null;
+      if (typeof nextFn === 'function') nextFn();
     }
 
     function loadCachedMembers() {
@@ -1233,16 +1890,30 @@
         const rawSess = localStorage.getItem(BAND_SESSION_KEY);
         if (rawSess) {
           const s = JSON.parse(rawSess);
-          if (s && (s.name || s.id)) {
+          if (s && (s.name || s.id || s.memberId)) {
+            const info = extractMemberRoleAndName(s);
             collected.push({
-              memberId: s.id || '',
+              memberId: s.id || s.memberId || '',
               empId: s.empId || '',
-              name: s.name || '',
-              position: s.role || s.position || '',
+              name: info.name,
+              position: info.role,
               branch: s.branch || ''
             });
           }
         }
+      } catch (e) {}
+
+      try {
+        const recent = getRecentUserProfiles();
+        recent.forEach(r => {
+          collected.push({
+            memberId: r.memberId || '',
+            empId: r.empId || '',
+            name: r.name || '',
+            position: r.role || '',
+            branch: r.branch || ''
+          });
+        });
       } catch (e) {}
 
       if (collected.length > 0) {
@@ -1254,14 +1925,15 @@
       const map = new Map();
       const pushMember = (m) => {
         if (!m || typeof m !== 'object') return;
-        const key = String(m.memberId || m.id || m.empId || m.name || '').trim().toLowerCase();
-        if (!key) return;
+        const info = extractMemberRoleAndName(m);
+        const key = String(m.memberId || m.id || m.empId || `${info.role}_${info.name}` || '').trim().toLowerCase();
+        if (!key || key === '_') return;
         const existing = map.get(key) || {};
         map.set(key, {
           memberId: m.memberId || m.id || existing.memberId || '',
           empId: m.empId || existing.empId || '',
-          name: (!isCodeLike(m.name) ? m.name : '') || existing.name || '',
-          position: (!isCodeLike(m.position || m.role) ? (m.position || m.role) : '') || existing.position || '',
+          name: info.name || existing.name || '',
+          position: info.role || existing.position || '',
           category: m.category || existing.category || '',
           branch: m.branch || existing.branch || ''
         });
@@ -1272,39 +1944,83 @@
     }
 
     function findMemberInRoster(code) {
-      const needle = String(code || '').trim().toLowerCase();
-      if (!needle) return null;
+      const rawStr = String(code || '').trim();
+      if (!rawStr) return null;
+      const parsedNeedle = parseManualRoleAndName(rawStr);
+      const needle = rawStr.toLowerCase();
+      const needleMid = (parsedNeedle.memberId || '').toLowerCase();
+      const needleEid = (parsedNeedle.empId || '').toLowerCase();
+      const needleNameOnly = (parsedNeedle.name || '').toLowerCase();
+
       return (sheetMembers || []).find(m => {
+        const info = extractMemberRoleAndName(m);
         const mid = String(m.memberId || m.id || '').trim().toLowerCase();
         const eid = String(m.empId || '').trim().toLowerCase();
-        const nm = String(m.name || '').trim().toLowerCase();
-        const disp = formatRoleAndName(m.position || m.role, m.name).toLowerCase();
-        return mid === needle || (eid && eid === needle) || (nm && nm === needle) || (disp && disp === needle);
+        const nm = info.name.toLowerCase();
+        const disp = formatRoleAndName(info.role, info.name).toLowerCase();
+        return (
+          (mid && (mid === needle || (needleMid && mid === needleMid))) ||
+          (eid && (eid === needle || (needleEid && eid === needleEid))) ||
+          (nm && nm === needle) ||
+          (disp && disp === needle) ||
+          (nm && needleNameOnly && nm === needleNameOnly && (!parsedNeedle.role || !info.role || info.role.toLowerCase() === parsedNeedle.role.toLowerCase()))
+        );
       }) || null;
     }
 
     function enrichSessionWithRoster(sessionObj) {
       if (!sessionObj) return null;
-      const candidateKeys = [sessionObj.memberId, sessionObj.empId, sessionObj.name].filter(Boolean);
+      const candidateKeys = [
+        sessionObj.memberId,
+        sessionObj.empId,
+        formatRoleAndName(sessionObj.role, sessionObj.name),
+        sessionObj.name
+      ].filter(k => k && !isPlaceholderGenericName(k));
+
       for (const k of candidateKeys) {
         const matched = findMemberInRoster(k);
         if (matched) {
-          const role = matched.position || matched.role || sessionObj.role || '';
-          const name = (!isCodeLike(matched.name) ? matched.name : '') || (!isCodeLike(sessionObj.name) ? sessionObj.name : '') || '';
+          const info = extractMemberRoleAndName(matched);
+          const role = info.role || (!isCodeLike(sessionObj.role) ? sessionObj.role : '') || '';
+          const name = info.name || (!isCodeLike(sessionObj.name) && !isPlaceholderGenericName(sessionObj.name) ? sessionObj.name : '') || '';
           return {
             ...sessionObj,
             memberId: matched.memberId || matched.id || sessionObj.memberId || '',
             empId: matched.empId || sessionObj.empId || '',
-            role: isCodeLike(role) ? '' : role,
+            role,
             name,
             branch: matched.branch || sessionObj.branch || ''
           };
         }
       }
+
+      // 명단에 없는 경우 기존 캐시(USER_NAME_KEY / BAND_SESSION_KEY)에서 직책·성명 보완
+      let fallbackRole = isCodeLike(sessionObj.role) ? '' : (sessionObj.role || '');
+      let fallbackName = (isCodeLike(sessionObj.name) || isPlaceholderGenericName(sessionObj.name)) ? '' : (sessionObj.name || '');
+
+      if ((!fallbackRole || !fallbackName) && (sessionObj.memberId || sessionObj.empId)) {
+        const band = getSessionUser();
+        if (band) {
+          const bInfo = extractMemberRoleAndName(band);
+          if (!fallbackRole && bInfo.role) fallbackRole = bInfo.role;
+          if (!fallbackName && bInfo.name) fallbackName = bInfo.name;
+        }
+      }
+
+      if (!fallbackRole && fallbackName) {
+        try {
+          const cachedName = localStorage.getItem(USER_NAME_KEY) || '';
+          const parsedCached = parseManualRoleAndName(cachedName);
+          if (parsedCached.role && parsedCached.name === fallbackName) {
+            fallbackRole = parsedCached.role;
+          }
+        } catch (e) {}
+      }
+
       return {
         ...sessionObj,
-        role: isCodeLike(sessionObj.role) ? '' : (sessionObj.role || ''),
-        name: isCodeLike(sessionObj.name) ? '' : (sessionObj.name || '')
+        role: fallbackRole,
+        name: fallbackName
       };
     }
 
@@ -1315,27 +2031,26 @@
         if (raw) rawSess = JSON.parse(raw);
       } catch (e) {}
 
+      // 다른 시스템(커뮤니티·전자서명부·문서작성) 공용 로그인 세션이 있으면 자동 연동
       if (!rawSess) {
-        const bandSess = getSessionUser();
-        if (bandSess && (bandSess.name || bandSess.id)) {
-          rawSess = {
-            memberId: bandSess.id || '',
-            empId: bandSess.empId || '',
-            name: bandSess.name || '',
-            role: bandSess.role || bandSess.position || '',
-            branch: bandSess.branch || '',
-            loggedInAt: new Date().toISOString()
-          };
+        const band = getSessionUser();
+        if (band && (band.name || band.id || band.memberId)) {
+          const info = extractMemberRoleAndName(band);
+          if (info.name || info.role) {
+            rawSess = {
+              memberId: band.id || band.memberId || '',
+              empId: band.empId || '',
+              name: info.name,
+              role: info.role,
+              branch: band.branch || '',
+              loggedInAt: band.loggedInAt || new Date().toISOString()
+            };
+          }
         }
       }
 
       if (!rawSess) return null;
-      const enriched = enrichSessionWithRoster(rawSess);
-      if (Array.isArray(sheetMembers) && sheetMembers.length > 0) {
-        const found = findMemberInRoster(enriched.memberId) || findMemberInRoster(enriched.empId) || findMemberInRoster(enriched.name);
-        if (!found) return null;
-      }
-      return enriched;
+      return enrichSessionWithRoster(rawSess);
     }
 
     function isWriterLoggedIn() {
@@ -1355,25 +2070,34 @@
     function updateAuthUi() {
       const auth = getQrAuthSession();
       const badge = document.getElementById('auth-badge');
+      const displaySpan = document.getElementById('current-user-display');
       const logoutBtn = document.getElementById('btn-qr-logout');
       const loginBtn = document.getElementById('btn-open-qr-login');
       const nameInput = document.getElementById('current-user-name');
       const authorInput = document.getElementById('report-author');
 
       if (auth) {
-        const display = formatRoleAndName(auth.role, auth.name, auth.name || auth.memberId);
+        // 뒤늦게 명단이 로드된 경우 세션 객체에도 직책·성명 반영 저장
+        try { sessionStorage.setItem(SYSTEM_QR_AUTH_KEY, JSON.stringify(auth)); } catch (e) {}
+        saveRecentUserProfile(auth);
+
+        const display = formatRoleAndName(auth.role, auth.name, auth.name || auth.role || auth.memberId || '인증완료');
         if (badge) {
-          badge.textContent = `✅ QR 인증됨 (${display || '인증완료'})`;
+          badge.textContent = '✅ QR 인증됨';
           badge.className = 'px-2 py-1 rounded-lg bg-emerald-900 text-emerald-300 font-bold text-[11px]';
         }
+        if (displaySpan) displaySpan.textContent = display || '인증완료';
         if (nameInput) nameInput.value = display;
         if (authorInput) {
           const curAuthor = authorInput.value.trim();
-          if (!curAuthor || isCodeLike(curAuthor)) {
+          if (!curAuthor || isCodeLike(curAuthor) || isPlaceholderGenericName(curAuthor)) {
             authorInput.value = display;
+            if (typeof syncReportPreview === 'function') syncReportPreview();
           }
         }
-        if (display) localStorage.setItem(USER_NAME_KEY, display);
+        if (display && !isPlaceholderGenericName(display)) {
+          localStorage.setItem(USER_NAME_KEY, display);
+        }
         if (logoutBtn) logoutBtn.classList.remove('hidden');
         if (loginBtn) loginBtn.classList.add('hidden');
       } else {
@@ -1381,8 +2105,11 @@
           badge.textContent = '🔒 자료작성 미로그인';
           badge.className = 'px-2 py-1 rounded-lg bg-amber-900 text-amber-300 font-bold text-[11px]';
         }
+        if (displaySpan) displaySpan.textContent = '미접속';
         if (nameInput) nameInput.value = '';
-        if (authorInput && isCodeLike(authorInput.value)) authorInput.value = '';
+        if (authorInput && (isCodeLike(authorInput.value) || isPlaceholderGenericName(authorInput.value))) {
+          authorInput.value = '';
+        }
         if (logoutBtn) logoutBtn.classList.add('hidden');
         if (loginBtn) loginBtn.classList.remove('hidden');
       }
@@ -1390,7 +2117,6 @@
 
     function logoutQrSession() {
       try { sessionStorage.removeItem(SYSTEM_QR_AUTH_KEY); } catch (e) {}
-      localStorage.removeItem(USER_NAME_KEY);
       updateAuthUi();
       showToast('로그아웃되었습니다. 자료 작성 시 QR 로그인이 필요합니다.', 'info');
       openQrLoginModal();
@@ -1399,6 +2125,7 @@
     function openQrLoginModal() {
       const modal = document.getElementById('qr-login-modal');
       if (!modal) return;
+      renderQuickLoginProfiles();
       const errEl = document.getElementById('qr-login-error');
       if (errEl) {
         errEl.classList.add('hidden');
@@ -1407,23 +2134,29 @@
       const inputEl = document.getElementById('qr-login-manual-input');
       if (inputEl) inputEl.value = '';
       modal.classList.remove('hidden');
+      modal.style.display = 'flex';
       refreshIconsSafe();
       setTimeout(() => {
-        if (!modal.classList.contains('hidden')) startLoginQrCamera();
-      }, 200);
+        if (!modal.classList.contains('hidden')) {
+          startLoginQrCamera();
+          if (inputEl) inputEl.focus();
+        }
+      }, 150);
     }
 
     function closeQrLoginModal() {
-      stopLoginQrCamera(() => {
-        const modal = document.getElementById('qr-login-modal');
-        if (modal) modal.classList.add('hidden');
-      });
+      const modal = document.getElementById('qr-login-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+      }
+      stopLoginQrCamera();
     }
 
     function startLoginQrCamera() {
       const statusEl = document.getElementById('login-qr-status');
       if (navigator.onLine === false || window.__qrLibFailed || typeof Html5Qrcode === 'undefined') {
-        if (statusEl) statusEl.textContent = '오프라인 또는 QR 라이브러리 미로드 상태입니다. 아래 입력란에 직접 입력해 로그인하세요.';
+        if (statusEl) statusEl.textContent = '오프라인 또는 QR 라이브러리 미로드 상태입니다. 아래 입력란에 직책 성명/사번을 입력하세요.';
         return;
       }
       if (isLoginCamRunning || isLoginCamBusy) return;
@@ -1459,12 +2192,12 @@
         }).catch(() => {
           isLoginCamRunning = false;
           isLoginCamBusy = false;
-          if (statusEl) statusEl.textContent = '카메라를 열 수 없습니다. 아래 입력란에 멤버ID/사번/성명을 입력하세요.';
+          if (statusEl) statusEl.textContent = '카메라를 열 수 없습니다. 아래 입력란에 직책 성명/사번/멤버ID를 입력하세요.';
         });
       } catch (e) {
         isLoginCamRunning = false;
         isLoginCamBusy = false;
-        if (statusEl) statusEl.textContent = '카메라 초기화 실패. 아래 입력란에 멤버ID/사번/성명을 입력하세요.';
+        if (statusEl) statusEl.textContent = '카메라 초기화 실패. 아래 입력란에 직책 성명/사번/멤버ID를 입력하세요.';
       }
     }
 
@@ -1506,7 +2239,7 @@
       const errEl = document.getElementById('qr-login-error');
       if (!code) {
         if (errEl) {
-          errEl.textContent = 'QR 코드 또는 멤버ID/사번/성명을 입력해 주세요.';
+          errEl.textContent = '직책 성명(예: 사무국장 홍길동) 또는 QR 코드 / 멤버ID / 사번을 입력해 주세요.';
           errEl.classList.remove('hidden');
         }
         return;
@@ -1514,10 +2247,11 @@
 
       const matched = findMemberInRoster(code);
       const hasRoster = Array.isArray(sheetMembers) && sheetMembers.length > 0;
+      const isOnline = navigator.onLine !== false;
 
-      if (!matched && hasRoster) {
+      if (!matched && hasRoster && isOnline) {
         if (errEl) {
-          errEl.textContent = '등록된 조합원·간부 명단에 없는 코드입니다. 명단 정보를 확인해 주세요.';
+          errEl.textContent = '등록된 조합원·간부 명단에 없는 정보입니다. 직책·성명 또는 사번·멤버ID를 확인해 주세요.';
           errEl.classList.remove('hidden');
         }
         return;
@@ -1525,32 +2259,46 @@
 
       let sessionObj;
       if (matched) {
-        const role = matched.position || matched.role || '';
-        const name = (!isCodeLike(matched.name) ? matched.name : '') || code;
+        const info = extractMemberRoleAndName(matched);
         sessionObj = {
           memberId: matched.memberId || matched.id || code,
           empId: matched.empId || '',
-          name,
-          role: isCodeLike(role) ? '' : role,
+          name: info.name || code,
+          role: info.role || '',
           branch: matched.branch || '',
           loggedInAt: new Date().toISOString()
         };
       } else {
+        const parsed = parseManualRoleAndName(code);
+        const cleanName = isCodeLike(parsed.name) ? '' : parsed.name;
+        const cleanRole = isCodeLike(parsed.role) ? '' : parsed.role;
+
+        // 오프라인/명단 미로드 상태에서 순수 코드(MEM-... 또는 사번)만 입력되어 직책·성명을 전혀 알 수 없는 경우 안내
+        if (!cleanName && !cleanRole) {
+          if (errEl) {
+            errEl.textContent = '현재 오프라인이거나 명단 동기화 전입니다. "직책 성명"(예: 사무국장 홍길동) 형식으로 입력해 주세요.';
+            errEl.classList.remove('hidden');
+          }
+          return;
+        }
+
         sessionObj = {
-          memberId: /^MEM-/i.test(code) ? code : '',
-          empId: /^\d+$/.test(code) ? code : '',
-          name: isCodeLike(code) ? '간부' : code,
-          role: '',
-          branch: '',
+          memberId: parsed.memberId || (/^MEM-/i.test(code) ? code : ''),
+          empId: parsed.empId || (/^\d+$/.test(code) ? code : ''),
+          name: cleanName,
+          role: cleanRole,
+          branch: parsed.branch || '',
+          offlineLogin: !isOnline,
           loggedInAt: new Date().toISOString()
         };
       }
 
       try { sessionStorage.setItem(SYSTEM_QR_AUTH_KEY, JSON.stringify(sessionObj)); } catch (e) {}
+      saveRecentUserProfile(sessionObj);
       updateAuthUi();
       closeQrLoginModal();
-      const displayLabel = formatRoleAndName(sessionObj.role, sessionObj.name, sessionObj.name || sessionObj.memberId);
-      showToast(`${displayLabel} QR 로그인이 완료되었습니다.`, 'success');
+      const displayLabel = formatRoleAndName(sessionObj.role, sessionObj.name, sessionObj.name || sessionObj.role || sessionObj.memberId);
+      showToast(`${displayLabel} 로그인 완료 (${isOnline ? '온라인' : '오프라인 로컬 모드'})`, 'success');
 
       const nextFn = pendingAuthCallback;
       pendingAuthCallback = null;
@@ -1558,6 +2306,21 @@
         nextFn();
       }
     }
+
+    window.addEventListener('online', () => {
+      updateNetworkModeBadge();
+      showToast('온라인으로 전환되었습니다. 오프라인 작성 자료를 본부 시트와 자동 동기화합니다.', 'success');
+      if (typeof flushOfflineQueue === 'function') {
+        flushOfflineQueue().then(() => {
+          if (typeof syncSystemFromCloud === 'function') syncSystemFromCloud(false);
+        });
+      }
+    });
+
+    window.addEventListener('offline', () => {
+      updateNetworkModeBadge();
+      showToast('오프라인 모드로 전환되었습니다. 모든 작성·저장·출력 기능을 기기에서 계속 사용할 수 있습니다.', 'info');
+    });
 
     function getSystemLinks() {
       try {
@@ -1606,12 +2369,14 @@
     function getCurrentUserName() {
       const auth = getQrAuthSession();
       if (auth) {
-        const formatted = formatRoleAndName(auth.role, auth.name, auth.name);
+        const formatted = formatRoleAndName(auth.role, auth.name, auth.name || auth.role);
         if (formatted) return formatted;
       }
       const cached = localStorage.getItem(USER_NAME_KEY) || '';
-      if (cached && !isCodeLike(cached)) return cached;
-      return '간부';
+      if (cached && !isCodeLike(cached) && !isPlaceholderGenericName(cached)) return cached;
+      const authorVal = (document.getElementById('report-author')?.value || '').trim();
+      if (authorVal && !isCodeLike(authorVal) && !isPlaceholderGenericName(authorVal)) return authorVal;
+      return '작성자';
     }
 
     function getCentralWebAppUrl() {
@@ -1750,15 +2515,6 @@
       updateDriveButtonStatus(Boolean(url) && navigator.onLine !== false);
     }
 
-    window.addEventListener('online', () => {
-      updateNetworkModeBadge();
-      flushOfflineQueue().then(() => syncSystemFromCloud(false));
-    });
-    window.addEventListener('offline', () => {
-      updateDriveButtonStatus(false);
-      showToast('오프라인 모드로 전환되었습니다. 데이터는 로컬에 안전하게 저장됩니다.', 'info');
-    });
-
     function openDriveHubModal() {
       loadCentralSyncConfig();
       document.getElementById('drive-hub-modal').classList.remove('hidden');
@@ -1827,6 +2583,7 @@
         commCheck.checked = true;
         toggleReportCommunityOptions();
       }
+      syncReportPreview();
       showToast('전자서명부의 성원·참석·여비 내역을 보고서 폼에 불러왔습니다.', 'success');
     }
 
@@ -2055,11 +2812,12 @@
       const chipsEl = document.getElementById('subtype-chips');
       const presets = SUBTYPE_PRESETS[category] || [];
       chipsEl.innerHTML = presets.map(p => `
-        <button type="button" onclick="applySubtypePreset('${p}')"
+        <button type="button" onclick="applySubtypePreset('${p}'); syncReportPreview();"
           class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-blue-800 text-slate-700 transition">
           ${escapeHtml(p)}
         </button>
       `).join('');
+      syncReportPreview();
     }
 
     function applySubtypePreset(presetName) {
@@ -2081,10 +2839,11 @@
       const auth = getQrAuthSession();
       const authorEl = document.getElementById('report-author');
       if (authorEl) {
-        authorEl.value = auth ? formatRoleAndName(auth.role, auth.name, auth.name) : '';
+        authorEl.value = auth ? formatRoleAndName(auth.role, auth.name, auth.name || auth.role) : '';
       }
       selectCategory('internal');
       toggleReportCommunityOptions();
+      syncReportPreview();
     }
 
     function handleReportSubmit(event) {
@@ -2099,7 +2858,7 @@
       const time = document.getElementById('report-time').value.trim();
       const location = document.getElementById('report-location').value.trim();
       const rawAuthor = document.getElementById('report-author').value.trim();
-      const author = (!isCodeLike(rawAuthor) && rawAuthor) ? rawAuthor : getCurrentUserName();
+      const author = (!isCodeLike(rawAuthor) && !isPlaceholderGenericName(rawAuthor) && rawAuthor) ? rawAuthor : getCurrentUserName();
       const attendees = document.getElementById('report-attendees').value.trim();
       const agenda = document.getElementById('report-agenda').value.trim();
       const result = document.getElementById('report-result').value.trim();
@@ -2228,7 +2987,7 @@
             ? 'bg-amber-100 text-amber-800'
             : 'bg-rose-100 text-rose-800';
 
-        const displayAuthor = formatRoleAndName('', r.author, r.author || '간부');
+        const displayAuthor = formatRoleAndName('', r.author, r.author || '작성자');
 
         return `
           <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
@@ -2322,6 +3081,7 @@
         document.getElementById('report-tags').value = (r.tags || []).join(', ');
         document.getElementById('form-mode-title').textContent = '보고서 수정';
         document.getElementById('submit-btn').querySelector('span').textContent = '수정 내용 저장';
+        syncReportPreview();
         scrollToSection('report-form-section');
       });
     }
@@ -2964,6 +3724,423 @@ ${r.followup}`
       reader.readAsText(file);
     }
 
+    /* ==================== 활동보고 실시간 A4 미리보기 · 저장 · PDF · HWPX · 문서함 ==================== */
+    const REPORT_DRAFT_KEY = 'daejeong_hq_report_draft_v1';
+    const REPORT_DOCBOX_KEY = 'daejeong_hq_report_docbox_v1';
+
+    function collectCurrentReportFormState() {
+      const category = document.getElementById('report-category')?.value || 'internal';
+      const subtype = (document.getElementById('report-subtype')?.value || '').trim();
+      const title = (document.getElementById('report-title')?.value || '').trim();
+      const date = document.getElementById('report-date')?.value || '';
+      const time = (document.getElementById('report-time')?.value || '').trim();
+      const location = (document.getElementById('report-location')?.value || '').trim();
+      const author = (document.getElementById('report-author')?.value || '').trim() || getCurrentUserName();
+      const attendees = (document.getElementById('report-attendees')?.value || '').trim();
+      const agenda = (document.getElementById('report-agenda')?.value || '').trim();
+      const result = (document.getElementById('report-result')?.value || '').trim();
+      const followup = (document.getElementById('report-followup')?.value || '').trim();
+      const status = document.getElementById('report-status')?.value || '완료';
+      const tags = (document.getElementById('report-tags')?.value || '').trim();
+      return { category, subtype, title, date, time, location, author, attendees, agenda, result, followup, status, tags };
+    }
+
+    function syncReportPreview() {
+      const s = collectCurrentReportFormState();
+      const isNeg = s.category === 'negotiation';
+
+      const bannerEl = document.getElementById('pv-rpt-doc-banner');
+      if (bannerEl) bannerEl.textContent = isNeg ? '노 사 협 의 결 과 보 고 서' : '활 동 결 과 보 고 서';
+
+      const catEl = document.getElementById('pv-rpt-category');
+      if (catEl) catEl.textContent = isNeg ? '사측협의' : '본부 자체 행사·회의';
+
+      const subEl = document.getElementById('pv-rpt-subtype');
+      if (subEl) subEl.textContent = s.subtype || '-';
+
+      const titleEl = document.getElementById('pv-rpt-title');
+      if (titleEl) titleEl.textContent = s.title || '(제목을 입력하세요)';
+
+      const dtEl = document.getElementById('pv-rpt-datetime');
+      if (dtEl) dtEl.textContent = [s.date, s.time].filter(Boolean).join(' ') || '-';
+
+      const locEl = document.getElementById('pv-rpt-location');
+      if (locEl) locEl.textContent = s.location || '-';
+
+      const authEl = document.getElementById('pv-rpt-author');
+      if (authEl) authEl.textContent = s.author || '-';
+
+      const stEl = document.getElementById('pv-rpt-status');
+      if (stEl) stEl.textContent = s.status || '완료';
+      const pillEl = document.getElementById('pv-rpt-status-pill');
+      if (pillEl) pillEl.textContent = s.status || '완료';
+
+      const attEl = document.getElementById('pv-rpt-attendees');
+      if (attEl) attEl.textContent = s.attendees || '-';
+
+      const agHead = document.getElementById('pv-rpt-agenda-head');
+      if (agHead) agHead.textContent = isNeg ? '1. 협의 안건 및 쟁점 사항' : '1. 주요 안건 및 논의 사항';
+      const agEl = document.getElementById('pv-rpt-agenda');
+      if (agEl) agEl.textContent = s.agenda || '(주요 안건 및 논의 사항을 입력하면 이곳에 표시됩니다.)';
+
+      const resHead = document.getElementById('pv-rpt-result-head');
+      if (resHead) resHead.textContent = isNeg ? '2. 협의 결과 및 합의/입장 사항' : '2. 결과 및 의결 사항';
+      const resEl = document.getElementById('pv-rpt-result');
+      if (resEl) resEl.textContent = s.result || '(결과 및 의결/합의 사항을 입력하면 이곳에 표시됩니다.)';
+
+      const folEl = document.getElementById('pv-rpt-followup');
+      if (folEl) folEl.textContent = s.followup || '-';
+
+      const tagsEl = document.getElementById('pv-rpt-tags');
+      if (tagsEl) tagsEl.textContent = s.tags || '-';
+
+      const fDateEl = document.getElementById('pv-rpt-footer-date');
+      if (fDateEl) fDateEl.textContent = s.date || new Date().toISOString().slice(0, 10);
+    }
+
+    function switchReportMobilePane(pane) {
+      const formSec = document.getElementById('report-form-section');
+      const prevSec = document.getElementById('report-preview-section');
+      const tabEdit = document.getElementById('mob-rpt-tab-edit');
+      const tabPrev = document.getElementById('mob-rpt-tab-preview');
+      if (!formSec || !prevSec) return;
+      if (pane === 'preview') {
+        syncReportPreview();
+        formSec.classList.add('hidden', 'lg:block');
+        prevSec.classList.remove('hidden');
+        prevSec.classList.add('flex');
+        if (tabEdit) tabEdit.className = 'py-2 text-xs font-bold rounded-xl bg-slate-100 text-slate-800 text-center';
+        if (tabPrev) tabPrev.className = 'py-2 text-xs font-bold rounded-xl bg-blue-600 text-white text-center';
+      } else {
+        formSec.classList.remove('hidden');
+        prevSec.classList.add('hidden');
+        prevSec.classList.remove('flex');
+        if (tabEdit) tabEdit.className = 'py-2 text-xs font-bold rounded-xl bg-blue-600 text-white text-center';
+        if (tabPrev) tabPrev.className = 'py-2 text-xs font-bold rounded-xl bg-slate-100 text-slate-800 text-center';
+      }
+    }
+
+    function saveCurrentReportDraft() {
+      const state = collectCurrentReportFormState();
+      try {
+        localStorage.setItem(REPORT_DRAFT_KEY, JSON.stringify({ ...state, savedAt: new Date().toISOString() }));
+        syncReportPreview();
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        showToast(`현재 작성 중인 보고서가 저장되었습니다. (${hh}:${mm}:${ss})`, 'success');
+      } catch (e) {
+        showToast('임시 저장 중 오류가 발생했습니다.', 'error');
+      }
+    }
+
+    function restoreReportDraftIfExists() {
+      try {
+        const raw = localStorage.getItem(REPORT_DRAFT_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (d.category) selectCategory(d.category);
+        if (d.subtype) document.getElementById('report-subtype').value = d.subtype;
+        if (d.title) document.getElementById('report-title').value = d.title;
+        if (d.date) document.getElementById('report-date').value = d.date;
+        if (d.time) document.getElementById('report-time').value = d.time;
+        if (d.location) document.getElementById('report-location').value = d.location;
+        if (d.author && !isPlaceholderGenericName(d.author)) document.getElementById('report-author').value = d.author;
+        if (d.attendees) document.getElementById('report-attendees').value = d.attendees;
+        if (d.agenda) document.getElementById('report-agenda').value = d.agenda;
+        if (d.result) document.getElementById('report-result').value = d.result;
+        if (d.followup) document.getElementById('report-followup').value = d.followup;
+        if (d.status) document.getElementById('report-status').value = d.status;
+        if (d.tags) document.getElementById('report-tags').value = d.tags;
+      } catch (e) {}
+    }
+
+    function printOrSaveReportPdf() {
+      syncReportPreview();
+      const s = collectCurrentReportFormState();
+      const prevTitle = document.title;
+      const safeTitle = (s.title || '활동결과보고서').replace(/[\/:*?"<>|]/g, '_');
+      document.title = `${s.date || new Date().toISOString().slice(0, 10)}_${safeTitle}`;
+      document.body.classList.add('printing-report');
+      const cleanup = () => {
+        document.body.classList.remove('printing-report');
+        document.title = prevTitle;
+      };
+      window.addEventListener('afterprint', cleanup, { once: true });
+      window.print();
+      setTimeout(cleanup, 1500);
+    }
+
+    function getReportDocBox() {
+      try {
+        const raw = localStorage.getItem(REPORT_DOCBOX_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function setReportDocBox(arr) {
+      localStorage.setItem(REPORT_DOCBOX_KEY, JSON.stringify(arr));
+      updateReportBoxCount();
+    }
+
+    function updateReportBoxCount() {
+      const el = document.getElementById('report-box-count');
+      if (el) el.textContent = String(getReportDocBox().length);
+    }
+
+    function saveCurrentReportToBox() {
+      const s = collectCurrentReportFormState();
+      if (!s.title && !s.agenda && !s.result) {
+        showToast('제목 또는 본문 내용을 입력한 뒤 문서함에 저장해 주세요.', 'info');
+        return;
+      }
+      const box = getReportDocBox();
+      box.unshift({
+        boxId: 'BOX-' + Date.now(),
+        savedAt: new Date().toLocaleString('ko-KR'),
+        ...s
+      });
+      setReportDocBox(box);
+      showToast('보고서 문서함에 저장되었습니다.', 'success');
+    }
+
+    function openReportBoxModal() {
+      renderReportBoxList();
+      document.getElementById('report-box-modal')?.classList.remove('hidden');
+    }
+
+    function closeReportBoxModal() {
+      document.getElementById('report-box-modal')?.classList.add('hidden');
+    }
+
+    function renderReportBoxList() {
+      const listEl = document.getElementById('report-box-list');
+      if (!listEl) return;
+      const box = getReportDocBox();
+      if (box.length === 0) {
+        listEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">문서함에 저장된 보고서가 없습니다.</div>`;
+        return;
+      }
+      listEl.innerHTML = box.map((item, idx) => `
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(item.title || '(제목 없음)')}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(item.subtype || '')} · ${escapeHtml(item.date || '')} · 저장: ${escapeHtml(item.savedAt || '')}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="loadReportFromBox(${idx})" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-600 text-white">불러오기</button>
+            <button type="button" onclick="deleteReportFromBox(${idx})" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-rose-50 text-rose-700 border border-rose-200">삭제</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadReportFromBox(idx) {
+      const box = getReportDocBox();
+      const d = box[idx];
+      if (!d) return;
+      selectCategory(d.category || 'internal');
+      document.getElementById('report-subtype').value = d.subtype || '';
+      document.getElementById('report-title').value = d.title || '';
+      document.getElementById('report-date').value = d.date || '';
+      document.getElementById('report-time').value = d.time || '';
+      document.getElementById('report-location').value = d.location || '';
+      document.getElementById('report-author').value = d.author || '';
+      document.getElementById('report-attendees').value = d.attendees || '';
+      document.getElementById('report-agenda').value = d.agenda || '';
+      document.getElementById('report-result').value = d.result || '';
+      document.getElementById('report-followup').value = d.followup || '';
+      document.getElementById('report-status').value = d.status || '완료';
+      document.getElementById('report-tags').value = d.tags || '';
+      syncReportPreview();
+      closeReportBoxModal();
+      showToast('문서함에서 보고서를 불러왔습니다.', 'success');
+    }
+
+    function deleteReportFromBox(idx) {
+      const box = getReportDocBox();
+      box.splice(idx, 1);
+      setReportDocBox(box);
+      renderReportBoxList();
+    }
+
+    function exportReportBoxBackup() {
+      const blob = new Blob([JSON.stringify(getReportDocBox(), null, 2)], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `대충본부_보고서문서함_백업_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    function importReportBoxBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported)) throw new Error('invalid');
+          const merged = [...imported, ...getReportDocBox()];
+          setReportDocBox(merged);
+          renderReportBoxList();
+          showToast(`${imported.length}건의 보고서 문서함 백업을 복원했습니다.`, 'success');
+        } catch (err) {
+          showToast('올바른 보고서 문서함 백업(.json) 파일이 아닙니다.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function rptHwpxCrc32(bytes) {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) {
+        c ^= bytes[i];
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      }
+      return (c ^ 0xffffffff) >>> 0;
+    }
+
+    function rptHwpxBuildZip(entries) {
+      const enc = new TextEncoder();
+      const parts = [];
+      const central = [];
+      let offset = 0;
+
+      entries.forEach(ent => {
+        const nameBytes = enc.encode(ent.name);
+        const dataBytes = typeof ent.data === 'string' ? enc.encode(ent.data) : ent.data;
+        const crc = rptHwpxCrc32(dataBytes);
+
+        const lf = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lf.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lf.set(nameBytes, 30);
+        parts.push(lf, dataBytes);
+
+        const cd = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(cd.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        cd.set(nameBytes, 46);
+        central.push(cd);
+
+        offset += lf.length + dataBytes.length;
+      });
+
+      const cdSize = central.reduce((s, b) => s + b.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+
+      return new Blob([...parts, ...central, eocd], { type: 'application/hwp+zip' });
+    }
+
+    function rptHwpxEsc(v) {
+      return String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function downloadReportHwpxFile() {
+      const s = collectCurrentReportFormState();
+      const isNeg = s.category === 'negotiation';
+      const banner = isNeg ? '노 사 협 의 결 과 보 고 서' : '활 동 결 과 보 고 서';
+      const lines = [
+        banner,
+        `작성일 : ${s.date || new Date().toISOString().slice(0, 10)}   |   결재 : [작성자] / [사무국장] / [본부장]`,
+        '============================================================',
+        `■ 활동 구분 : ${isNeg ? '사측협의' : '본부 자체 행사·회의'}`,
+        `■ 세부 유형 : ${s.subtype || '-'}`,
+        `■ 제     목 : ${s.title || '-'}`,
+        `■ 일     시 : ${[s.date, s.time].filter(Boolean).join(' ') || '-'}`,
+        `■ 장     소 : ${s.location || '-'}`,
+        `■ 작 성 자 : ${s.author || '-'}`,
+        `■ 참석 대상 : ${s.attendees || '-'}`,
+        `■ 이행 상태 : ${s.status || '완료'}`,
+        '------------------------------------------------------------',
+        isNeg ? '1. 협의 안건 및 쟁점 사항' : '1. 주요 안건 및 논의 사항',
+        ...(s.agenda || '-').split(/\r?\n/),
+        '',
+        isNeg ? '2. 협의 결과 및 합의/입장 사항' : '2. 결과 및 의결 사항',
+        ...(s.result || '-').split(/\r?\n/),
+        '',
+        '3. 후속조치 및 향후 계획',
+        ...(s.followup || '-').split(/\r?\n/),
+        '',
+        `핵심 키워드 : ${s.tags || '-'}`,
+        '============================================================',
+        '국민건강보험노동조합 대전충남본부'
+      ];
+
+      const paragraphsXml = lines.map(txt =>
+        `<hp:p paraPrIDRef="0" styleIDRef="0"><hp:run charPrIDRef="0"><hp:t>${rptHwpxEsc(txt)}</hp:t></hp:run></hp:p>`
+      ).join('');
+
+      const sectionXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<hs:sec xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph" xmlns:hs="http://www.hancom.co.kr/hwpml/2011/section">
+  ${paragraphsXml}
+</hs:sec>`;
+
+      const headerXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<hh:head xmlns:hh="http://www.hancom.co.kr/hwpml/2011/head" version="1.4" secCnt="1">
+  <hh:beginNum page="1" footnote="1" endnote="1" pic="1" tbl="1" equation="1"/>
+  <hh:refList>
+    <hh:fontfaces itemCnt="1"><hh:fontface lang="HANGUL" fontCnt="1"><hh:font id="0" face="함초롬바탕" type="TTF"/></hh:fontface></hh:fontfaces>
+    <hh:charProperties itemCnt="1"><hh:charPr id="0" height="1100" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="0"/></hh:charProperties>
+    <hh:paraProperties itemCnt="1"><hh:paraPr id="0" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" checked="0"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hh:paraPr></hh:paraProperties>
+    <hh:styles itemCnt="1"><hh:style id="0" type="PARA" name="바탕글" engName="Normal" paraPrIDRef="0" charPrIDRef="0" nextStyleIDRef="0"/></hh:styles>
+  </hh:refList>
+</hh:head>`;
+
+      const contentHpf = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<opf:package xmlns:opf="http://www.idpf.org/2007/opf/" version="" unique-identifier="" id="">
+  <opf:metadata><opf:title>${rptHwpxEsc(s.title || '활동결과보고서')}</opf:title><opf:language>ko</opf:language></opf:metadata>
+  <opf:manifest>
+    <opf:item id="header" href="Contents/header.xml" media-type="application/xml"/>
+    <opf:item id="section0" href="Contents/section0.xml" media-type="application/xml"/>
+  </opf:manifest>
+  <opf:spine><opf:itemref idref="header" linear="yes"/><opf:itemref idref="section0" linear="yes"/></opf:spine>
+</opf:package>`;
+
+      const containerXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ocf:container xmlns:ocf="urn:oasis:names:tc:opendocument:xmlns:container" version="1.0">
+  <ocf:rootfiles><ocf:rootfile full-path="Contents/content.hpf" media-type="application/hwpml-package+xml"/></ocf:rootfiles>
+</ocf:container>`;
+
+      const versionXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><hv:HCFVersion xmlns:hv="http://www.hancom.co.kr/hwpml/2011/version" targetApplication="WORDPROCESSOR" major="5" minor="1" micro="0" buildNumber="0" os="1" xmlVersion="1.4" application="Hancom Office Hangul" appVersion="11.0.0.0"/>`;
+
+      const blob = rptHwpxBuildZip([
+        { name: 'mimetype', data: 'application/hwp+zip' },
+        { name: 'version.xml', data: versionXml },
+        { name: 'META-INF/container.xml', data: containerXml },
+        { name: 'Contents/content.hpf', data: contentHpf },
+        { name: 'Contents/header.xml', data: headerXml },
+        { name: 'Contents/section0.xml', data: sectionXml }
+      ]);
+
+      const safeTitle = (s.title || '활동결과보고서').replace(/[\/:*?"<>|]/g, '_');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${s.date || new Date().toISOString().slice(0, 10)}_${safeTitle}.hwpx`;
+      a.click();
+      showToast('HWPX 파일이 저장되었습니다.', 'success');
+    }
+
     function renderAll() {
       updateNetworkModeBadge();
       renderStats();
@@ -2973,6 +4150,7 @@ ${r.followup}`
       renderQnas();
       renderSchedules();
       renderNotifications();
+      syncReportPreview();
       refreshIconsSafe();
     }
   </script>
