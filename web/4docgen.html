@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026-001(2026.12.13.)_공문서</title>
+  <title>대충본부 문서작성</title>
   <style>
     /* ==========================================================================
        1. 기본 디자인 토큰 및 전체 Noto Sans KR 통일 (100% 오프라인/망분리 호환)
@@ -3252,9 +3252,10 @@
       document.getElementById('pv-fax').textContent = s.fax || '044-862-9471';
       document.getElementById('pv-public').textContent = s.publicStatus || '공개';
 
-      updateRecommendedDocumentTitle(s);
       syncDocToNoticeBridge();
     }
+
+    const FIXED_PAGE_TITLE = '대충본부 문서작성';
 
     function getRecommendedFileBaseName(s) {
       const year = String(s.docYear || '2026').trim();
@@ -3270,8 +3271,16 @@
     }
 
     function updateRecommendedDocumentTitle(s) {
-      document.title = getRecommendedFileBaseName(s);
+      document.title = FIXED_PAGE_TITLE;
     }
+
+    window.addEventListener('beforeprint', () => {
+      document.title = getRecommendedFileBaseName(APP_DATA.current);
+    });
+
+    window.addEventListener('afterprint', () => {
+      document.title = FIXED_PAGE_TITLE;
+    });
 
     /* ==========================================================================
        11. 시행번호 자동 증가 / 인쇄 / 단일 HTML 내보내기 / 텍스트 복사
@@ -3289,8 +3298,11 @@
     }
 
     function printOrSavePdf() {
-      updateRecommendedDocumentTitle(APP_DATA.current);
+      document.title = getRecommendedFileBaseName(APP_DATA.current);
       window.print();
+      setTimeout(() => {
+        document.title = FIXED_PAGE_TITLE;
+      }, 300);
       if (APP_DATA.current.autoIncrement) {
         setTimeout(() => {
           incrementDocSeq(true);
