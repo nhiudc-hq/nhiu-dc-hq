@@ -340,6 +340,96 @@
       .lg\:flex { display: flex !important; }
       .lg\:hidden { display: none !important; }
     }
+
+    /* 우측 상단 알림 드롭다운: 폭 확대·반응형 비율·오프라인 폴백 보정 */
+    .relative { position: relative; }
+    .divide-y > * + * { border-top: 1px solid #f1f5f9; }
+    .bg-amber-50 { background-color: #fffbeb; }
+    .bg-rose-500 { background-color: #f43f5e; }
+    .text-blue-600 { color: #2563eb; }
+    .w-1\.5 { width: 0.375rem; }
+    .h-1\.5 { height: 0.375rem; }
+    .min-w-0 { min-width: 0; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .cursor-pointer { cursor: pointer; }
+    .break-keep { word-break: keep-all; }
+
+    #notif-dropdown {
+      position: fixed;
+      left: 0.75rem;
+      right: 0.75rem;
+      top: 3.75rem;
+      width: auto;
+      max-width: none;
+      max-height: min(68vh, 22.5rem);
+      box-shadow: 0 20px 38px -10px rgba(15, 23, 42, 0.30), 0 4px 12px -2px rgba(15, 23, 42, 0.14);
+    }
+    #notif-dropdown:not(.hidden) {
+      display: flex;
+      flex-direction: column;
+    }
+    #notif-dropdown-header button {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      font-family: inherit;
+      color: #cbd5e1;
+      font-size: 11px;
+      text-decoration: underline;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    #notif-dropdown-header button:hover {
+      color: #ffffff;
+    }
+    #notif-dropdown #notif-list {
+      max-height: 18rem;
+      overflow-y: auto;
+      flex: 1 1 auto;
+    }
+    #notif-list .notif-item {
+      display: block;
+      width: 100%;
+      border: 0;
+      padding: 0.75rem 1rem;
+      background-color: #ffffff;
+      color: #1e293b;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    #notif-list .notif-item.notif-unread {
+      background-color: #fffbeb;
+    }
+    #notif-list .notif-item:hover {
+      background-color: #f1f5f9;
+    }
+    #notif-list .notif-item.notif-unread:hover {
+      background-color: #fef3c7;
+    }
+    #notif-list .notif-item:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: -2px;
+    }
+    @media (min-width: 640px) {
+      #notif-dropdown {
+        left: auto;
+        right: 1rem;
+        width: min(28rem, calc(100vw - 2rem));
+        max-width: 28rem;
+      }
+    }
+    @media (min-width: 1024px) {
+      #notif-dropdown {
+        position: absolute;
+        left: auto;
+        right: 0;
+        top: calc(100% + 0.5rem);
+        width: 28rem;
+        max-width: calc(100vw - 2rem);
+      }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col pb-20 lg:pb-0">
@@ -386,8 +476,9 @@
           <span id="queue-count-badge" class="hidden px-1.5 py-0.2 text-[10px] font-extrabold rounded-full bg-amber-500 text-slate-950">0</span>
         </button>
 
-        <div class="relative">
-          <button type="button" onclick="toggleNotifDropdown()"
+        <div id="notif-wrapper" class="relative">
+          <button type="button" id="notif-toggle-btn" onclick="toggleNotifDropdown(event)"
+            aria-haspopup="true" aria-expanded="false" aria-controls="notif-dropdown"
             class="relative inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 rounded-xl transition whitespace-nowrap text-center">
             <i data-lucide="bell" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-400 shrink-0"></i>
             <span>알림</span>
@@ -397,18 +488,19 @@
             </span>
           </button>
 
-          <div id="notif-dropdown"
-            class="hidden fixed sm:absolute inset-x-3 sm:inset-x-auto sm:right-0 top-14 sm:top-auto sm:mt-2 bg-white text-slate-800 rounded-2xl border border-slate-200 z-50 overflow-hidden" style="max-width:24rem;width:100%;">
-            <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
-              <span class="text-xs font-bold flex items-center gap-1.5">
-                <i data-lucide="bell-ring" class="w-4 h-4 text-amber-400"></i>
-                시스템 알림함
+          <div id="notif-dropdown" role="region" aria-label="시스템 알림함"
+            class="hidden bg-white text-slate-800 rounded-2xl border border-slate-200 z-50 overflow-hidden">
+            <div id="notif-dropdown-header" class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-3 shrink-0">
+              <span class="text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                <i data-lucide="bell-ring" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                <span>시스템 알림함</span>
               </span>
-              <button type="button" onclick="markAllNotifsRead()" class="text-[11px] text-slate-300 hover:text-white underline">
+              <button type="button" onclick="markAllNotifsRead(event)"
+                class="text-[11px] text-slate-300 hover:text-white underline whitespace-nowrap shrink-0">
                 모두 읽음
               </button>
             </div>
-            <div id="notif-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100"></div>
+            <div id="notif-list" class="overflow-y-auto divide-y divide-slate-100"></div>
           </div>
         </div>
 
@@ -3629,16 +3721,111 @@ ${r.followup}`
     }
 
     /* ==================== 알림함 및 내보내기 ==================== */
-    function toggleNotifDropdown() {
-      const dd = document.getElementById('notif-dropdown');
-      if (dd) dd.classList.toggle('hidden');
-      renderNotifications();
+    const VALID_NOTIF_MENUS = ['report', 'debate', 'suggestion', 'qna', 'schedule'];
+
+    function resolveNotifTargetMenu(n) {
+      if (!n) return null;
+      if (n.targetMenu && VALID_NOTIF_MENUS.includes(n.targetMenu)) {
+        return n.targetMenu;
+      }
+      const label = String(n.menuLabel || '');
+      if (label.includes('활동보고') || label.includes('커뮤니티')) return 'report';
+      if (label.includes('토론')) return 'debate';
+      if (label.includes('건의')) return 'suggestion';
+      if (label.includes('Q&A') || label.includes('질문')) return 'qna';
+      if (label.includes('일정') || label.includes('캘린더')) return 'schedule';
+      return null;
     }
 
-    function markAllNotifsRead() {
+    function positionNotifDropdown() {
+      const dd = document.getElementById('notif-dropdown');
+      const btn = document.getElementById('notif-toggle-btn');
+      if (!dd || dd.classList.contains('hidden')) return;
+      if (window.innerWidth < 1024 && btn) {
+        const rect = btn.getBoundingClientRect();
+        const topPx = Math.max(12, Math.round(rect.bottom + 8));
+        const maxHPx = Math.max(180, Math.min(360, Math.round(window.innerHeight - topPx - 12)));
+        dd.style.top = `${topPx}px`;
+        dd.style.maxHeight = `${maxHPx}px`;
+      } else {
+        dd.style.top = '';
+        dd.style.maxHeight = '';
+      }
+    }
+
+    function closeNotifDropdown() {
+      const dd = document.getElementById('notif-dropdown');
+      const btn = document.getElementById('notif-toggle-btn');
+      if (dd) {
+        dd.classList.add('hidden');
+        dd.style.top = '';
+        dd.style.maxHeight = '';
+      }
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    function toggleNotifDropdown(event) {
+      if (event) event.stopPropagation();
+      const dd = document.getElementById('notif-dropdown');
+      const btn = document.getElementById('notif-toggle-btn');
+      if (!dd) return;
+      const isClosed = dd.classList.toggle('hidden');
+      if (btn) btn.setAttribute('aria-expanded', String(!isClosed));
+      if (!isClosed) {
+        renderNotifications();
+        positionNotifDropdown();
+        refreshIconsSafe();
+      } else {
+        dd.style.top = '';
+        dd.style.maxHeight = '';
+      }
+    }
+
+    function handleNotificationClick(notifId) {
+      const target = notifications.find(n => String(n.id) === String(notifId));
+      if (!target) return;
+
+      const uid = getClientUid();
+      target.readBy = Array.isArray(target.readBy) ? target.readBy : [];
+      if (!target.readBy.includes(uid)) {
+        target.readBy.push(uid);
+        saveCommunityState(false);
+      }
+
+      const menuKey = resolveNotifTargetMenu(target);
+      closeNotifDropdown();
+      renderNotifications();
+
+      if (menuKey) {
+        switchMainMenu(menuKey);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    document.addEventListener('click', (event) => {
+      const dd = document.getElementById('notif-dropdown');
+      if (!dd || dd.classList.contains('hidden')) return;
+      const wrapper = document.getElementById('notif-wrapper');
+      if (wrapper && !wrapper.contains(event.target)) {
+        closeNotifDropdown();
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeNotifDropdown();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      positionNotifDropdown();
+    });
+
+    function markAllNotifsRead(event) {
+      if (event) event.stopPropagation();
       const uid = getClientUid();
       notifications.forEach(n => {
-        n.readBy = n.readBy || [];
+        n.readBy = Array.isArray(n.readBy) ? n.readBy : [];
         if (!n.readBy.includes(uid)) n.readBy.push(uid);
       });
       saveCommunityState(false);
@@ -3656,18 +3843,34 @@ ${r.followup}`
       const listEl = document.getElementById('notif-list');
       if (!listEl) return;
       if (notifications.length === 0) {
-        listEl.innerHTML = `<div class="p-4 text-xs text-slate-500 text-center">알림이 없습니다.</div>`;
+        listEl.innerHTML = `<div class="p-6 text-xs text-slate-500 text-center">알림이 없습니다.</div>`;
         return;
       }
-      listEl.innerHTML = notifications.slice(0, 20).map(n => `
-        <div class="p-3 text-xs space-y-0.5 ${(n.readBy || []).includes(uid) ? 'bg-white' : 'bg-amber-50'}">
-          <div class="flex items-center justify-between text-[11px] text-slate-400">
-            <strong class="text-slate-700">${escapeHtml(n.menuLabel)}</strong>
-            <span>${escapeHtml(n.createdAt || '')}</span>
-          </div>
-          <p class="text-slate-800">${escapeHtml(n.message)}</p>
-        </div>
-      `).join('');
+      listEl.innerHTML = notifications.slice(0, 20).map(n => {
+        const isUnread = !(n.readBy || []).includes(uid);
+        const menuKey = resolveNotifTargetMenu(n);
+        const hintHtml = menuKey
+          ? `<span class="text-[11px] font-semibold text-blue-600 whitespace-nowrap shrink-0">이동 →</span>`
+          : `<span class="text-[11px] text-slate-400 whitespace-nowrap shrink-0">확인</span>`;
+        return `
+          <button type="button"
+            data-notif-id="${escapeHtml(n.id)}"
+            onclick="handleNotificationClick(this.dataset.notifId)"
+            class="notif-item ${isUnread ? 'notif-unread bg-amber-50' : 'bg-white'} px-4 py-3 text-xs space-y-1.5 cursor-pointer">
+            <div class="flex items-center justify-between gap-3 text-[11px] text-slate-400">
+              <span class="flex items-center gap-1.5 min-w-0">
+                ${isUnread ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" aria-hidden="true"></span>' : ''}
+                <strong class="text-slate-700 font-bold whitespace-nowrap shrink-0">${escapeHtml(n.menuLabel)}</strong>
+              </span>
+              <span class="flex items-center gap-2 shrink-0">
+                <span class="whitespace-nowrap shrink-0 tabular-nums">${escapeHtml(n.createdAt || '')}</span>
+                ${hintHtml}
+              </span>
+            </div>
+            <p class="text-[13px] leading-relaxed text-slate-800 break-keep" style="word-break:keep-all;overflow-wrap:anywhere;">${escapeHtml(n.message)}</p>
+          </button>
+        `;
+      }).join('');
     }
 
     function exportToCSV() {
