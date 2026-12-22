@@ -1456,10 +1456,43 @@
   function formatBranchName(name) {
     let s = String(name || '').trim();
     if (!s) return '';
-    if (s === '지역본부' || s === '지역본부지부') return '대전지역본부';
+    if (
+      s === '지역본부' ||
+      s === '지역본부지부' ||
+      s === '대전지역본부지부' ||
+      s === '대전충남지역본부' ||
+      s === '대전충남지역본부지부'
+    ) {
+      return '대전지역본부지부';
+    }
+    if (s === '대전지역본부') {
+      return '대전지역본부';
+    }
     s = s.replace(/지부$/, '').trim();
-    if (s === '지역본부') return '대전지역본부';
+    if (s === '지역본부' || s === '대전충남지역본부') {
+      return '대전지역본부지부';
+    }
     return s;
+  }
+
+
+  function formatQrAffiliation(branchOrAffiliation) {
+    const raw = String(branchOrAffiliation || '').trim();
+    if (!raw) return '';
+    if (
+      raw === '대전지역본부' ||
+      raw === '지역본부' ||
+      raw === '지역본부지부' ||
+      raw === '대전지역본부지부' ||
+      raw === '대전충남지역본부' ||
+      raw === '대전충남지역본부지부'
+    ) {
+      return '대전지역본부지부';
+    }
+    if (raw === '대충본부' || raw === '대전충남본부') {
+      return raw;
+    }
+    return raw.endsWith('지부') ? raw : `${raw}지부`;
   }
 
   function getNormalizedBranchList(serverBranches) {
@@ -1467,7 +1500,10 @@
       ...DEFAULT_AFFILIATIONS,
       ...(Array.isArray(serverBranches) ? serverBranches : [])
     ]
-      .map(formatBranchName)
+      .map(b => {
+        const nb = formatBranchName(b);
+        return nb === '대전지역본부지부' ? '대전지역본부' : nb;
+      })
       .filter(Boolean);
     return Array.from(new Set(merged)).sort((a, b) => a.localeCompare(b, 'ko-KR'));
   }
@@ -1584,7 +1620,7 @@
     }
 
     const noteStr = String(r.feeNote || '').trim();
-    const isManualOverride = noteStr.startsWith('수동');
+    const isManualOverride = noteStr.startsWith('수동') && !/^수동(?:입력|여비)?\s*\(편도\s*[\d.]+km/.test(noteStr);
     const bracket = calculateBracketFee(oneWayKm);
     const appliedFee = isManualOverride
       ? Number(r.appliedFee || 0)
@@ -1888,6 +1924,7 @@
   let cameraDevicesLoaded = false;
   let lastScannedCode = '';
   let lastScannedTime = 0;
+  let isScanSubmitting = false;
 
   function setLoading(flag) {
     document.getElementById('loading').style.display = flag ? 'flex' : 'none';
@@ -2184,7 +2221,20 @@
   }
 
   function processScannedQrCode(code) {
+    if (isScanSubmitting) {
+      showScanFeedback(false, '⏳ 이전 QR 출석 처리를 진행 중입니다. 잠시 후 다시 스캔해 주세요.');
+      return;
+    }
+    isScanSubmitting = true;
     let resolvedCode = code;
+    if (code.startsWith('{')) {
+      try {
+        const parsed = JSON.parse(code);
+        if (parsed && parsed.memberId) {
+          resolvedCode = String(parsed.memberId).trim();
+        }
+      } catch (e) {}
+    }
     if (/^\d{1,6}$/.test(code) && Array.isArray(STATE.members)) {
       const targetEmp = formatEmpId(code);
       const matches = STATE.members.filter(m => formatEmpId(m.empId) === targetEmp);
@@ -2197,6 +2247,7 @@
       attendType: 'QR출석',
       scanCode: resolvedCode
     }], data => {
+      isScanSubmitting = false;
       renderAll(data);
       const latest = data.attendance[data.attendance.length - 1];
       if (latest) {
@@ -2209,6 +2260,7 @@
         showScanFeedback(true, `✅ [${code}] 출석 확인 완료!`);
       }
     }, err => {
+      isScanSubmitting = false;
       setLoading(false);
       const msg = err && err.message ? err.message : String(err);
       showScanFeedback(false, `⚠️ ${msg}`);
@@ -2360,7 +2412,7 @@
           ${displayPos ? `<span class="qr-pos">${displayPos}</span>` : ''}
           <span class="qr-name">${m.name}</span>
         </div>
-        <div class="qr-meta">${m.branch} · ${formatEmpId(m.empId)}</div>
+        <div class="qr-meta">${formatQrAffiliation(m.branch)} · ${formatEmpId(m.empId)}</div>
         <div style="font-size:0.74rem; color:#94a3b8;">${m.memberId}</div>
         <div class="qr-actions">
           <button class="btn btn-dark btn-sm" onclick="downloadQrImage('${m.memberId}')">이미지 저장</button>
@@ -2374,7 +2426,12 @@
       const box = document.getElementById(`qr-${m.memberId}`);
       if (box) {
         box.innerHTML = '';
-        new QRCode(box, { text: m.memberId, width: 240, height: 240 });
+        new QRCode(box, {
+          text: String(m.memberId || '').trim(),
+          width: 240,
+          height: 240,
+          correctLevel: QRCode.CorrectLevel.L
+        });
       }
     });
   }
@@ -2456,7 +2513,7 @@
     ctx.textAlign = 'center';
     ctx.fillStyle = '#334155';
     ctx.font = 'bold 22px "Noto Sans KR"';
-    ctx.fillText(`${m.branch || ''} · 사번 ${formatEmpId(m.empId)}`, W / 2, 448);
+    ctx.fillText(`${formatQrAffiliation(m.branch) || ''} · 사번 ${formatEmpId(m.empId)}`, W / 2, 448);
 
     ctx.fillStyle = '#64748b';
     ctx.font = '600 18px "Noto Sans KR"';
@@ -3165,7 +3222,7 @@
     onMemberCategoryChange(m.position || '');
     document.getElementById('mem-empId').value = formatEmpId(m.empId);
     const branchSel = document.getElementById('mem-branch');
-    const normalizedBranch = formatBranchName(m.branch);
+    const normalizedBranch = (String(m.branch || '').trim() === '대전지역본부지부') ? '대전지역본부' : formatBranchName(m.branch);
     if (normalizedBranch && !Array.from(branchSel.options).some(opt => opt.value === normalizedBranch)) {
       const extraOpt = document.createElement('option');
       extraOpt.value = normalizedBranch;
@@ -3267,6 +3324,10 @@
       }
     }
 
+    const proxyOneWayKmRaw = (document.getElementById('proxy-oneway-km') || {}).value;
+    const proxyOneWayKm = (proxyOneWayKmRaw !== undefined && String(proxyOneWayKmRaw).trim() !== '' && !isNaN(Number(proxyOneWayKmRaw)))
+      ? Number(proxyOneWayKmRaw)
+      : '';
     const payload = {
       meetingId: STATE.activeMeeting && STATE.activeMeeting.meetingId,
       attendType: attendType,
@@ -3275,6 +3336,7 @@
       name: name,
       originalMember: originalMember,
       reason: reason || (attendType === '참관인' ? '참관인 참석' : ''),
+      oneWayKm: proxyOneWayKm,
       manualFee: manualFeeVal !== '' ? Number(manualFeeVal) : null
     };
 
@@ -3305,7 +3367,9 @@
     const eff = getEffectiveAttendanceDisplay(rec);
     document.getElementById('override-info').textContent =
       `${rec.name} (${rec.branch} → ${rec.hostBranch}) | 현재 적용 여비: ${eff.appliedFee.toLocaleString()}원`;
-    document.getElementById('override-fee').value = rec.feeNote.startsWith('수동') ? rec.appliedFee : '';
+    const recNoteStr = String(rec.feeNote || '').trim();
+    const isRecManual = recNoteStr.startsWith('수동') && !/^수동(?:입력|여비)?\s*\(편도\s*[\d.]+km/.test(recNoteStr);
+    document.getElementById('override-fee').value = isRecManual ? rec.appliedFee : '';
     document.getElementById('override-reason').value = extractExceptionReasonOnly(rec);
     document.getElementById('override-modal').style.display = 'flex';
   }
@@ -3727,10 +3791,15 @@
             if (r.attendType !== '대리참석') return false;
             if (r.memberId && mem.memberId && r.memberId === mem.memberId) return true;
             const origName = String(r.originalMember || '').trim();
-            if (!origName || origName !== normName) return false;
             const rBranch = formatBranchName(r.branch);
-            if (rBranch && rBranch === normBranch) return true;
-            return (nameCountInMeeting[normName] || 0) === 1;
+            if (origName && origName === normName) {
+              if (rBranch && rBranch === normBranch) return true;
+              return (nameCountInMeeting[normName] || 0) === 1;
+            }
+            if (!origName && rBranch && rBranch === normBranch && mem.category === '지부장') {
+              return true;
+            }
+            return false;
           });
 
           if (proxyMatch) {
