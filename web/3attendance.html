@@ -973,7 +973,7 @@
               <th class="text-center">출석시각</th>
               <th class="text-right" id="attendance-distance-th">편도이동거리(km)</th>
               <th class="text-right">지급여비(원)</th>
-              <th>예외사유</th>
+              <th>비고</th>
               <th class="text-center">관리</th>
             </tr>
           </thead>
@@ -1354,7 +1354,7 @@
       <input type="number" id="override-fee" placeholder="예: 0 또는 25000" />
     </div>
     <div class="modal-box">
-      <label style="font-size:0.84rem; font-weight:700; display:block; margin-bottom:4px;">예외 사유</label>
+      <label style="font-size:0.84rem; font-weight:700; display:block; margin-bottom:4px;">비고</label>
       <input type="text" id="override-reason" placeholder="예: 자택출발, 관내정액, 동승" />
     </div>
     <div class="modal-footer">
@@ -1793,6 +1793,9 @@
     if (!t) return true;
     if (/^(편도|왕복)\s*[\d.,]+\s*km/i.test(t)) return true;
     if (/^(20km\s*미만|20~40km|40~60km|60~80km|80~100km|100km\s*초과)/i.test(t)) return true;
+    if (/^동일지부(?:\s*\([^)]*\))?$/i.test(t)) return true;
+    if (/^자동(?:\s*\([^)]*\))?$/i.test(t)) return true;
+    if (/1\.3\s*[×x*]\s*180원/i.test(t)) return true;
     if (/^(관내\s*0원|동일청사|자동계산|수동조정|수동여비|수동입력|수동|예외|예외사유|예외적용|예외\s*\(수동\)|수동\s*\(예외\))$/i.test(t)) return true;
     if (/^[\d.,]+\s*(km|원)$/i.test(t)) return true;
     if (/^\d+$/.test(t)) return true;
@@ -2141,7 +2144,7 @@
       const latest = (data && Array.isArray(data.attendance)) ? data.attendance[data.attendance.length - 1] : null;
       if (latest) {
         const eff = getEffectiveAttendanceDisplay(latest);
-        showScanFeedback(true, `✅ [${latest.name} / ${latest.branch}] 출석 확인 완료! (${eff.distanceLabel} ${eff.distanceKm.toFixed(2)}km · 적용여비 ${eff.appliedFee.toLocaleString()}원)`);
+        showScanFeedback(true, `✅ [${latest.name} / ${latest.branch}] 출석 확인 완료! (${eff.distanceLabel} ${eff.distanceKm.toFixed(1)}km · 적용여비 ${eff.appliedFee.toLocaleString()}원)`);
       } else {
         showScanFeedback(true, `✅ [${code}] 출석 확인 완료!`);
       }
@@ -2400,7 +2403,7 @@
         <td class="text-center">${r.name || ''}${r.originalMember ? ` <span style="color:var(--muted);font-size:0.8rem;">(원:${r.originalMember})</span>` : ''}</td>
         <td class="text-center">${r.hasVote ? 'O' : 'X'}</td>
         <td class="text-center">${formatTimeOnlyHHMM(r.checkedAt)}</td>
-        <td class="text-right">${eff.distanceKm.toFixed(2)} km</td>
+        <td class="text-right">${eff.distanceKm.toFixed(1)} km</td>
         <td class="text-right"><strong>${eff.appliedFee.toLocaleString()}원</strong></td>
         <td>${exceptionText}</td>
         <td class="text-center">
@@ -2410,7 +2413,7 @@
       </tr>`;
     }).join('');
     if (tfoot) {
-      tfoot.innerHTML = `<tr><td colspan="7" class="text-center">합 계 (출석 ${list.length}명)</td><td class="text-right">${totalKm.toFixed(2)} km</td><td class="text-right">${totalFee.toLocaleString()}원</td><td colspan="2"></td></tr>`;
+      tfoot.innerHTML = `<tr><td colspan="7" class="text-center">합 계 (출석 ${list.length}명)</td><td class="text-right">${totalKm.toFixed(1)} km</td><td class="text-right">${totalFee.toLocaleString()}원</td><td colspan="2"></td></tr>`;
     }
   }
 
@@ -2455,11 +2458,11 @@
     const meetingPlaceOnly = String(m.meetingPlace || `${m.hostBranch || ''} 회의실`).trim();
     const rowsHtml = STATE.attendance.map((r, i) => {
       const eff = getEffectiveAttendanceDisplay(r);
-      return `<tr><td>${i + 1}</td><td>${r.attendType}</td><td>${r.branch}</td><td>${r.position || '-'}</td><td>${r.name}${r.originalMember ? ` (원:${r.originalMember})` : ''}</td><td>${r.hasVote ? 'O' : 'X'}</td><td>${formatTimeOnlyHHMM(r.checkedAt)}</td><td style="text-align:right;">${eff.distanceKm.toFixed(2)}km</td><td style="text-align:right;">${eff.appliedFee.toLocaleString()}원</td><td>${extractExceptionReasonOnly(r)}</td></tr>`;
+      return `<tr><td>${i + 1}</td><td>${r.attendType}</td><td>${r.branch}</td><td>${r.position || '-'}</td><td>${r.name}${r.originalMember ? ` (원:${r.originalMember})` : ''}</td><td>${r.hasVote ? 'O' : 'X'}</td><td>${formatTimeOnlyHHMM(r.checkedAt)}</td><td style="text-align:right;">${eff.distanceKm.toFixed(1)}km</td><td style="text-align:right;">${eff.appliedFee.toLocaleString()}원</td><td>${extractExceptionReasonOnly(r)}</td></tr>`;
     }).join('') || '<tr><td colspan="10">출석 기록 없음</td></tr>';
     const w = window.open('', '_blank');
     if (!w) { alert('팝업이 차단되었습니다. 팝업 허용 후 다시 시도해 주세요.'); return; }
-    w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>전자서명부</title><style>@page{size:A4 portrait;margin:30mm 12mm 14mm 12mm;}*{box-sizing:border-box;font-family:'Noto Sans KR';}body{margin:0;padding:16px;background:#e2e8f0;color:#111;font-size:12px;}.a4-page{width:210mm;min-height:297mm;margin:0 auto;padding:30mm 12mm 14mm 12mm;background:#fff;}.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;}h1{font-size:19px;margin:0;}.sign-box{border-collapse:collapse;text-align:center;font-size:11px;}.sign-box th,.sign-box td{border:1px solid #334155;padding:4px 6px;width:76px;}.sign-box td{height:60px;}.table-meta-row{display:flex;justify-content:space-between;margin:8px 0 6px;font-size:11.5px;font-weight:bold;}table.main{width:100%;border-collapse:collapse;font-size:10px;}table.main th,table.main td{border:1px solid #94a3b8;padding:5px 4px;text-align:center;}table.main th{background:#f1f5f9;}table.main tfoot td{background:#f8fafc;font-weight:bold;}@media print{.no-print{display:none!important;}body{background:#fff!important;padding:0!important;}}</style></head><body><div class="no-print" style="width:210mm;margin:0 auto 10px;text-align:right;"><button onclick="window.print()">인쇄 / PDF 저장</button></div><div class="a4-page"><div class="header"><h1>${meetingTitleOnly} 전자서명부</h1><table class="sign-box"><tr><th>총무부장</th><th>사무국장</th><th>본부장</th></tr><tr><td></td><td></td><td></td></tr></table></div><div class="table-meta-row"><div>날짜: ${meetingDateOnly}</div><div>회의장소: ${meetingPlaceOnly}</div></div><table class="main"><thead><tr><th>연번</th><th>구분</th><th>소속</th><th>직책</th><th>성명</th><th>의결</th><th>출석시각</th><th>편도거리</th><th>지급여비</th><th>비고/예외사유</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr><td colspan="7">합 계 (${totalAttend}명)</td><td style="text-align:right;">${totalKm.toFixed(2)}km</td><td style="text-align:right;">${totalFee.toLocaleString()}원</td><td></td></tr></tfoot></table></div></body></html>`);
+    w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>전자서명부</title><style>@page{size:A4 portrait;margin:30mm 12mm 14mm 12mm;}*{box-sizing:border-box;font-family:'Noto Sans KR';}body{margin:0;padding:16px;background:#e2e8f0;color:#111;font-size:12px;}.a4-page{width:210mm;min-height:297mm;margin:0 auto;padding:30mm 12mm 14mm 12mm;background:#fff;}.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;}h1{font-size:19px;margin:0;}.sign-box{border-collapse:collapse;text-align:center;font-size:11px;}.sign-box th,.sign-box td{border:1px solid #334155;padding:4px 6px;width:76px;}.sign-box td{height:60px;}.table-meta-row{display:flex;justify-content:space-between;margin:8px 0 6px;font-size:11.5px;font-weight:bold;}table.main{width:100%;border-collapse:collapse;font-size:10px;}table.main th,table.main td{border:1px solid #94a3b8;padding:5px 4px;text-align:center;}table.main th{background:#f1f5f9;}table.main tfoot td{background:#f8fafc;font-weight:bold;}@media print{.no-print{display:none!important;}body{background:#fff!important;padding:0!important;}}</style></head><body><div class="no-print" style="width:210mm;margin:0 auto 10px;text-align:right;"><button onclick="window.print()">인쇄 / PDF 저장</button></div><div class="a4-page"><div class="header"><h1>${meetingTitleOnly} 전자서명부</h1><table class="sign-box"><tr><th>총무부장</th><th>사무국장</th><th>본부장</th></tr><tr><td></td><td></td><td></td></tr></table></div><div class="table-meta-row"><div>날짜: ${meetingDateOnly}</div><div>회의장소: ${meetingPlaceOnly}</div></div><table class="main"><thead><tr><th>연번</th><th>구분</th><th>소속</th><th>직책</th><th>성명</th><th>의결</th><th>출석시각</th><th>편도거리</th><th>지급여비</th><th>비고</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr><td colspan="7">합 계 (${totalAttend}명)</td><td style="text-align:right;">${totalKm.toFixed(1)}km</td><td style="text-align:right;">${totalFee.toLocaleString()}원</td><td></td></tr></tfoot></table></div></body></html>`);
     w.document.close();
   }
 
@@ -2889,10 +2892,10 @@
 
   function exportAttendanceCsv() {
     const fullHeaderTitle = formatMeetingFullHeader(STATE.activeMeeting);
-    const headers = ['연번', '참석구분', '소속', '직책', '성명', '의결권', '출석시각', '편도이동거리', '지급여비', '예외사유', '비고'];
+    const headers = ['연번', '참석구분', '소속', '직책', '성명', '의결권', '출석시각', '편도이동거리', '지급여비', '비고'];
     const rows = STATE.attendance.map((r, i) => {
       const eff = getEffectiveAttendanceDisplay(r);
-      return [i + 1, r.attendType, r.branch, r.position || '', r.name, r.hasVote ? 'O' : 'X', formatTimeOnlyHHMM(r.checkedAt), `${eff.distanceKm.toFixed(2)}km`, `${eff.appliedFee.toLocaleString()}원`, extractExceptionReasonOnly(r), r.attendType === '대리참석' ? (r.originalMember ? `대리참석자 (원:${r.originalMember})` : '대리참석자') : ''];
+      return [i + 1, r.attendType, r.branch, r.position || '', r.name, r.hasVote ? 'O' : 'X', formatTimeOnlyHHMM(r.checkedAt), `${eff.distanceKm.toFixed(1)}km`, `${eff.appliedFee.toLocaleString()}원`, extractExceptionReasonOnly(r), r.attendType === '대리참석' ? (r.originalMember ? `대리참석자 (원:${r.originalMember})` : '대리참석자') : ''];
     });
     downloadCsvRows(`${fullHeaderTitle.replace(/[\/:*?"<>|]/g, '_')}_서명부_여비정산.csv`, [[fullHeaderTitle], [], headers, ...rows]);
   }
