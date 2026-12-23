@@ -1326,40 +1326,15 @@
     <!-- 섹션 C: 여비 산출 기준 설정 -->
     <div class="modal-box">
       <div class="admin-section-title">
-        <span>🚗 여비 산출 기준 설정 (저장 시 현재 회의 자동 재계산)</span>
+        <span>🚗 여비 산출 기준 (편도 이동거리 구간별 자동 적용)</span>
       </div>
-      <div style="margin-bottom:10px;">
-        <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:4px;">여비 산출 방식 선택 *</label>
-        <select id="cfg-calc-mode" onchange="onTravelCalcModeChange()">
-          <option value="BRACKET">현행 구간별 여비 지급(편도 이동거리 기준)</option>
-          <option value="DISTANCE">거리 비례 단가제 (왕복거리 × 우회계수 × km당 단가)</option>
-        </select>
-      </div>
-      <div id="cfg-bracket-info" style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:9px 11px; margin-bottom:10px; font-size:0.78rem; color:#1e3a8a; line-height:1.5;">
+      <input type="hidden" id="cfg-calc-mode" value="BRACKET" />
+      <div id="cfg-bracket-info" style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:9px 11px; margin-bottom:6px; font-size:0.78rem; color:#1e3a8a; line-height:1.5;">
         <strong>[현행 구간별 여비 기준표 — 편도 이동거리(네이버지도 최단거리)]</strong><br/>
         20km 미만: 0원 · 20~40km 이하: 10,000원 · 40~60km 이하: 15,000원 · 60~80km 이하: 20,000원 · 80~100km 이하: 25,000원 · 100km 초과: 30,000원 (최대)
       </div>
-      <div id="cfg-distance-fields" class="admin-grid-3">
-        <div>
-          <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:4px; white-space:nowrap;">우회계수 (기본 1.3)</label>
-          <input type="number" step="0.01" id="cfg-detour" />
-        </div>
-        <div>
-          <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:4px; white-space:nowrap;">km당 단가 (원)</label>
-          <input type="number" step="1" id="cfg-rate" />
-        </div>
-        <div>
-          <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:4px; white-space:nowrap;">원 단위 절사 기준</label>
-          <select id="cfg-rounding">
-            <option value="FLOOR_10">10원 미만 절사 (기본값)</option>
-            <option value="FLOOR_100">100원 미만 절사</option>
-            <option value="ROUND_10">10원 단위 반올림</option>
-            <option value="FLOOR_1">1원 단위 절사</option>
-          </select>
-        </div>
-      </div>
-      <p id="cfg-distance-note" style="font-size:0.78rem; color:var(--muted); margin:8px 0 0;">
-        ※ 구글맵 왕복 최단 직선거리(km) × 우회계수 × km당 단가 (대전지역본부지부·세종지부·대충본부는 동일 청사 관내 0원 적용)
+      <p style="font-size:0.78rem; color:var(--muted); margin:6px 0 0;">
+        ※ 사전에 입력된 편도 이동거리(네이버지도 최단거리)에 따라 책정된 구간별 여비가 자동 반영됩니다.
       </p>
     </div>
 
@@ -1509,23 +1484,15 @@
   }
 
   function getTravelCalcMode() {
-    if (STATE && STATE.travelConfig && STATE.travelConfig.calcMode) {
-      return STATE.travelConfig.calcMode;
-    }
-    try {
-      return localStorage.getItem(TRAVEL_CALC_MODE_KEY) || 'BRACKET';
-    } catch (e) {
-      return 'BRACKET';
-    }
+    return 'BRACKET';
   }
 
-  function setTravelCalcMode(mode) {
-    const normalized = mode === 'DISTANCE' ? 'DISTANCE' : 'BRACKET';
+  function setTravelCalcMode() {
     try {
-      localStorage.setItem(TRAVEL_CALC_MODE_KEY, normalized);
+      localStorage.setItem(TRAVEL_CALC_MODE_KEY, 'BRACKET');
     } catch (e) {}
     if (STATE && STATE.travelConfig) {
-      STATE.travelConfig.calcMode = normalized;
+      STATE.travelConfig.calcMode = 'BRACKET';
     }
   }
 
@@ -1577,31 +1544,7 @@
     return { fee: 30000, label: '100km 초과' };
   }
 
-  function calculateDistanceFee(oneWayKm, cfg) {
-    const km = Number(oneWayKm);
-    if (isNaN(km) || km < 0) return null;
-    const detour = Number((cfg && cfg.detourFactor) || 1.3);
-    const rate = Number((cfg && cfg.ratePerKm) || 180);
-    const rule = (cfg && cfg.roundingRule) || 'FLOOR_10';
-    const raw = km * 2 * detour * rate;
-    if (rule === 'FLOOR_100') return Math.floor(raw / 100) * 100;
-    if (rule === 'ROUND_10') return Math.round(raw / 10) * 10;
-    if (rule === 'FLOOR_1') return Math.floor(raw);
-    return Math.floor(raw / 10) * 10;
-  }
-
   function getEffectiveAttendanceDisplay(r) {
-    const isBracket = getTravelCalcMode() === 'BRACKET';
-    if (!isBracket) {
-      return {
-        isBracket: false,
-        distanceLabel: '왕복',
-        distanceKm: Number(r.roundTripKm || 0),
-        appliedFee: Number(r.appliedFee || 0),
-        feeNote: r.feeNote || ''
-      };
-    }
-
     let oneWayKm = null;
     if (r.oneWayKm !== undefined && r.oneWayKm !== null && r.oneWayKm !== '') {
       oneWayKm = Number(r.oneWayKm);
@@ -1639,18 +1582,8 @@
   }
 
   function onTravelCalcModeChange() {
-    const modeEl = document.getElementById('cfg-calc-mode');
-    const mode = modeEl ? modeEl.value : 'BRACKET';
     const bracketInfo = document.getElementById('cfg-bracket-info');
-    const distFields = document.getElementById('cfg-distance-fields');
-    const distNote = document.getElementById('cfg-distance-note');
-    if (bracketInfo) bracketInfo.style.display = (mode === 'BRACKET') ? 'block' : 'none';
-    if (distFields) distFields.style.opacity = (mode === 'DISTANCE') ? '1' : '0.55';
-    if (distNote) {
-      distNote.textContent = mode === 'BRACKET'
-        ? '※ 현행 구간별 여비 모드: QR관리(회의참석대상 등록)에서 입력한 편도 이동거리(네이버지도 최단거리)를 기준으로 구간별 여비가 자동 산출됩니다.'
-        : '※ 거리 비례 단가제: 왕복 최단거리(km) × 우회계수 × km당 단가 (대전지역본부지부·세종지부·대충본부는 동일 청사 관내 0원 적용)';
-    }
+    if (bracketInfo) bracketInfo.style.display = 'block';
   }
 
   function updateMemberFeePreview() {
@@ -1667,14 +1600,8 @@
       previewEl.textContent = '올바른 거리(km)를 입력해 주세요.';
       return;
     }
-    const mode = getTravelCalcMode();
-    if (mode === 'BRACKET') {
-      const res = calculateBracketFee(km);
-      previewEl.textContent = `▶ 구간별 예상 여비: ${res.fee.toLocaleString()}원 (${res.label})`;
-    } else {
-      const fee = calculateDistanceFee(km, STATE.travelConfig);
-      previewEl.textContent = `▶ 단가제 예상 여비: ${fee.toLocaleString()}원 (편도 ${km}km × 2 × 우회계수 × 단가)`;
-    }
+    const res = calculateBracketFee(km);
+    previewEl.textContent = `▶ 구간별 예상 여비: ${res.fee.toLocaleString()}원 (${res.label})`;
   }
 
   function onProxyOneWayKmInput() {
@@ -1684,16 +1611,10 @@
     if (!kmVal || kmVal.trim() === '') return;
     const km = Number(kmVal);
     if (isNaN(km) || km < 0) return;
-    const mode = getTravelCalcMode();
-    if (mode === 'BRACKET') {
-      const res = calculateBracketFee(km);
-      if (feeEl) feeEl.value = res.fee;
-      if (reasonEl && !reasonEl.value.trim()) {
-        reasonEl.value = `편도 ${km}km (${res.label})`;
-      }
-    } else {
-      const fee = calculateDistanceFee(km, STATE.travelConfig);
-      if (feeEl) feeEl.value = fee;
+    const res = calculateBracketFee(km);
+    if (feeEl) feeEl.value = res.fee;
+    if (reasonEl && !reasonEl.value.trim()) {
+      reasonEl.value = `편도 ${km}km (${res.label})`;
     }
   }
   const DEFAULT_SYSTEM_LINKS = {
@@ -1725,7 +1646,7 @@
     spreadsheetUrl: '',
     meetings: [],
     activeMeeting: null,
-    travelConfig: { detourFactor: 1.3, ratePerKm: 180, roundingRule: 'FLOOR_10' },
+    travelConfig: { calcMode: 'BRACKET' },
     branches: [],
     members: [],
     attendance: [],
@@ -2279,12 +2200,8 @@
       });
     }
     STATE = data;
-    if (STATE.travelConfig && !STATE.travelConfig.calcMode) {
-      try {
-        STATE.travelConfig.calcMode = localStorage.getItem(TRAVEL_CALC_MODE_KEY) || 'BRACKET';
-      } catch (e) {
-        STATE.travelConfig.calcMode = 'BRACKET';
-      }
+    if (STATE.travelConfig) {
+      STATE.travelConfig.calcMode = 'BRACKET';
     }
     const m = data.activeMeeting;
 
@@ -2560,9 +2477,8 @@
   }
 
   function renderAttendanceTable() {
-    const isBracket = getTravelCalcMode() === 'BRACKET';
     const distTh = document.getElementById('attendance-distance-th');
-    if (distTh) distTh.textContent = isBracket ? '편도이동거리(km)' : '왕복이동거리(km)';
+    if (distTh) distTh.textContent = '편도이동거리(km)';
 
     const tbody = document.getElementById('attendance-tbody');
     const tfoot = document.getElementById('attendance-tfoot');
@@ -2664,8 +2580,7 @@
     if (!m) return;
     const totalAttend = STATE.attendance.length;
     const totalFee = STATE.attendance.reduce((s, r) => s + getEffectiveAttendanceDisplay(r).appliedFee, 0);
-    const isBracket = getTravelCalcMode() === 'BRACKET';
-    const distHeaderLabel = isBracket ? '편도거리' : '왕복거리';
+    const distHeaderLabel = '편도거리';
     const totalKm = STATE.attendance.reduce((s, r) => s + getEffectiveAttendanceDisplay(r).distanceKm, 0);
     const meetingTitleOnly = String(m.meetingTitle || '').replace(/\([^)]*\)\s*$/, '').trim() || m.meetingType || '회의';
     const meetingDateOnly = String(m.meetingDate || '-').trim();
@@ -2985,10 +2900,7 @@
     updateMeetingPreviewTitle();
 
     const modeEl = document.getElementById('cfg-calc-mode');
-    if (modeEl) modeEl.value = getTravelCalcMode();
-    document.getElementById('cfg-detour').value = STATE.travelConfig.detourFactor;
-    document.getElementById('cfg-rate').value = STATE.travelConfig.ratePerKm;
-    document.getElementById('cfg-rounding').value = STATE.travelConfig.roundingRule;
+    if (modeEl) modeEl.value = 'BRACKET';
     onTravelCalcModeChange();
   }
 
@@ -3068,14 +2980,8 @@
       meetingPlace: placeStr
     };
 
-    const calcMode = (document.getElementById('cfg-calc-mode') || {}).value || 'BRACKET';
-    setTravelCalcMode(calcMode);
-    const travelCfg = {
-      calcMode: calcMode,
-      detourFactor: document.getElementById('cfg-detour').value,
-      ratePerKm: document.getElementById('cfg-rate').value,
-      roundingRule: document.getElementById('cfg-rounding').value
-    };
+    setTravelCalcMode('BRACKET');
+    const travelCfg = { calcMode: 'BRACKET' };
 
     closeAdminSettingsModal();
     callBackend('saveMeetingSetting', [meetingPayload], (updatedData) => {
@@ -3178,7 +3084,7 @@
     let manualFeeVal = document.getElementById('mem-manual-fee').value;
     let exceptionReasonVal = document.getElementById('mem-exception-reason').value.trim();
 
-    if (oneWayKm !== '' && !isNaN(oneWayKm) && manualFeeVal === '' && getTravelCalcMode() === 'BRACKET') {
+    if (oneWayKm !== '' && !isNaN(oneWayKm) && manualFeeVal === '') {
       const bracket = calculateBracketFee(oneWayKm);
       if (bracket) {
         manualFeeVal = String(bracket.fee);
@@ -3394,8 +3300,7 @@
     const fullHeaderTitle = formatMeetingFullHeader(m);
     const titleRow = [fullHeaderTitle];
     const blankRow = [];
-    const isBracket = getTravelCalcMode() === 'BRACKET';
-    const headers = ['연번', '참석구분', '소속', '직책', '성명', '의결권', '출석시각', isBracket ? '편도이동거리' : '왕복이동거리', '산출내역', '예외사유', '비고'];
+    const headers = ['연번', '참석구분', '소속', '직책', '성명', '의결권', '출석시각', '편도이동거리', '산출내역', '예외사유', '비고'];
 
     const rows = STATE.attendance.map((r, i) => {
       const isProxy = r.attendType === '대리참석';
