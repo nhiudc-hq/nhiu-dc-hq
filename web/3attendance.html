@@ -266,7 +266,7 @@
       font-size: 0.92rem;
     }
 
-    /* 메인 탭 (일반 사용자: 1열 QR 출석 / 관리자 인증 후 참석자 서명부·QR 관리 노출: 3열) */
+    /* 메인 탭 (일반 사용자: 1열 QR 출석 / 관리자 인증 후 참석자 서명부·QR 관리 노출: 4열) */
     .main-tabs {
       display: grid;
       grid-template-columns: 1fr;
@@ -327,7 +327,7 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* 누적 참석 통계 화면: QR 출석 왼쪽 끝 ~ 누적 참석 통계 오른쪽 끝과 100% 일치 */
+    /* 누적 참석 통계 화면 */
     #panel-stats {
       width: 100%;
       max-width: 100%;
@@ -564,7 +564,6 @@
       z-index: 1000;
       padding: 16px;
     }
-    /* 관리자 설정 팝업: 뒤쪽 QR 설정 화면을 가리지 않고 입력/수정이 가능하도록 논모달 플로팅 처리 */
     .modal-backdrop.non-blocking {
       background: transparent;
       pointer-events: none;
@@ -789,11 +788,9 @@
     <div class="card">
       <div class="card-header">
         <h3>카메라 QR 코드 스캔 및 사번·성명 출석 확인</h3>
-
       </div>
 
       <div class="scanner-grid">
-        <!-- 좌측: 카메라 뷰파인더 및 전·후면 선택 -->
         <div class="camera-box-wrap">
           <div class="camera-select-bar">
             <select id="qr-camera-select" onchange="onCameraSelectChange()" aria-label="카메라 선택">
@@ -812,7 +809,6 @@
           </div>
         </div>
 
-        <!-- 우측: USB 스캐너 / 사번·성명 직접 입력 및 실시간 처리 결과 -->
         <div>
           <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:16px;">
             <label style="font-size:0.88rem; font-weight:700; display:block; margin-bottom:8px;">
@@ -828,7 +824,6 @@
             </p>
           </div>
 
-          <!-- 스캔 결과 실시간 안내 배너 -->
           <div id="qr-scan-feedback" class="scan-feedback"></div>
         </div>
       </div>
@@ -838,7 +833,7 @@
   <!-- TAB 2: 참석대상 명단·QR 관리 (관리자 인증 시 표시) -->
   <div class="tab-panel" id="panel-members">
     <div class="members-layout">
-      <!-- 좌측: 회의참석대상 등록 -->
+      <!-- 좌측: 회의참석대상 등록/수정 -->
       <div class="register-card">
         <div class="register-header">
           <h3 id="member-form-title">회의참석대상 등록</h3>
@@ -903,12 +898,12 @@
         </div>
         <div class="form-group">
           <label>편도 이동거리(km) — 네이버지도 최단거리</label>
-          <input type="number" step="0.1" min="0" id="mem-oneway-km" placeholder="예: 35.4 (입력 시 구간 여비 자동 산출)" oninput="updateMemberFeePreview()" />
+          <input type="number" step="0.1" min="0" id="mem-oneway-km" placeholder="예: 35.4" oninput="updateMemberFeePreview()" />
           <div id="mem-fee-preview" style="font-size:0.78rem; font-weight:700; color:#1d4ed8; margin-top:4px; min-height:1.1em;"></div>
         </div>
         <div class="form-group">
-          <label>사전 수동여비(원) — 예외 대상자만 입력</label>
-          <input type="number" id="mem-manual-fee" placeholder="비워두면 자동계산" />
+          <label>여비 (원)</label>
+          <input type="number" id="mem-manual-fee" placeholder="예: 10000" />
         </div>
         <div class="form-group">
           <label>여비 예외사유</label>
@@ -970,7 +965,7 @@
           <input type="number" step="0.1" min="0" id="proxy-oneway-km" placeholder="네이버 최단거리" oninput="onProxyOneWayKmInput()" />
         </div>
         <div>
-          <label style="font-size:0.8rem; font-weight:700;">수동여비(예외시)</label>
+          <label style="font-size:0.8rem; font-weight:700;">여비(원)</label>
           <input type="number" id="proxy-manual-fee" placeholder="자동계산" />
         </div>
         <div>
@@ -1016,7 +1011,6 @@
   <div class="tab-panel" id="panel-stats">
     <div id="stats-load-status" class="stats-progress-bar"></div>
 
-    <!-- 조회 필터 및 CSV 내보내기 -->
     <div class="card">
       <div class="card-header">
         <h3>📊 회의 종류별 · 참석 대상별 누적 참석 통계</h3>
@@ -1057,7 +1051,6 @@
       </div>
     </div>
 
-    <!-- 상단 4개 핵심 요약 카드 -->
     <div class="stats-grid">
       <div class="stat-card">
         <div>
@@ -1089,7 +1082,6 @@
       </div>
     </div>
 
-    <!-- 표 1: 회의 종류별 누적 참석 현황 -->
     <div class="card">
       <div class="card-header">
         <h3>1. 회의 종류별 누적 참석 현황</h3>
@@ -1116,7 +1108,6 @@
       </div>
     </div>
 
-    <!-- 표 2: 회차별 회의 참석 요약 내역 -->
     <div class="card">
       <div class="card-header">
         <h3>2. 회차별 회의 참석 요약 내역</h3>
@@ -1143,7 +1134,6 @@
       </div>
     </div>
 
-    <!-- 표 3: 참석 대상별 누적 참석횟수 및 참석률 (사번 기준) -->
     <div class="card">
       <div class="card-header">
         <h3>3. 참석 대상별 누적 참석횟수 및 참석률 (사번 기준)</h3>
@@ -1211,7 +1201,7 @@
   </div>
 </div>
 
-<!-- 2. 관리자 통합 설정 팝업창 (논모달 플로팅 · 드래그 이동 · 최소화/닫기 지원) -->
+<!-- 2. 관리자 통합 설정 팝업창 -->
 <div class="modal-backdrop non-blocking" id="admin-settings-modal">
   <div class="modal modal-lg" id="admin-settings-window">
     <div class="modal-header draggable-header" id="admin-settings-drag-handle" title="드래그하여 창 위치 이동">
@@ -1226,7 +1216,6 @@
       </div>
     </div>
 
-    <!-- 섹션 A: 활성 회의 선택 및 새 회의 생성 전환 -->
     <div class="modal-box" style="background:#fffbeb; border-color:#fcd34d;">
       <div class="admin-section-title">
         <span>📋 회의 선택 및 새 회의 추가</span>
@@ -1241,7 +1230,6 @@
       </p>
     </div>
 
-    <!-- 섹션 B: 회의종류 · 일시 · 회의장소 설정 -->
     <div class="modal-box">
       <div class="admin-section-title">
         <span>🏛️ 회의종류 · 일시 · 회의장소 설정</span>
@@ -1323,7 +1311,6 @@
       </div>
     </div>
 
-    <!-- 섹션 C: 여비 산출 기준 설정 -->
     <div class="modal-box">
       <div class="admin-section-title">
         <span>🚗 여비 산출 기준 (편도 이동거리 구간별 자동 적용)</span>
@@ -1338,7 +1325,6 @@
       </p>
     </div>
 
-    <!-- 섹션 D: 시스템 간 이동 경로 설정 -->
     <div class="modal-box">
       <div class="admin-section-title">
         <span>🔗 타 시스템 이동 경로 (통합운영 · 커뮤니티 · 문서작성)</span>
@@ -1359,7 +1345,6 @@
       </div>
     </div>
 
-    <!-- 섹션 E: 구글 시트 연동 및 동기화 -->
     <div class="modal-box" style="margin-bottom:0; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
       <div style="display:flex; align-items:center; gap:8px;">
         <span class="sync-status">• 시트 자동연동됨</span>
@@ -1449,7 +1434,6 @@
     }
     return s;
   }
-
 
   function formatQrAffiliation(branchOrAffiliation) {
     const raw = String(branchOrAffiliation || '').trim();
@@ -1544,33 +1528,141 @@
     return { fee: 30000, label: '100km 초과' };
   }
 
-  function getEffectiveAttendanceDisplay(r) {
-    let oneWayKm = null;
-    if (r.oneWayKm !== undefined && r.oneWayKm !== null && r.oneWayKm !== '') {
-      oneWayKm = Number(r.oneWayKm);
-    } else {
-      const matched = (STATE.members || []).find(m =>
-        (r.memberId && m.memberId === r.memberId) ||
-        (r.empId && m.empId === r.empId) ||
-        (r.name && m.name === r.name && r.branch && formatBranchName(m.branch) === formatBranchName(r.branch))
+  function parseKmValue(val) {
+    if (val === undefined || val === null || val === '') return null;
+    const cleaned = String(val).replace(/[^0-9.\-]/g, '').trim();
+    if (!cleaned) return null;
+    const num = Number(cleaned);
+    return Number.isFinite(num) && num >= 0 ? num : null;
+  }
+
+  function normalizeNameKey(name) {
+    return String(name || '').replace(/\s+/g, '').trim();
+  }
+
+  function getMemberKmByAnyKey(keys) {
+    const map = getMemberOneWayKmMap();
+    for (const k of keys) {
+      if (!k) continue;
+      if (map[k] !== undefined && map[k] !== null && map[k] !== '') {
+        const v = parseKmValue(map[k]);
+        if (v !== null) return v;
+      }
+    }
+    return null;
+  }
+
+  function saveMemberOneWayKmMulti(member, kmVal) {
+    if (!member) return;
+    const normEmp = formatEmpId(member.empId);
+    const normName = normalizeNameKey(member.name);
+    const normBranch = formatBranchName(member.branch);
+    if (member.memberId) saveMemberOneWayKm(member.memberId, normEmp, kmVal);
+    if (normEmp) saveMemberOneWayKm('', normEmp, kmVal);
+
+    const map = getMemberOneWayKmMap();
+    const cleaned = (kmVal === '' || kmVal === null || kmVal === undefined) ? '' : Number(kmVal);
+    const keys = [];
+    if (normEmp && normName) keys.push(`empname:${normEmp}|${normName}`);
+    if (normBranch && normName) keys.push(`bn:${normBranch}|${normName}`);
+    if (normName) keys.push(`name:${normName}`);
+
+    keys.forEach(k => {
+      if (cleaned === '' || isNaN(cleaned)) delete map[k];
+      else map[k] = cleaned;
+    });
+    try {
+      localStorage.setItem(MEMBER_ONEWAY_KM_KEY, JSON.stringify(map));
+    } catch (e) {}
+  }
+
+  function findMatchingMemberForRecord(r) {
+    if (!r || !Array.isArray(STATE.members)) return null;
+    const rEmp = formatEmpId(r.empId);
+    const rName = normalizeNameKey(r.name);
+    const rBranch = formatBranchName(r.branch);
+
+    if (r.memberId) {
+      const byId = STATE.members.find(m => m.memberId === r.memberId);
+      if (byId) return byId;
+    }
+    if (rEmp) {
+      const byEmp = STATE.members.find(m => formatEmpId(m.empId) === rEmp);
+      if (byEmp) return byEmp;
+    }
+    if (rName && rBranch) {
+      const byBranchName = STATE.members.find(m =>
+        normalizeNameKey(m.name) === rName && formatBranchName(m.branch) === rBranch
       );
-      const savedKm = matched ? getMemberOneWayKm(matched) : '';
-      if (savedKm !== '' && !isNaN(Number(savedKm))) {
-        oneWayKm = Number(savedKm);
-      } else {
-        oneWayKm = Number(r.roundTripKm || 0) / 2;
+      if (byBranchName) return byBranchName;
+    }
+    if (rName) {
+      const byName = STATE.members.find(m => normalizeNameKey(m.name) === rName);
+      if (byName) return byName;
+    }
+    return null;
+  }
+
+  function getEffectiveAttendanceDisplay(r) {
+    const matched = findMatchingMemberForRecord(r);
+    const normEmpId = formatEmpId((r && r.empId) || (matched && matched.empId));
+    const normName = normalizeNameKey((r && r.name) || (matched && matched.name));
+    const normBranch = formatBranchName((r && r.branch) || (matched && matched.branch));
+
+    let oneWayKm = parseKmValue(
+      r && (r.oneWayKm ?? r.one_way_km ?? r.travelKm ?? r.distanceKm ?? r.distance)
+    );
+
+    if (oneWayKm === null && matched) {
+      oneWayKm = parseKmValue(matched.oneWayKm ?? matched.one_way_km ?? matched.travelKm ?? matched.distanceKm ?? matched.distance);
+    }
+
+    if (oneWayKm === null) {
+      const keys = [
+        r && r.memberId ? 'id:' + r.memberId : '',
+        matched && matched.memberId ? 'id:' + matched.memberId : '',
+        normEmpId ? 'emp:' + normEmpId : '',
+        (normEmpId && normName) ? `empname:${normEmpId}|${normName}` : '',
+        (normBranch && normName) ? `bn:${normBranch}|${normName}` : '',
+        normName ? `name:${normName}` : ''
+      ];
+      oneWayKm = getMemberKmByAnyKey(keys);
+    }
+
+    if (oneWayKm === null && r) {
+      const textSources = [r.feeNote, r.exceptionReason, r.proxyReason, r.reason, r.note];
+      for (const src of textSources) {
+        if (!src) continue;
+        const mOne = String(src).match(/편도\s*([0-9]+(?:\.[0-9]+)?)\s*km/i);
+        if (mOne) {
+          oneWayKm = parseKmValue(mOne[1]);
+          break;
+        }
+        const mRt = String(src).match(/왕복\s*([0-9]+(?:\.[0-9]+)?)\s*km/i);
+        if (mRt) {
+          const rtNum = parseKmValue(mRt[1]);
+          if (rtNum !== null) {
+            oneWayKm = rtNum / 2;
+            break;
+          }
+        }
       }
     }
 
-    const noteStr = String(r.feeNote || '').trim();
+    if (oneWayKm === null && r) {
+      const rt = parseKmValue(r.roundTripKm);
+      oneWayKm = rt !== null ? rt / 2 : null;
+    }
+
+    if (oneWayKm === null) oneWayKm = 0;
+
+    const noteStr = String((r && r.feeNote) || '').trim();
     const isManualOverride = noteStr.startsWith('수동') && !/^수동(?:입력|여비)?\s*\(편도\s*[\d.]+km/.test(noteStr);
     const bracket = calculateBracketFee(oneWayKm);
     const appliedFee = isManualOverride
-      ? Number(r.appliedFee || 0)
+      ? Number((r && r.appliedFee) || 0)
       : (bracket ? bracket.fee : 0);
-    const feeNote = isManualOverride
-      ? noteStr
-      : (bracket ? `편도 ${oneWayKm.toFixed(1)}km (${bracket.label})` : '');
+    const feeNote = isManualOverride ? noteStr : '';
 
     return {
       isBracket: true,
@@ -1588,11 +1680,13 @@
 
   function updateMemberFeePreview() {
     const kmInput = document.getElementById('mem-oneway-km');
+    const feeInput = document.getElementById('mem-manual-fee');
     const previewEl = document.getElementById('mem-fee-preview');
     if (!kmInput || !previewEl) return;
     const val = kmInput.value.trim();
     if (val === '') {
       previewEl.textContent = '';
+      if (feeInput) feeInput.value = '';
       return;
     }
     const km = Number(val);
@@ -1601,22 +1695,22 @@
       return;
     }
     const res = calculateBracketFee(km);
-    previewEl.textContent = `▶ 구간별 예상 여비: ${res.fee.toLocaleString()}원 (${res.label})`;
+    if (res) {
+      if (feeInput) feeInput.value = res.fee;
+      previewEl.textContent = `▶ 자동 반영 여비: ${res.fee.toLocaleString()}원`;
+    }
   }
 
   function onProxyOneWayKmInput() {
     const kmVal = (document.getElementById('proxy-oneway-km') || {}).value;
     const feeEl = document.getElementById('proxy-manual-fee');
-    const reasonEl = document.getElementById('proxy-reason');
     if (!kmVal || kmVal.trim() === '') return;
     const km = Number(kmVal);
     if (isNaN(km) || km < 0) return;
     const res = calculateBracketFee(km);
-    if (feeEl) feeEl.value = res.fee;
-    if (reasonEl && !reasonEl.value.trim()) {
-      reasonEl.value = `편도 ${km}km (${res.label})`;
-    }
+    if (feeEl && res) feeEl.value = res.fee;
   }
+
   const DEFAULT_SYSTEM_LINKS = {
     system: '1system.html',
     community: '2community.html',
@@ -1624,7 +1718,6 @@
     docgen: '4docgen.html'
   };
 
-  // 집행부 상단 고정 직책 (본부장, 수석부본부장, 부본부장, 사무국장)
   const FIXED_EXEC_POSITIONS = [
     '본부장',
     '수석부본부장',
@@ -1632,7 +1725,6 @@
     '사무국장'
   ];
 
-  // 집행부 나머지 직책 (가나다순 정렬)
   const SORTED_EXEC_DEPT_POSITIONS = [
     '교육부장', '문화부장', '미디어소통부장', '법규부장', '복리후생부장',
     '선전부장', '여성부장', '연대사업부장', '장기요양부장', '쟁의부장',
@@ -1655,7 +1747,7 @@
   let IS_NEW_MEETING_MODE = false;
   let isAdminAuthenticated = false;
   let PENDING_NEW_MEETING_PREFILL = null;
-  let PENDING_AFTER_AUTH_ACTION = 'settings'; // 'settings' | 'members'
+  let PENDING_AFTER_AUTH_ACTION = 'settings';
   let isAdminSettingsMinimized = false;
 
   function getLocalAdminPin() {
@@ -1727,13 +1819,11 @@
     const str = String(rawTime || '').trim();
     if (!str) return '시간 미지정';
 
-    // Google Sheets / GAS Date 문자열 (예: Sat Dec 30 1899 10:30:00 GMT+0827 (한국 표준시))
     const gmtMatch = str.match(/\b(\d{1,2}):(\d{2})(?::\d{2})?\s*GMT/i);
     if (gmtMatch) {
       return `${String(Number(gmtMatch[1])).padStart(2, '0')}:${gmtMatch[2]}`;
     }
 
-    // ISO Date 문자열 (예: 1899-12-30T01:30:00.000Z)
     if (/^\d{4}-\d{2}-\d{2}T/.test(str)) {
       const d = new Date(str);
       if (!isNaN(d.getTime())) {
@@ -1744,7 +1834,6 @@
     const parts = str.split(/\s*(?:~|-|–|—|부터)\s*/);
     const first = (parts[0] || str).trim();
 
-    // 오전/오후 HH:MM 형식 지원
     const ampmMatch = first.match(/^(오전|오후)\s*(\d{1,2}):(\d{2})(?::\d{2})?$/);
     if (ampmMatch) {
       let h = Number(ampmMatch[2]);
@@ -1753,7 +1842,6 @@
       return `${String(h).padStart(2, '0')}:${ampmMatch[3]}`;
     }
 
-    // HH:MM 또는 HH:MM:SS 형식
     const hmMatch = first.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
     if (hmMatch) {
       return `${String(Number(hmMatch[1])).padStart(2, '0')}:${hmMatch[2]}`;
@@ -1814,30 +1902,49 @@
     return `${baseTitle}${cleanDateTime ? ` (${cleanDateTime})` : ''}${place ? ` ${place}` : ''}`.trim();
   }
 
+  function isAutoGeneratedReasonText(text) {
+    const t = String(text || '').trim();
+    if (!t) return true;
+    if (/^(편도|왕복)\s*[\d.,]+\s*km/i.test(t)) return true;
+    if (/^(20km\s*미만|20~40km|40~60km|60~80km|80~100km|100km\s*초과)/i.test(t)) return true;
+    if (/^(관내\s*0원|동일청사|자동계산|수동조정|수동여비|수동입력|수동|예외|예외사유|예외적용|예외\s*\(수동\)|수동\s*\(예외\))$/i.test(t)) return true;
+    if (/^[\d.,]+\s*(km|원)$/i.test(t)) return true;
+    if (/^\d+$/.test(t)) return true;
+    return false;
+  }
+
   function extractExceptionReasonOnly(r) {
     if (!r) return '';
-    if (r.exceptionReason && String(r.exceptionReason).trim()) return String(r.exceptionReason).trim();
-    if (r.proxyReason && String(r.proxyReason).trim()) return String(r.proxyReason).trim();
-    const note = String(r.feeNote || '').trim();
-    if (!note) return '';
-    if (/^왕복\s*[\d.,]+\s*km/i.test(note) || /^관내\s*0원/.test(note) || /^동일청사/.test(note) || note === '자동계산') {
-      return '';
+    const candidates = [r.exceptionReason, r.proxyReason];
+    for (const raw of candidates) {
+      if (raw !== undefined && raw !== null && String(raw).trim() !== '') {
+        const s = String(raw).trim();
+        if (!isAutoGeneratedReasonText(s)) return s;
+      }
     }
+    const note = String(r.feeNote || '').trim();
+    if (!note || isAutoGeneratedReasonText(note)) return '';
+
     const manualParenMatch = note.match(/^수동(?:조정|여비|입력)?\s*\((.+)\)$/);
-    if (manualParenMatch) return manualParenMatch[1].trim();
+    if (manualParenMatch) {
+      const inner = manualParenMatch[1].trim();
+      return isAutoGeneratedReasonText(inner) ? '' : inner;
+    }
     const manualColonParenMatch = note.match(/^수동(?:조정|여비)?\s*:[^(]+\((.+)\)$/);
-    if (manualColonParenMatch) return manualColonParenMatch[1].trim();
+    if (manualColonParenMatch) {
+      const inner = manualColonParenMatch[1].trim();
+      return isAutoGeneratedReasonText(inner) ? '' : inner;
+    }
     const manualColonMatch = note.match(/^수동(?:조정|여비)?\s*:\s*(.+)$/);
     if (manualColonMatch) {
       const extracted = manualColonMatch[1].trim();
-      if (/^[\d,]+\s*원$/.test(extracted)) return '';
-      return extracted;
+      return isAutoGeneratedReasonText(extracted) ? '' : extracted;
     }
-    if (note === '수동조정' || note === '수동여비') return '';
-    return note;
+    const cleanedNote = note.replace(/^예외\s*[:\-–—]?\s*/i, '').trim();
+    if (!cleanedNote || isAutoGeneratedReasonText(cleanedNote)) return '';
+    return isAutoGeneratedReasonText(note) ? '' : note;
   }
 
-  // QR 카메라 스캐너 상태
   let html5QrCode = null;
   let isScannerRunning = false;
   let isCameraBusy = false;
@@ -2017,7 +2124,6 @@
     alert(err && err.message ? err.message : String(err));
   }
 
-  /* ================= 카메라 QR 스캐너 ================= */
   function getSelectedCameraConfig() {
     const sel = document.getElementById('qr-camera-select');
     const val = sel ? sel.value : 'facing:user';
@@ -2192,6 +2298,20 @@
     if (data && Array.isArray(data.members)) {
       data.members.forEach(item => {
         if (item && item.empId !== undefined) item.empId = formatEmpId(item.empId);
+        const existingKm = parseKmValue(item && (item.oneWayKm ?? item.one_way_km ?? item.travelKm ?? item.distanceKm ?? item.distance));
+        if (existingKm === null && item) {
+          const normEmp = formatEmpId(item.empId);
+          const normName = normalizeNameKey(item.name);
+          const normBranch = formatBranchName(item.branch);
+          const savedKm = getMemberKmByAnyKey([
+            item.memberId ? 'id:' + item.memberId : '',
+            normEmp ? 'emp:' + normEmp : '',
+            (normEmp && normName) ? `empname:${normEmp}|${normName}` : '',
+            (normBranch && normName) ? `bn:${normBranch}|${normName}` : '',
+            normName ? `name:${normName}` : ''
+          ]);
+          if (savedKm !== null) item.oneWayKm = savedKm;
+        }
       });
     }
     if (data && Array.isArray(data.attendance)) {
@@ -2505,7 +2625,7 @@
         <td class="text-center">${r.name}${r.originalMember ? ` <span style="color:var(--muted); font-size:0.8rem;">(원:${r.originalMember})</span>` : ''}</td>
         <td class="text-center">${r.hasVote ? 'O' : 'X'}</td>
         <td class="text-center">${formatTimeOnlyHHMM(r.checkedAt)}</td>
-        <td class="text-right">${km.toFixed(2)} km</td>
+        <td class="text-right">${(Number.isFinite(Number(km)) ? Number(km) : 0).toFixed(2)} km</td>
         <td class="text-right"><strong>${fee.toLocaleString()}원</strong></td>
         <td>${exceptionText}</td>
         <td class="text-center">
@@ -2527,7 +2647,6 @@
     }
   }
 
-  /* ================= 3번 -> 1번(활동보고서) 내보내기 & 조서 인쇄 ================= */
   function exportToActivityReport() {
     const m = STATE.activeMeeting;
     if (!m) {
@@ -2696,7 +2815,6 @@
     }
   }
 
-  /* ================= 관리자 로그인 및 통합 설정 팝업 ================= */
   function openAdminLoginModal() {
     const pinInput = document.getElementById('admin-login-pin');
     const errEl = document.getElementById('admin-login-error');
@@ -2992,7 +3110,6 @@
     });
   }
 
-  /* ================= 명단 관리 ================= */
   function onMemberCategoryChange(preservePosition) {
     const category = document.getElementById('mem-category').value;
     const posGroup = document.getElementById('mem-position-group');
@@ -3088,9 +3205,6 @@
       const bracket = calculateBracketFee(oneWayKm);
       if (bracket) {
         manualFeeVal = String(bracket.fee);
-        if (!exceptionReasonVal) {
-          exceptionReasonVal = `편도 ${oneWayKm}km (${bracket.label})`;
-        }
       }
     }
 
@@ -3106,12 +3220,15 @@
       manualFee: manualFeeVal,
       exceptionReason: exceptionReasonVal
     };
-    saveMemberOneWayKm(member.memberId, empId, oneWayKm);
+    saveMemberOneWayKmMulti(member, oneWayKm);
     callBackend('saveMember', [member, STATE.activeMeeting && STATE.activeMeeting.meetingId], data => {
       if (data && data.members) {
-        const saved = data.members.find(x => formatEmpId(x.empId) === empId && x.name === name);
+        const saved = data.members.find(x =>
+          (member.memberId && x.memberId === member.memberId) ||
+          (formatEmpId(x.empId) === empId && normalizeNameKey(x.name) === normalizeNameKey(name))
+        );
         if (saved && oneWayKm !== '') {
-          saveMemberOneWayKm(saved.memberId, empId, oneWayKm);
+          saveMemberOneWayKmMulti(saved, oneWayKm);
         }
       }
       resetMemberForm();
@@ -3181,7 +3298,6 @@
     link.click();
   }
 
-  /* ================= 출석 등록 및 여비 조정 ================= */
   function quickAttendFromCard(memberId) {
     callBackend('registerAttendance', [{
       meetingId: STATE.activeMeeting.meetingId,
@@ -3300,15 +3416,13 @@
     const fullHeaderTitle = formatMeetingFullHeader(m);
     const titleRow = [fullHeaderTitle];
     const blankRow = [];
-    const headers = ['연번', '참석구분', '소속', '직책', '성명', '의결권', '출석시각', '편도이동거리', '산출내역', '예외사유', '비고'];
+    const headers = ['연번', '참석구분', '소속', '직책', '성명', '의결권', '출석시각', '편도이동거리', '지급여비', '예외사유', '비고'];
 
     const rows = STATE.attendance.map((r, i) => {
       const isProxy = r.attendType === '대리참석';
       const exceptionText = extractExceptionReasonOnly(r);
       const eff = getEffectiveAttendanceDisplay(r);
-      const calcDetail = eff.feeNote
-        ? `${eff.appliedFee.toLocaleString()}원 (${eff.feeNote})`
-        : `${eff.appliedFee.toLocaleString()}원`;
+      const calcDetail = `${eff.appliedFee.toLocaleString()}원`;
       const noteText = isProxy
         ? (r.originalMember ? `대리참석자 (원:${r.originalMember})` : '대리참석자')
         : '';
@@ -3342,7 +3456,6 @@
     URL.revokeObjectURL(url);
   }
 
-  /* ================= 회의 종류별 · 참석 대상별 누적 참석 통계 ================= */
   let STATS_MEETING_CACHE = {};
   let LAST_COMPUTED_STATS = null;
   let isStatsLoading = false;
@@ -3632,7 +3745,6 @@
       tAgg.sumVoteAttend += voteAttend;
       tAgg.sumFee += totalFee;
 
-      // 참석 대상별 누적 집계
       const nameCountInMeeting = {};
       members.forEach(mem => {
         const nm = String(mem.name || '').trim();
@@ -3801,7 +3913,6 @@
     const stats = computeCumulativeStats();
     const { summary, typeRows, filteredMeetingSummaries, memberRows } = stats;
 
-    // 1. 상단 KPI 카드
     document.getElementById('stats-kpi-meetings').textContent = `${summary.totalMeetingCount}회`;
     document.getElementById('stats-kpi-quorum').textContent = `성원 충족 ${summary.totalQuorumCount}회`;
     document.getElementById('stats-kpi-overall-rate').textContent = `${summary.overallRate.toFixed(1)}%`;
@@ -3811,7 +3922,6 @@
     document.getElementById('stats-kpi-members').textContent = `${summary.uniqueMemberCount}명`;
     document.getElementById('stats-kpi-fee-sub').textContent = `누적 지급여비 ${summary.sumFee.toLocaleString()}원`;
 
-    // 2. 회의 종류별 누적 참석 현황 표
     const typeTbody = document.getElementById('stats-type-tbody');
     const typeTfoot = document.getElementById('stats-type-tfoot');
     if (!typeRows.length) {
@@ -3856,7 +3966,6 @@
       `;
     }
 
-    // 3. 회차별 회의 참석 요약 내역 표
     const meetingsTbody = document.getElementById('stats-meetings-tbody');
     if (!filteredMeetingSummaries.length) {
       meetingsTbody.innerHTML = '<tr><td colspan="10" class="text-center" style="color:var(--muted); padding:20px;">조회된 회의가 없습니다.</td></tr>';
@@ -3877,7 +3986,6 @@
       `).join('');
     }
 
-    // 4. 참석 대상별 누적 참석횟수 및 참석률 표
     const memTbody = document.getElementById('stats-member-tbody');
     const memTfoot = document.getElementById('stats-member-tfoot');
     if (!memberRows.length) {
