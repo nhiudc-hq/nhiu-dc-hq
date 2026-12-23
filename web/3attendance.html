@@ -1609,18 +1609,15 @@
     const normName = normalizeNameKey((r && r.name) || (matched && matched.name));
     const normBranch = formatBranchName((r && r.branch) || (matched && matched.branch));
 
-    let oneWayKm = parseKmValue(
-      r && (r.oneWayKm ?? r.one_way_km ?? r.travelKm ?? r.distanceKm ?? r.distance)
-    );
-
-    if (oneWayKm === null && matched) {
+    // 1순위: 명단(matched) 또는 localStorage에 저장된 oneWayKm (수정 반영 최우선)
+    let oneWayKm = null;
+    if (matched) {
       oneWayKm = parseKmValue(matched.oneWayKm ?? matched.one_way_km ?? matched.travelKm ?? matched.distanceKm ?? matched.distance);
     }
-
     if (oneWayKm === null) {
       const keys = [
-        r && r.memberId ? 'id:' + r.memberId : '',
         matched && matched.memberId ? 'id:' + matched.memberId : '',
+        r && r.memberId ? 'id:' + r.memberId : '',
         normEmpId ? 'emp:' + normEmpId : '',
         (normEmpId && normName) ? `empname:${normEmpId}|${normName}` : '',
         (normBranch && normName) ? `bn:${normBranch}|${normName}` : '',
@@ -1629,16 +1626,22 @@
       oneWayKm = getMemberKmByAnyKey(keys);
     }
 
+    // 2순위: 출석 기록(r) 자체의 거리 필드
+    if (oneWayKm === null && r) {
+      oneWayKm = parseKmValue(r.oneWayKm ?? r.one_way_km ?? r.travelKm ?? r.distanceKm ?? r.distance);
+    }
+
+    // 3순위: 비고/예외사유 텍스트 내 편도/왕복 km
     if (oneWayKm === null && r) {
       const textSources = [r.feeNote, r.exceptionReason, r.proxyReason, r.reason, r.note];
-      for (const src of textSources) {
-        if (!src) continue;
-        const mOne = String(src).match(/편도\s*([0-9]+(?:\.[0-9]+)?)\s*km/i);
+      for (const srcText of textSources) {
+        if (!srcText) continue;
+        const mOne = String(srcText).match(/편도\s*([0-9]+(?:\.[0-9]+)?)\s*km/i);
         if (mOne) {
           oneWayKm = parseKmValue(mOne[1]);
           break;
         }
-        const mRt = String(src).match(/왕복\s*([0-9]+(?:\.[0-9]+)?)\s*km/i);
+        const mRt = String(srcText).match(/왕복\s*([0-9]+(?:\.[0-9]+)?)\s*km/i);
         if (mRt) {
           const rtNum = parseKmValue(mRt[1]);
           if (rtNum !== null) {
@@ -1649,6 +1652,7 @@
       }
     }
 
+    // 4순위: 왕복직선거리 / 2
     if (oneWayKm === null && r) {
       const rt = parseKmValue(r.roundTripKm);
       oneWayKm = rt !== null ? rt / 2 : null;
@@ -1672,7 +1676,6 @@
       feeNote: feeNote
     };
   }
-
   function onTravelCalcModeChange() {
     const bracketInfo = document.getElementById('cfg-bracket-info');
     if (bracketInfo) bracketInfo.style.display = 'block';
@@ -3197,13 +3200,14 @@
     }
 
     const oneWayKmRaw = (document.getElementById('mem-oneway-km') || {}).value;
-    const oneWayKm = (oneWayKmRaw !== undefined && String(oneWayKmRaw).trim() !== '') ? Number(oneWayKmRaw) : '';
+    const parsedKm = parseKmValue(oneWayKmRaw);
+    const oneWayKm = parsedKm !== null ? parsedKm : '';
     let manualFeeVal = document.getElementById('mem-manual-fee').value;
     let exceptionReasonVal = document.getElementById('mem-exception-reason').value.trim();
 
-    if (oneWayKm !== '' && !isNaN(oneWayKm) && manualFeeVal === '') {
+    if (oneWayKm !== '') {
       const bracket = calculateBracketFee(oneWayKm);
-      if (bracket) {
+      if (bracket && (!exceptionReasonVal || manualFeeVal === '')) {
         manualFeeVal = String(bracket.fee);
       }
     }
@@ -3221,21 +3225,23 @@
       exceptionReason: exceptionReasonVal
     };
     saveMemberOneWayKmMulti(member, oneWayKm);
+
     callBackend('saveMember', [member, STATE.activeMeeting && STATE.activeMeeting.meetingId], data => {
-      if (data && data.members) {
-        const saved = data.members.find(x =>
-          (member.memberId && x.memberId === member.memberId) ||
-          (formatEmpId(x.empId) === empId && normalizeNameKey(x.name) === normalizeNameKey(name))
-        );
-        if (saved && oneWayKm !== '') {
-          saveMemberOneWayKmMulti(saved, oneWayKm);
-        }
+      if (data && Array.isArray(data.members)) {
+        data.members.forEach(item => {
+          const isTarget =
+            (member.memberId && item.memberId === member.memberId) ||
+            (formatEmpId(item.empId) === formatEmpId(empId) && normalizeNameKey(item.name) === normalizeNameKey(name));
+          if (isTarget && oneWayKm !== '') {
+            item.oneWayKm = oneWayKm;
+            saveMemberOneWayKmMulti(item, oneWayKm);
+          }
+        });
       }
       resetMemberForm();
       renderAll(data);
     });
   }
-
   function editMember(memberId) {
     const m = STATE.members.find(x => x.memberId === memberId);
     if (!m) return;
