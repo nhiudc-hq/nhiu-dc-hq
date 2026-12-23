@@ -266,7 +266,7 @@
       font-size: 0.92rem;
     }
 
-    /* 메인 탭 (일반 사용자: 1열 QR 출석 / 관리자 인증 후 참석자 서명부·QR 관리 노출: 4열) */
+    /* 메인 탭 */
     .main-tabs {
       display: grid;
       grid-template-columns: 1fr;
@@ -775,7 +775,7 @@
     <button class="btn btn-green" onclick="copyQuorumReport()">성원보고 문구 복사</button>
   </div>
 
-  <!-- 메인 탭 (일반 사용자: QR 출석 / 관리자 인증 시 참석자 서명부·QR 관리·누적 참석 통계 노출) -->
+  <!-- 메인 탭 -->
   <div class="main-tabs" id="main-tabs-bar">
     <div class="main-tab active" id="tab-btn-scan" onclick="switchMainTab('scan')">QR 출석</div>
     <div class="main-tab" id="tab-btn-sheet" onclick="switchMainTab('sheet')">참석자 서명부</div>
@@ -830,10 +830,9 @@
     </div>
   </div>
 
-  <!-- TAB 2: 참석대상 명단·QR 관리 (관리자 인증 시 표시) -->
+  <!-- TAB 2: 참석대상 명단·QR 관리 -->
   <div class="tab-panel" id="panel-members">
     <div class="members-layout">
-      <!-- 좌측: 회의참석대상 등록/수정 -->
       <div class="register-card">
         <div class="register-header">
           <h3 id="member-form-title">회의참석대상 등록</h3>
@@ -854,27 +853,6 @@
           <label>소속 *</label>
           <select id="mem-branch">
             <option value="">-- 선택 --</option>
-            <option value="계룡">계룡</option>
-            <option value="공주">공주</option>
-            <option value="금산">금산</option>
-            <option value="논산">논산</option>
-            <option value="당진">당진</option>
-            <option value="대전동부">대전동부</option>
-            <option value="대전서부">대전서부</option>
-            <option value="대전유성">대전유성</option>
-            <option value="대전중부">대전중부</option>
-            <option value="대전지역본부">대전지역본부</option>
-            <option value="보령">보령</option>
-            <option value="부여">부여</option>
-            <option value="서산">서산</option>
-            <option value="서천">서천</option>
-            <option value="세종">세종</option>
-            <option value="아산">아산</option>
-            <option value="예산">예산</option>
-            <option value="천안">천안</option>
-            <option value="청양">청양</option>
-            <option value="태안">태안</option>
-            <option value="홍성">홍성</option>
           </select>
         </div>
         <div class="form-group" id="mem-position-group">
@@ -913,7 +891,6 @@
         <button id="cancel-edit-btn" class="btn btn-outline" style="width:100%; margin-top:6px; display:none;" onclick="resetMemberForm()">수정 취소</button>
       </div>
 
-      <!-- 우측: 생성된 QR 코드 카드 목록 -->
       <div>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <span style="font-size:0.84rem; color:var(--muted);">
@@ -926,7 +903,7 @@
     </div>
   </div>
 
-  <!-- TAB 3: 출석·대리참석 서명부 (여비정산) -->
+  <!-- TAB 3: 출석·대리참석 서명부 -->
   <div class="tab-panel" id="panel-sheet">
     <div class="card">
       <div class="card-header">
@@ -1007,10 +984,9 @@
     </div>
   </div>
 
-  <!-- TAB 4: 회의 종류별 · 참석 대상별 누적 참석 통계 -->
+  <!-- TAB 4: 누적 참석 통계 -->
   <div class="tab-panel" id="panel-stats">
     <div id="stats-load-status" class="stats-progress-bar"></div>
-
     <div class="card">
       <div class="card-header">
         <h3>📊 회의 종류별 · 참석 대상별 누적 참석 통계</h3>
@@ -1400,9 +1376,7 @@
   function formatEmpId(val) {
     const s = String(val ?? '').trim().replace(/^'+/, '');
     if (!s) return '';
-    if (/^\d{1,6}$/.test(s)) {
-      return s.padStart(6, '0');
-    }
+    if (/^\d{1,6}$/.test(s)) return s.padStart(6, '0');
     return s;
   }
 
@@ -1416,41 +1390,22 @@
   function formatBranchName(name) {
     let s = String(name || '').trim();
     if (!s) return '';
-    if (
-      s === '지역본부' ||
-      s === '지역본부지부' ||
-      s === '대전지역본부지부' ||
-      s === '대전충남지역본부' ||
-      s === '대전충남지역본부지부'
-    ) {
+    if (['지역본부', '지역본부지부', '대전지역본부지부', '대전충남지역본부', '대전충남지역본부지부'].includes(s)) {
       return '대전지역본부지부';
     }
-    if (s === '대전지역본부') {
-      return '대전지역본부';
-    }
+    if (s === '대전지역본부') return '대전지역본부';
     s = s.replace(/지부$/, '').trim();
-    if (s === '지역본부' || s === '대전충남지역본부') {
-      return '대전지역본부지부';
-    }
+    if (s === '지역본부' || s === '대전충남지역본부') return '대전지역본부지부';
     return s;
   }
 
   function formatQrAffiliation(branchOrAffiliation) {
     const raw = String(branchOrAffiliation || '').trim();
     if (!raw) return '';
-    if (
-      raw === '대전지역본부' ||
-      raw === '지역본부' ||
-      raw === '지역본부지부' ||
-      raw === '대전지역본부지부' ||
-      raw === '대전충남지역본부' ||
-      raw === '대전충남지역본부지부'
-    ) {
+    if (['대전지역본부', '지역본부', '지역본부지부', '대전지역본부지부', '대전충남지역본부', '대전충남지역본부지부'].includes(raw)) {
       return '대전지역본부지부';
     }
-    if (raw === '대충본부' || raw === '대전충남본부') {
-      return raw;
-    }
+    if (raw === '대충본부' || raw === '대전충남본부') return raw;
     return raw.endsWith('지부') ? raw : `${raw}지부`;
   }
 
@@ -1467,25 +1422,15 @@
     return Array.from(new Set(merged)).sort((a, b) => a.localeCompare(b, 'ko-KR'));
   }
 
-  function getTravelCalcMode() {
-    return 'BRACKET';
-  }
+  function getTravelCalcMode() { return 'BRACKET'; }
 
   function setTravelCalcMode() {
-    try {
-      localStorage.setItem(TRAVEL_CALC_MODE_KEY, 'BRACKET');
-    } catch (e) {}
-    if (STATE && STATE.travelConfig) {
-      STATE.travelConfig.calcMode = 'BRACKET';
-    }
+    try { localStorage.setItem(TRAVEL_CALC_MODE_KEY, 'BRACKET'); } catch (e) {}
+    if (STATE && STATE.travelConfig) STATE.travelConfig.calcMode = 'BRACKET';
   }
 
   function getMemberOneWayKmMap() {
-    try {
-      return JSON.parse(localStorage.getItem(MEMBER_ONEWAY_KM_KEY) || '{}');
-    } catch (e) {
-      return {};
-    }
+    try { return JSON.parse(localStorage.getItem(MEMBER_ONEWAY_KM_KEY) || '{}'); } catch (e) { return {}; }
   }
 
   function saveMemberOneWayKm(memberId, empId, kmVal) {
@@ -1500,16 +1445,12 @@
       if (cleaned === '' || isNaN(cleaned)) delete map['emp:' + normEmpId];
       else map['emp:' + normEmpId] = cleaned;
     }
-    try {
-      localStorage.setItem(MEMBER_ONEWAY_KM_KEY, JSON.stringify(map));
-    } catch (e) {}
+    try { localStorage.setItem(MEMBER_ONEWAY_KM_KEY, JSON.stringify(map)); } catch (e) {}
   }
 
   function getMemberOneWayKm(m) {
     if (!m) return '';
-    if (m.oneWayKm !== undefined && m.oneWayKm !== null && m.oneWayKm !== '') {
-      return Number(m.oneWayKm);
-    }
+    if (m.oneWayKm !== undefined && m.oneWayKm !== null && m.oneWayKm !== '') return Number(m.oneWayKm);
     const map = getMemberOneWayKmMap();
     if (m.memberId && map['id:' + m.memberId] !== undefined) return map['id:' + m.memberId];
     const normEmpId = formatEmpId(m.empId);
@@ -1536,9 +1477,7 @@
     return Number.isFinite(num) && num >= 0 ? num : null;
   }
 
-  function normalizeNameKey(name) {
-    return String(name || '').replace(/\s+/g, '').trim();
-  }
+  function normalizeNameKey(name) { return String(name || '').replace(/\s+/g, '').trim(); }
 
   function getMemberKmByAnyKey(keys) {
     const map = getMemberOneWayKmMap();
@@ -1571,9 +1510,7 @@
       if (cleaned === '' || isNaN(cleaned)) delete map[k];
       else map[k] = cleaned;
     });
-    try {
-      localStorage.setItem(MEMBER_ONEWAY_KM_KEY, JSON.stringify(map));
-    } catch (e) {}
+    try { localStorage.setItem(MEMBER_ONEWAY_KM_KEY, JSON.stringify(map)); } catch (e) {}
   }
 
   function findMatchingMemberForRecord(r) {
@@ -1609,7 +1546,6 @@
     const normName = normalizeNameKey((r && r.name) || (matched && matched.name));
     const normBranch = formatBranchName((r && r.branch) || (matched && matched.branch));
 
-    // 1순위: 명단(matched) 또는 localStorage에 저장된 oneWayKm (수정 반영 최우선)
     let oneWayKm = null;
     if (matched) {
       oneWayKm = parseKmValue(matched.oneWayKm ?? matched.one_way_km ?? matched.travelKm ?? matched.distanceKm ?? matched.distance);
@@ -1625,39 +1561,26 @@
       ];
       oneWayKm = getMemberKmByAnyKey(keys);
     }
-
-    // 2순위: 출석 기록(r) 자체의 거리 필드
     if (oneWayKm === null && r) {
       oneWayKm = parseKmValue(r.oneWayKm ?? r.one_way_km ?? r.travelKm ?? r.distanceKm ?? r.distance);
     }
-
-    // 3순위: 비고/예외사유 텍스트 내 편도/왕복 km
     if (oneWayKm === null && r) {
       const textSources = [r.feeNote, r.exceptionReason, r.proxyReason, r.reason, r.note];
       for (const srcText of textSources) {
         if (!srcText) continue;
         const mOne = String(srcText).match(/편도\s*([0-9]+(?:\.[0-9]+)?)\s*km/i);
-        if (mOne) {
-          oneWayKm = parseKmValue(mOne[1]);
-          break;
-        }
+        if (mOne) { oneWayKm = parseKmValue(mOne[1]); break; }
         const mRt = String(srcText).match(/왕복\s*([0-9]+(?:\.[0-9]+)?)\s*km/i);
         if (mRt) {
           const rtNum = parseKmValue(mRt[1]);
-          if (rtNum !== null) {
-            oneWayKm = rtNum / 2;
-            break;
-          }
+          if (rtNum !== null) { oneWayKm = rtNum / 2; break; }
         }
       }
     }
-
-    // 4순위: 왕복직선거리 / 2
     if (oneWayKm === null && r) {
       const rt = parseKmValue(r.roundTripKm);
       oneWayKm = rt !== null ? rt / 2 : null;
     }
-
     if (oneWayKm === null) oneWayKm = 0;
 
     const noteStr = String((r && r.feeNote) || '').trim();
@@ -1666,16 +1589,16 @@
     const appliedFee = isManualOverride
       ? Number((r && r.appliedFee) || 0)
       : (bracket ? bracket.fee : 0);
-    const feeNote = isManualOverride ? noteStr : '';
 
     return {
       isBracket: true,
       distanceLabel: '편도',
       distanceKm: oneWayKm,
       appliedFee: appliedFee,
-      feeNote: feeNote
+      feeNote: isManualOverride ? noteStr : ''
     };
   }
+
   function onTravelCalcModeChange() {
     const bracketInfo = document.getElementById('cfg-bracket-info');
     if (bracketInfo) bracketInfo.style.display = 'block';
@@ -1721,20 +1644,13 @@
     docgen: '4docgen.html'
   };
 
-  const FIXED_EXEC_POSITIONS = [
-    '본부장',
-    '수석부본부장',
-    '부본부장',
-    '사무국장'
-  ];
-
+  const FIXED_EXEC_POSITIONS = ['본부장', '수석부본부장', '부본부장', '사무국장'];
   const SORTED_EXEC_DEPT_POSITIONS = [
     '교육부장', '문화부장', '미디어소통부장', '법규부장', '복리후생부장',
     '선전부장', '여성부장', '연대사업부장', '장기요양부장', '쟁의부장',
     '정보통신부장', '정책부장', '조사통계부장', '조직부장', '청년부장',
     '총무부장', '편집부장'
   ].sort((a, b) => a.localeCompare(b, 'ko-KR'));
-
   const EXEC_POSITIONS = [...FIXED_EXEC_POSITIONS, ...SORTED_EXEC_DEPT_POSITIONS];
 
   let STATE = {
@@ -1754,24 +1670,16 @@
   let isAdminSettingsMinimized = false;
 
   function getLocalAdminPin() {
-    try {
-      return localStorage.getItem(ADMIN_PIN_STORAGE_KEY) || '2026';
-    } catch (e) {
-      return '2026';
-    }
+    try { return localStorage.getItem(ADMIN_PIN_STORAGE_KEY) || '2026'; } catch (e) { return '2026'; }
   }
 
   function setLocalAdminPin(nextPin) {
-    try {
-      localStorage.setItem(ADMIN_PIN_STORAGE_KEY, String(nextPin));
-    } catch (e) {}
+    try { localStorage.setItem(ADMIN_PIN_STORAGE_KEY, String(nextPin)); } catch (e) {}
   }
 
   function applyAdminAccessUi() {
     const tabsBar = document.getElementById('main-tabs-bar');
-    if (tabsBar) {
-      tabsBar.classList.toggle('admin-unlocked', Boolean(isAdminAuthenticated));
-    }
+    if (tabsBar) tabsBar.classList.toggle('admin-unlocked', Boolean(isAdminAuthenticated));
     if (!isAdminAuthenticated && (
       document.getElementById('panel-members').classList.contains('active') ||
       document.getElementById('panel-sheet').classList.contains('active') ||
@@ -1781,13 +1689,8 @@
     }
   }
 
-  function formatCategoryDisplay(cat) {
-    return cat === '상무집행위원' ? '집행부' : String(cat || '');
-  }
-
-  function formatVoteDisplay(hasVote) {
-    return hasVote ? '의결' : '비의결';
-  }
+  function formatCategoryDisplay(cat) { return cat === '상무집행위원' ? '집행부' : String(cat || ''); }
+  function formatVoteDisplay(hasVote) { return hasVote ? '의결' : '비의결'; }
 
   function getSystemLinks() {
     try {
@@ -1802,11 +1705,8 @@
     const base = links[targetKey] || DEFAULT_SYSTEM_LINKS[targetKey];
     if (!base) return;
     const url = queryParams ? `${base}${base.includes('?') ? '&' : '?'}${queryParams}` : base;
-    if (typeof google !== 'undefined' && google.script) {
-      window.open(url, '_blank', 'noopener');
-    } else {
-      window.location.href = url;
-    }
+    if (typeof google !== 'undefined' && google.script) window.open(url, '_blank', 'noopener');
+    else window.location.href = url;
   }
 
   function onProxyTypeChange() {
@@ -1821,22 +1721,14 @@
   function formatStartTimeOnly(rawTime) {
     const str = String(rawTime || '').trim();
     if (!str) return '시간 미지정';
-
     const gmtMatch = str.match(/\b(\d{1,2}):(\d{2})(?::\d{2})?\s*GMT/i);
-    if (gmtMatch) {
-      return `${String(Number(gmtMatch[1])).padStart(2, '0')}:${gmtMatch[2]}`;
-    }
-
+    if (gmtMatch) return `${String(Number(gmtMatch[1])).padStart(2, '0')}:${gmtMatch[2]}`;
     if (/^\d{4}-\d{2}-\d{2}T/.test(str)) {
       const d = new Date(str);
-      if (!isNaN(d.getTime())) {
-        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-      }
+      if (!isNaN(d.getTime())) return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
-
     const parts = str.split(/\s*(?:~|-|–|—|부터)\s*/);
     const first = (parts[0] || str).trim();
-
     const ampmMatch = first.match(/^(오전|오후)\s*(\d{1,2}):(\d{2})(?::\d{2})?$/);
     if (ampmMatch) {
       let h = Number(ampmMatch[2]);
@@ -1844,12 +1736,8 @@
       if (ampmMatch[1] === '오전' && h === 12) h = 0;
       return `${String(h).padStart(2, '0')}:${ampmMatch[3]}`;
     }
-
     const hmMatch = first.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
-    if (hmMatch) {
-      return `${String(Number(hmMatch[1])).padStart(2, '0')}:${hmMatch[2]}`;
-    }
-
+    if (hmMatch) return `${String(Number(hmMatch[1])).padStart(2, '0')}:${hmMatch[2]}`;
     return first;
   }
 
@@ -1857,14 +1745,10 @@
     const dStr = String(rawDate || '').trim();
     if (!dStr) return '';
     const dMatch = dStr.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-    if (dMatch) {
-      return `${Number(dMatch[1])}년 ${Number(dMatch[2])}월 ${Number(dMatch[3])}일`;
-    }
+    if (dMatch) return `${Number(dMatch[1])}년 ${Number(dMatch[2])}월 ${Number(dMatch[3])}일`;
     if (/GMT|^\d{4}-\d{2}-\d{2}T/i.test(dStr)) {
       const d = new Date(dStr);
-      if (!isNaN(d.getTime())) {
-        return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
-      }
+      if (!isNaN(d.getTime())) return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
     }
     return dStr;
   }
@@ -1883,7 +1767,6 @@
         timeText = startTime;
       }
     }
-
     if (dateText && timeText) return `${dateText} ${timeText}`;
     return dateText || timeText || '일시 미지정';
   }
@@ -1918,8 +1801,7 @@
 
   function extractExceptionReasonOnly(r) {
     if (!r) return '';
-    const candidates = [r.exceptionReason, r.proxyReason];
-    for (const raw of candidates) {
+    for (const raw of [r.exceptionReason, r.proxyReason]) {
       if (raw !== undefined && raw !== null && String(raw).trim() !== '') {
         const s = String(raw).trim();
         if (!isAutoGeneratedReasonText(s)) return s;
@@ -1927,7 +1809,6 @@
     }
     const note = String(r.feeNote || '').trim();
     if (!note || isAutoGeneratedReasonText(note)) return '';
-
     const manualParenMatch = note.match(/^수동(?:조정|여비|입력)?\s*\((.+)\)$/);
     if (manualParenMatch) {
       const inner = manualParenMatch[1].trim();
@@ -1958,7 +1839,27 @@
   let isScanSubmitting = false;
 
   function setLoading(flag) {
-    document.getElementById('loading').style.display = flag ? 'flex' : 'none';
+    const el = document.getElementById('loading');
+    if (el) el.style.display = flag ? 'flex' : 'none';
+  }
+
+  function parseGasResponseText(text, status) {
+    const trimmed = String(text || '').trim();
+    let json;
+    try {
+      json = JSON.parse(trimmed);
+    } catch (e) {
+      const snippet = trimmed.slice(0, 140).replace(/\s+/g, ' ');
+      throw new Error(`서버 응답 파싱 실패 (HTTP ${status}): ${snippet || '빈 응답'}`);
+    }
+    if (json && typeof json === 'object') {
+      if (json.ok === false) {
+        throw new Error(json.error || json.message || '서버 처리 중 오류가 발생했습니다.');
+      }
+      if (json.ok === true && json.data !== undefined) return json.data;
+      if (json.data !== undefined && !json.meetings && !json.activeMeeting) return json.data;
+    }
+    return json;
   }
 
   function callBackend(action, args, onSuccess, customErrorHandler) {
@@ -1968,11 +1869,8 @@
 
     if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run[action] === 'function') {
       google.script.run
-        .withSuccessHandler(res => {
-          setLoading(false);
-          onSuccess(res);
-        })
-        .withFailureHandler(handleErr)[action](...argList);
+        .withSuccessHandler(res => { setLoading(false); onSuccess(res); })
+        .withFailureHandler(err => { setLoading(false); handleErr(err); })[action](...argList);
       return;
     }
 
@@ -1984,19 +1882,14 @@
     })
       .then(async response => {
         const text = await response.text();
-        let json;
-        try {
-          json = JSON.parse(text);
-        } catch (e) {
-          throw new Error('Apps Script(Code.gs)에 최신 doPost 코드를 반영하고 [배포 관리 → 새 버전]으로 배포해주세요.');
-        }
-        if (!json.ok) {
-          throw new Error(json.error || '서버 처리 중 오류가 발생했습니다.');
-        }
+        const data = parseGasResponseText(text, response.status);
         setLoading(false);
-        onSuccess(json.data);
+        onSuccess(data);
       })
-      .catch(handleErr);
+      .catch(err => {
+        setLoading(false);
+        handleErr(err);
+      });
   }
 
   window.onload = function() {
@@ -2013,11 +1906,7 @@
     const win = document.getElementById('admin-settings-window');
     if (!handle || !win) return;
 
-    let dragging = false;
-    let startX = 0;
-    let startY = 0;
-    let origLeft = 0;
-    let origTop = 0;
+    let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
 
     handle.addEventListener('mousedown', (e) => {
       if (e.target.closest('button')) return;
@@ -2036,14 +1925,10 @@
 
     document.addEventListener('mousemove', (e) => {
       if (!dragging) return;
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
       const maxLeft = Math.max(8, window.innerWidth - win.offsetWidth - 8);
       const maxTop = Math.max(8, window.innerHeight - 60);
-      const nextLeft = Math.min(maxLeft, Math.max(8, origLeft + dx));
-      const nextTop = Math.min(maxTop, Math.max(8, origTop + dy));
-      win.style.left = `${nextLeft}px`;
-      win.style.top = `${nextTop}px`;
+      win.style.left = `${Math.min(maxLeft, Math.max(8, origLeft + (e.clientX - startX)))}px`;
+      win.style.top = `${Math.min(maxTop, Math.max(8, origTop + (e.clientY - startY)))}px`;
     });
 
     document.addEventListener('mouseup', () => {
@@ -2067,13 +1952,7 @@
 
     const sp = new URLSearchParams(window.location.search);
     if (sp.get('newMeeting') === '1') {
-      applyParams({
-        newMeeting: '1',
-        type: sp.get('type'),
-        date: sp.get('date'),
-        time: sp.get('time'),
-        place: sp.get('place')
-      });
+      applyParams({ newMeeting: '1', type: sp.get('type'), date: sp.get('date'), time: sp.get('time'), place: sp.get('place') });
       return;
     }
     try {
@@ -2081,22 +1960,14 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         localStorage.removeItem(SCHEDULE_TO_MEETING_KEY);
-        applyParams({
-          newMeeting: '1',
-          type: parsed.meetingType,
-          date: parsed.date,
-          time: parsed.time,
-          place: parsed.place
-        });
+        applyParams({ newMeeting: '1', type: parsed.meetingType, date: parsed.date, time: parsed.time, place: parsed.place });
         return;
       }
     } catch (e) {}
 
     if (typeof google !== 'undefined' && google.script && google.script.url) {
       google.script.url.getLocation(loc => {
-        if (loc && loc.parameter && loc.parameter.newMeeting === '1') {
-          applyParams(loc.parameter);
-        }
+        if (loc && loc.parameter && loc.parameter.newMeeting === '1') applyParams(loc.parameter);
       });
     }
   }
@@ -2109,7 +1980,6 @@
       syncPill.classList.remove('error');
     }
     callBackend('getInitialData', [targetId], renderAll, err => {
-      setLoading(false);
       const titleEl = document.getElementById('top-meeting-title');
       if (titleEl && titleEl.textContent === '회의 정보를 불러오는 중...') {
         titleEl.textContent = '회의 정보를 불러오지 못했습니다 (새로고침 또는 관리자 설정 확인)';
@@ -2134,9 +2004,7 @@
       const optText = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '선택된 카메라';
       return { config: val.slice(7), label: optText };
     }
-    if (val === 'facing:environment') {
-      return { config: { facingMode: 'environment' }, label: '후면 카메라' };
-    }
+    if (val === 'facing:environment') return { config: { facingMode: 'environment' }, label: '후면 카메라' };
     return { config: { facingMode: 'user' }, label: '전면 카메라' };
   }
 
@@ -2146,7 +2014,6 @@
       if (!devices || !devices.length) return;
       const sel = document.getElementById('qr-camera-select');
       const currentVal = sel.value;
-
       const group = document.createElement('optgroup');
       group.label = '감지된 카메라 기기';
       devices.forEach((dev, idx) => {
@@ -2168,10 +2035,7 @@
       return;
     }
     if (isScannerRunning || isCameraBusy) return;
-
-    if (!html5QrCode) {
-      html5QrCode = new Html5Qrcode('qr-reader');
-    }
+    if (!html5QrCode) html5QrCode = new Html5Qrcode('qr-reader');
 
     const { config, label } = getSelectedCameraConfig();
     isCameraBusy = true;
@@ -2229,19 +2093,14 @@
     const val = document.getElementById('qr-camera-select').value;
     if (val === 'facing:user') currentFacingMode = 'user';
     if (val === 'facing:environment') currentFacingMode = 'environment';
-    if (isScannerRunning) {
-      stopQrCamera(() => startQrCamera());
-    }
+    if (isScannerRunning) stopQrCamera(() => startQrCamera());
   }
 
   function toggleFrontRearCamera() {
     currentFacingMode = (currentFacingMode === 'user') ? 'environment' : 'user';
     document.getElementById('qr-camera-select').value = `facing:${currentFacingMode}`;
-    if (isScannerRunning) {
-      stopQrCamera(() => startQrCamera());
-    } else {
-      startQrCamera();
-    }
+    if (isScannerRunning) stopQrCamera(() => startQrCamera());
+    else startQrCamera();
   }
 
   function showScanFeedback(isSuccess, message) {
@@ -2251,6 +2110,10 @@
   }
 
   function processScannedQrCode(code) {
+    if (!STATE.activeMeeting || !STATE.activeMeeting.meetingId) {
+      showScanFeedback(false, '⚠️ 활성 회의 정보가 없습니다. 관리자 설정에서 회의를 먼저 선택해 주세요.');
+      return;
+    }
     if (isScanSubmitting) {
       showScanFeedback(false, '⏳ 이전 QR 출석 처리를 진행 중입니다. 잠시 후 다시 스캔해 주세요.');
       return;
@@ -2260,17 +2123,13 @@
     if (code.startsWith('{')) {
       try {
         const parsed = JSON.parse(code);
-        if (parsed && parsed.memberId) {
-          resolvedCode = String(parsed.memberId).trim();
-        }
+        if (parsed && parsed.memberId) resolvedCode = String(parsed.memberId).trim();
       } catch (e) {}
     }
     if (/^\d{1,6}$/.test(code) && Array.isArray(STATE.members)) {
       const targetEmp = formatEmpId(code);
       const matches = STATE.members.filter(m => formatEmpId(m.empId) === targetEmp);
-      if (matches.length === 1 && matches[0].memberId) {
-        resolvedCode = matches[0].memberId;
-      }
+      if (matches.length === 1 && matches[0].memberId) resolvedCode = matches[0].memberId;
     }
     callBackend('registerAttendance', [{
       meetingId: STATE.activeMeeting.meetingId,
@@ -2279,27 +2138,34 @@
     }], data => {
       isScanSubmitting = false;
       renderAll(data);
-      const latest = data.attendance[data.attendance.length - 1];
+      const latest = (data && Array.isArray(data.attendance)) ? data.attendance[data.attendance.length - 1] : null;
       if (latest) {
         const eff = getEffectiveAttendanceDisplay(latest);
-        showScanFeedback(
-          true,
-          `✅ [${latest.name} / ${latest.branch}] 출석 확인 완료! (${eff.distanceLabel} ${eff.distanceKm.toFixed(2)}km · 적용여비 ${eff.appliedFee.toLocaleString()}원)`
-        );
+        showScanFeedback(true, `✅ [${latest.name} / ${latest.branch}] 출석 확인 완료! (${eff.distanceLabel} ${eff.distanceKm.toFixed(2)}km · 적용여비 ${eff.appliedFee.toLocaleString()}원)`);
       } else {
         showScanFeedback(true, `✅ [${code}] 출석 확인 완료!`);
       }
     }, err => {
       isScanSubmitting = false;
-      setLoading(false);
-      const msg = err && err.message ? err.message : String(err);
-      showScanFeedback(false, `⚠️ ${msg}`);
+      showScanFeedback(false, `⚠️ ${err && err.message ? err.message : String(err)}`);
     });
   }
 
   function renderAll(data) {
-    if (data && Array.isArray(data.members)) {
-      data.members.forEach(item => {
+    if (!data || typeof data !== 'object') return;
+    const nextData = Object.assign({
+      spreadsheetUrl: STATE.spreadsheetUrl || '',
+      meetings: [],
+      activeMeeting: null,
+      travelConfig: { calcMode: 'BRACKET' },
+      branches: [],
+      members: [],
+      attendance: [],
+      cacheList: []
+    }, data);
+
+    if (Array.isArray(nextData.members)) {
+      nextData.members.forEach(item => {
         if (item && item.empId !== undefined) item.empId = formatEmpId(item.empId);
         const existingKm = parseKmValue(item && (item.oneWayKm ?? item.one_way_km ?? item.travelKm ?? item.distanceKm ?? item.distance));
         if (existingKm === null && item) {
@@ -2317,16 +2183,15 @@
         }
       });
     }
-    if (data && Array.isArray(data.attendance)) {
-      data.attendance.forEach(item => {
+    if (Array.isArray(nextData.attendance)) {
+      nextData.attendance.forEach(item => {
         if (item && item.empId !== undefined) item.empId = formatEmpId(item.empId);
       });
     }
-    STATE = data;
-    if (STATE.travelConfig) {
-      STATE.travelConfig.calcMode = 'BRACKET';
-    }
-    const m = data.activeMeeting;
+
+    STATE = nextData;
+    if (STATE.travelConfig) STATE.travelConfig.calcMode = 'BRACKET';
+    const m = STATE.activeMeeting;
 
     const syncPill = document.getElementById('top-sync-pill');
     if (syncPill) {
@@ -2334,54 +2199,45 @@
       syncPill.classList.remove('error');
     }
 
-    if (data.spreadsheetUrl) {
-      document.getElementById('sheet-link').href = data.spreadsheetUrl;
-    }
+    if (STATE.spreadsheetUrl) document.getElementById('sheet-link').href = STATE.spreadsheetUrl;
 
     if (m) {
       const cleanTitle = String(m.meetingTitle || '제목 미지정 회의').replace(/\s*\([^)]*\)\s*$/, '').trim();
       document.getElementById('top-meeting-title').textContent = cleanTitle || '제목 미지정 회의';
       const dtEl = document.getElementById('top-meeting-datetime');
       if (dtEl) dtEl.textContent = formatKoreanMeetingDateTime(m.meetingDate, m.meetingTime);
-      document.getElementById('top-meeting-place').textContent = m.meetingPlace || `${m.hostBranch} 회의실`;
-      const hostEl = document.getElementById('top-host-branch');
-      if (hostEl) hostEl.textContent = m.hostBranch;
-
+      document.getElementById('top-meeting-place').textContent = m.meetingPlace || `${m.hostBranch || ''} 회의실`;
       const sheetTitleEl = document.getElementById('sheet-card-title');
-      if (sheetTitleEl) {
-        const meetingNameOnly = cleanTitle || '제목 미지정 회의';
-        sheetTitleEl.textContent = `${meetingNameOnly}  전자서명부 및 여비 정산 내역`;
-      }
+      if (sheetTitleEl) sheetTitleEl.textContent = `${cleanTitle || '제목 미지정 회의'}  전자서명부 및 여비 정산 내역`;
     } else {
       document.getElementById('top-meeting-title').textContent = '등록된 회의가 없습니다 (관리자 설정에서 회의를 추가해 주세요)';
     }
 
+    const meetingsList = Array.isArray(STATE.meetings) ? STATE.meetings : [];
     const sel = document.getElementById('meeting-selector');
-    sel.innerHTML = data.meetings.map(item =>
+    sel.innerHTML = meetingsList.map(item =>
       `<option value="${item.meetingId}" ${m && item.meetingId === m.meetingId ? 'selected' : ''}>${item.meetingTitle}</option>`
     ).join('');
 
-    const sortedBranches = getNormalizedBranchList(data.branches);
-
+    const sortedBranches = getNormalizedBranchList(STATE.branches);
     const memBranchSel = document.getElementById('mem-branch');
     if (memBranchSel) {
       const prevVal = formatBranchName(memBranchSel.value);
       memBranchSel.innerHTML = '<option value="">-- 선택 --</option>' +
         sortedBranches.map(b => `<option value="${b}">${b}</option>`).join('');
-      if (prevVal && sortedBranches.includes(prevVal)) {
-        memBranchSel.value = prevVal;
-      }
+      if (prevVal && sortedBranches.includes(prevVal)) memBranchSel.value = prevVal;
     }
-
     document.getElementById('unit-datalist').innerHTML =
       sortedBranches.map(b => `<option value="${b}"></option>`).join('');
 
-    const totalMembers = data.members.length;
-    const voteMembers = data.members.filter(x => x.hasVote).length;
-    const totalAttend = data.attendance.length;
-    const qrCount = data.attendance.filter(x => x.attendType === 'QR출석').length;
-    const proxyCount = data.attendance.filter(x => x.attendType === '대리참석').length;
-    const voteAttend = data.attendance.filter(x => x.hasVote).length;
+    const membersList = Array.isArray(STATE.members) ? STATE.members : [];
+    const attendanceList = Array.isArray(STATE.attendance) ? STATE.attendance : [];
+    const totalMembers = membersList.length;
+    const voteMembers = membersList.filter(x => x.hasVote).length;
+    const totalAttend = attendanceList.length;
+    const qrCount = attendanceList.filter(x => x.attendType === 'QR출석').length;
+    const proxyCount = attendanceList.filter(x => x.attendType === '대리참석').length;
+    const voteAttend = attendanceList.filter(x => x.hasVote).length;
 
     const totalPct = totalMembers > 0 ? ((totalAttend / totalMembers) * 100).toFixed(1) : '0';
     const votePct = voteMembers > 0 ? ((voteAttend / voteMembers) * 100).toFixed(1) : '0';
@@ -2404,8 +2260,8 @@
     if (m && m.meetingId) {
       STATS_MEETING_CACHE[m.meetingId] = {
         meeting: Object.assign({}, m),
-        members: Array.isArray(data.members) ? data.members.map(x => Object.assign({}, x)) : [],
-        attendance: Array.isArray(data.attendance) ? data.attendance.map(x => Object.assign({}, x)) : [],
+        members: membersList.map(x => Object.assign({}, x)),
+        attendance: attendanceList.map(x => Object.assign({}, x)),
         fetchedAt: Date.now()
       };
     }
@@ -2414,13 +2270,11 @@
     renderQrCards();
     renderAttendanceTable();
     const statsPanel = document.getElementById('panel-stats');
-    if (statsPanel && statsPanel.classList.contains('active')) {
-      renderCumulativeStats();
-    }
+    if (statsPanel && statsPanel.classList.contains('active')) renderCumulativeStats();
   }
 
   function getSortedMembers() {
-    return [...STATE.members].sort((a, b) => {
+    return [...(STATE.members || [])].sort((a, b) => {
       const nameCmp = String(a.name || '').localeCompare(String(b.name || ''), 'ko-KR');
       if (nameCmp !== 0) return nameCmp;
       return String(a.empId || '').localeCompare(String(b.empId || ''), 'ko-KR');
@@ -2429,13 +2283,11 @@
 
   function renderQrCards() {
     const wrap = document.getElementById('qr-cards-container');
-    if (!STATE.members.length) {
+    if (!STATE.members || !STATE.members.length) {
       wrap.innerHTML = '<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">좌측 폼에서 회의참석대상을 등록하면 QR 코드가 생성됩니다.</div>';
       return;
     }
-
     const sortedMembers = getSortedMembers();
-
     wrap.innerHTML = sortedMembers.map(m => {
       const displayPos = m.position || (m.category === '지부장' ? '지부장' : '');
       return `
@@ -2458,204 +2310,113 @@
           <button class="btn btn-dark btn-sm" onclick="downloadQrImage('${m.memberId}')">이미지 저장</button>
           <button class="btn btn-green btn-sm" onclick="quickAttendFromCard('${m.memberId}')">즉시 출석</button>
         </div>
-      </div>
-    `;
+      </div>`;
     }).join('');
 
     sortedMembers.forEach(m => {
       const box = document.getElementById(`qr-${m.memberId}`);
       if (box) {
         box.innerHTML = '';
-        new QRCode(box, {
-          text: String(m.memberId || '').trim(),
-          width: 240,
-          height: 240,
-          correctLevel: QRCode.CorrectLevel.L
-        });
+        new QRCode(box, { text: String(m.memberId || '').trim(), width: 240, height: 240, correctLevel: QRCode.CorrectLevel.L });
       }
     });
   }
 
   function buildLabeledQrDataUrl(m) {
-    const qrCanvas = document.querySelector(`#qr-${m.memberId} canvas`);
-    const qrImg = document.querySelector(`#qr-${m.memberId} img`);
-    const source = qrCanvas || qrImg;
+    const source = document.querySelector(`#qr-${m.memberId} canvas`) || document.querySelector(`#qr-${m.memberId} img`);
     if (!source) return null;
-
-    const W = 440;
-    const H = 560;
+    const W = 440, H = 560;
     const out = document.createElement('canvas');
-    out.width = W;
-    out.height = H;
+    out.width = W; out.height = H;
     const ctx = out.getContext('2d');
-
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(12, 12, W - 24, H - 24);
-
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(14, 14, W - 28, 54);
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(14, 68);
-    ctx.lineTo(W - 14, 68);
-    ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 4; ctx.strokeRect(12, 12, W - 24, H - 24);
+    ctx.fillStyle = '#f8fafc'; ctx.fillRect(14, 14, W - 28, 54);
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(14, 68); ctx.lineTo(W - 14, 68); ctx.stroke();
 
     if (m.hasVote) {
-      const voteText = formatVoteDisplay(m.hasVote);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#166534';
-      ctx.font = 'bold 26px "Noto Sans KR"';
-      ctx.fillText(voteText, W / 2, 42);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#166534'; ctx.font = 'bold 26px "Noto Sans KR"';
+      ctx.fillText(formatVoteDisplay(m.hasVote), W / 2, 42);
     }
-
-    const qrSize = 250;
-    const qrX = (W - qrSize) / 2;
-    const qrY = 92;
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(qrX - 12, qrY - 12, qrSize + 24, qrSize + 24);
+    const qrSize = 250, qrX = (W - qrSize) / 2, qrY = 92;
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.strokeRect(qrX - 12, qrY - 12, qrSize + 24, qrSize + 24);
     ctx.drawImage(source, qrX, qrY, qrSize, qrSize);
 
     const posText = String(m.position || (m.category === '지부장' ? '지부장' : '')).trim();
     const nameText = String(m.name || '').trim();
     const centerY = 398;
-
     ctx.textBaseline = 'middle';
     if (posText) {
-      ctx.font = 'bold 28px "Noto Sans KR"';
-      const posW = ctx.measureText(posText).width;
-      ctx.font = 'bold 34px "Noto Sans KR"';
-      const nameW = ctx.measureText(nameText).width;
-      const gap = 12;
-      const totalW = posW + gap + nameW;
-      const startX = (W - totalW) / 2;
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#059669';
-      ctx.font = 'bold 28px "Noto Sans KR"';
-      ctx.fillText(posText, startX, centerY);
-
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 34px "Noto Sans KR"';
-      ctx.fillText(nameText, startX + posW + gap, centerY);
+      ctx.font = 'bold 28px "Noto Sans KR"'; const posW = ctx.measureText(posText).width;
+      ctx.font = 'bold 34px "Noto Sans KR"'; const nameW = ctx.measureText(nameText).width;
+      const gap = 12, startX = (W - (posW + gap + nameW)) / 2;
+      ctx.textAlign = 'left'; ctx.fillStyle = '#059669'; ctx.font = 'bold 28px "Noto Sans KR"'; ctx.fillText(posText, startX, centerY);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 34px "Noto Sans KR"'; ctx.fillText(nameText, startX + posW + gap, centerY);
     } else {
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 34px "Noto Sans KR"';
-      ctx.fillText(nameText, W / 2, centerY);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#0f172a'; ctx.font = 'bold 34px "Noto Sans KR"'; ctx.fillText(nameText, W / 2, centerY);
     }
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#334155';
-    ctx.font = 'bold 22px "Noto Sans KR"';
+    ctx.textAlign = 'center'; ctx.fillStyle = '#334155'; ctx.font = 'bold 22px "Noto Sans KR"';
     ctx.fillText(`${formatQrAffiliation(m.branch) || ''} · 사번 ${formatEmpId(m.empId)}`, W / 2, 448);
-
-    ctx.fillStyle = '#64748b';
-    ctx.font = '600 18px "Noto Sans KR"';
-    const subNote = String(m.memberId || '');
-    ctx.fillText(subNote, W / 2, 492);
-
+    ctx.fillStyle = '#64748b'; ctx.font = '600 18px "Noto Sans KR"';
+    ctx.fillText(String(m.memberId || ''), W / 2, 492);
     return out.toDataURL('image/png');
   }
 
   function printAllQrCards() {
     const sorted = getSortedMembers();
-    if (!sorted.length) {
-      alert('인쇄할 참석대상자가 없습니다.');
-      return;
-    }
+    if (!sorted.length) { alert('인쇄할 참석대상자가 없습니다.'); return; }
     const imgs = sorted.map(m => {
       const url = buildLabeledQrDataUrl(m);
       return url ? `<div class="card"><img src="${url}" /></div>` : '';
     }).join('');
     const w = window.open('', '_blank');
-    if (!w) {
-      alert('팝업이 차단되었습니다. 팝업 허용 후 다시 시도해 주세요.');
-      return;
-    }
-    w.document.write(`
-      <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>전체 QR 일괄 인쇄</title>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" />
-      <style>
-        * { font-family: 'Noto Sans KR'; }
-        body { font-family: 'Noto Sans KR'; margin: 12mm; }
-        h2 { margin: 0 0 12px; font-size: 16px; }
-        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-        .card { break-inside: avoid; text-align: center; }
-        .card img { width: 100%; max-width: 210px; height: auto; }
-        @media print { button { display: none; } }
-      </style></head><body>
-      <h2>${formatMeetingFullHeader(STATE.activeMeeting)} — 참석자 QR 카드 (${sorted.length}명)
-        <button onclick="window.print()" style="margin-left:12px; padding:4px 10px;">인쇄하기</button>
-      </h2>
-      <div class="grid">${imgs}</div>
-      </body></html>
-    `);
+    if (!w) { alert('팝업이 차단되었습니다. 팝업 허용 후 다시 시도해 주세요.'); return; }
+    w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>전체 QR 일괄 인쇄</title><style>body{font-family:'Noto Sans KR';margin:12mm;}h2{margin:0 0 12px;font-size:16px;}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}.card{break-inside:avoid;text-align:center;}.card img{width:100%;max-width:210px;height:auto;}@media print{button{display:none;}}</style></head><body><h2>${formatMeetingFullHeader(STATE.activeMeeting)} — 참석자 QR 카드 (${sorted.length}명)<button onclick="window.print()" style="margin-left:12px;padding:4px 10px;">인쇄하기</button></h2><div class="grid">${imgs}</div></body></html>`);
     w.document.close();
   }
 
   function renderAttendanceTable() {
     const distTh = document.getElementById('attendance-distance-th');
     if (distTh) distTh.textContent = '편도이동거리(km)';
-
     const tbody = document.getElementById('attendance-tbody');
     const tfoot = document.getElementById('attendance-tfoot');
-    if (!STATE.attendance.length) {
-      tbody.innerHTML = '<tr><td colspan="11" class="text-center" style="color:var(--muted); padding:24px;">아직 출석 등록된 인원이 없습니다.</td></tr>';
+    const list = Array.isArray(STATE.attendance) ? STATE.attendance : [];
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="11" class="text-center" style="color:var(--muted);padding:24px;">아직 출석 등록된 인원이 없습니다.</td></tr>';
       if (tfoot) tfoot.innerHTML = '';
       return;
     }
-    let totalKm = 0;
-    let totalFee = 0;
-    tbody.innerHTML = STATE.attendance.map((r, idx) => {
+    let totalKm = 0, totalFee = 0;
+    tbody.innerHTML = list.map((r, idx) => {
       const exceptionText = extractExceptionReasonOnly(r);
       const eff = getEffectiveAttendanceDisplay(r);
-      const km = eff.distanceKm;
-      const fee = eff.appliedFee;
-      totalKm += km;
-      totalFee += fee;
-      return `
-      <tr>
+      totalKm += eff.distanceKm;
+      totalFee += eff.appliedFee;
+      return `<tr>
         <td class="text-center">${idx + 1}</td>
-        <td class="text-center">${r.attendType}</td>
-        <td class="text-center"><strong>${r.branch}</strong></td>
+        <td class="text-center">${r.attendType || ''}</td>
+        <td class="text-center"><strong>${r.branch || ''}</strong></td>
         <td class="text-center">${r.position || ''}</td>
-        <td class="text-center">${r.name}${r.originalMember ? ` <span style="color:var(--muted); font-size:0.8rem;">(원:${r.originalMember})</span>` : ''}</td>
+        <td class="text-center">${r.name || ''}${r.originalMember ? ` <span style="color:var(--muted);font-size:0.8rem;">(원:${r.originalMember})</span>` : ''}</td>
         <td class="text-center">${r.hasVote ? 'O' : 'X'}</td>
         <td class="text-center">${formatTimeOnlyHHMM(r.checkedAt)}</td>
-        <td class="text-right">${(Number.isFinite(Number(km)) ? Number(km) : 0).toFixed(2)} km</td>
-        <td class="text-right"><strong>${fee.toLocaleString()}원</strong></td>
+        <td class="text-right">${eff.distanceKm.toFixed(2)} km</td>
+        <td class="text-right"><strong>${eff.appliedFee.toLocaleString()}원</strong></td>
         <td>${exceptionText}</td>
         <td class="text-center">
           <button class="btn btn-outline btn-sm" onclick="openOverrideModal('${r.recordId}')">여비조정</button>
           <button class="btn btn-danger btn-sm" onclick="removeAttendance('${r.recordId}')">삭제</button>
         </td>
-      </tr>
-    `;
+      </tr>`;
     }).join('');
     if (tfoot) {
-      tfoot.innerHTML = `
-        <tr>
-          <td colspan="7" class="text-center">합 계 (출석 ${STATE.attendance.length}명)</td>
-          <td class="text-right">${totalKm.toFixed(2)} km</td>
-          <td class="text-right">${totalFee.toLocaleString()}원</td>
-          <td colspan="2"></td>
-        </tr>
-      `;
+      tfoot.innerHTML = `<tr><td colspan="7" class="text-center">합 계 (출석 ${list.length}명)</td><td class="text-right">${totalKm.toFixed(2)} km</td><td class="text-right">${totalFee.toLocaleString()}원</td><td colspan="2"></td></tr>`;
     }
   }
 
   function exportToActivityReport() {
     const m = STATE.activeMeeting;
-    if (!m) {
-      alert('활성 회의 정보가 없습니다.');
-      return;
-    }
+    if (!m) { alert('활성 회의 정보가 없습니다.'); return; }
     const totalMembers = STATE.members.length;
     const voteMembers = STATE.members.filter(x => x.hasVote).length;
     const totalAttend = STATE.attendance.length;
@@ -2664,11 +2425,7 @@
     const voteAttend = STATE.attendance.filter(x => x.hasVote).length;
     const totalFee = STATE.attendance.reduce((s, r) => s + getEffectiveAttendanceDisplay(r).appliedFee, 0);
     const isQuorumMet = totalMembers > 0 && totalAttend > totalMembers / 2;
-
-    const namesSummary = STATE.attendance
-      .map(r => `${r.branch} ${r.position ? r.position + ' ' : ''}${r.name}${r.attendType === '대리참석' ? '(대리)' : ''}`)
-      .join(', ');
-
+    const namesSummary = STATE.attendance.map(r => `${r.branch} ${r.position ? r.position + ' ' : ''}${r.name}${r.attendType === '대리참석' ? '(대리)' : ''}`).join(', ');
     const payload = {
       subtype: m.meetingType || '본부운영위원회',
       title: String(m.meetingTitle || '').replace(/\([^)]*\)\s*$/, '').trim() || m.meetingTitle,
@@ -2679,21 +2436,11 @@
       agenda: `1. 성원보고: 재적 ${totalMembers}명 중 ${totalAttend}명 출석 (${isQuorumMet ? '성원 충족' : '성원 미달'})\n2. 주요 상정 안건: (안건 내용을 입력하세요)`,
       result: `[출석 및 여비정산 요약]\n- 참석자: ${namesSummary || '출석 기록 없음'}\n- 지급 여비 합계: ${totalFee.toLocaleString()}원\n\n[의결 사항]\n- (회의 결과를 입력하세요)`
     };
-
-    try {
-      localStorage.setItem(ATTENDANCE_HANDOFF_KEY, JSON.stringify(payload));
-    } catch (e) {}
-
+    try { localStorage.setItem(ATTENDANCE_HANDOFF_KEY, JSON.stringify(payload)); } catch (e) {}
     const qs = new URLSearchParams({
-      fromAttendance: '1',
-      subtype: payload.subtype,
-      title: payload.title,
-      date: payload.date,
-      time: payload.time,
-      location: payload.location,
-      attendees: payload.attendees
+      fromAttendance: '1', subtype: payload.subtype, title: payload.title,
+      date: payload.date, time: payload.time, location: payload.location, attendees: payload.attendees
     }).toString();
-
     navigateToSystem('system', qs);
   }
 
@@ -2702,96 +2449,17 @@
     if (!m) return;
     const totalAttend = STATE.attendance.length;
     const totalFee = STATE.attendance.reduce((s, r) => s + getEffectiveAttendanceDisplay(r).appliedFee, 0);
-    const distHeaderLabel = '편도거리';
     const totalKm = STATE.attendance.reduce((s, r) => s + getEffectiveAttendanceDisplay(r).distanceKm, 0);
     const meetingTitleOnly = String(m.meetingTitle || '').replace(/\([^)]*\)\s*$/, '').trim() || m.meetingType || '회의';
     const meetingDateOnly = String(m.meetingDate || '-').trim();
     const meetingPlaceOnly = String(m.meetingPlace || `${m.hostBranch || ''} 회의실`).trim();
-
     const rowsHtml = STATE.attendance.map((r, i) => {
       const eff = getEffectiveAttendanceDisplay(r);
-      return `
-      <tr>
-        <td>${i + 1}</td>
-        <td>${r.attendType}</td>
-        <td>${r.branch}</td>
-        <td>${r.position || '-'}</td>
-        <td>${r.name}${r.originalMember ? ` (원:${r.originalMember})` : ''}</td>
-        <td>${r.hasVote ? 'O' : 'X'}</td>
-        <td>${formatTimeOnlyHHMM(r.checkedAt)}</td>
-        <td style="text-align:right;">${eff.distanceKm.toFixed(2)}km</td>
-        <td style="text-align:right;">${eff.appliedFee.toLocaleString()}원</td>
-        <td>${extractExceptionReasonOnly(r)}</td>
-      </tr>
-    `;
+      return `<tr><td>${i + 1}</td><td>${r.attendType}</td><td>${r.branch}</td><td>${r.position || '-'}</td><td>${r.name}${r.originalMember ? ` (원:${r.originalMember})` : ''}</td><td>${r.hasVote ? 'O' : 'X'}</td><td>${formatTimeOnlyHHMM(r.checkedAt)}</td><td style="text-align:right;">${eff.distanceKm.toFixed(2)}km</td><td style="text-align:right;">${eff.appliedFee.toLocaleString()}원</td><td>${extractExceptionReasonOnly(r)}</td></tr>`;
     }).join('') || '<tr><td colspan="10">출석 기록 없음</td></tr>';
-
     const w = window.open('', '_blank');
-    if (!w) {
-      alert('팝업이 차단되었습니다. 팝업 허용 후 다시 시도해 주세요.');
-      return;
-    }
-    w.document.write(`
-      <!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>전자서명부</title>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" />
-      <style>
-        @page { size: A4 portrait; margin: 30mm 12mm 14mm 12mm; }
-        * { box-sizing: border-box; font-family: 'Noto Sans KR'; }
-        body { font-family: 'Noto Sans KR'; margin: 0; padding: 16px; background: #e2e8f0; color: #111; font-size: 12px; }
-        .a4-page { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 30mm 12mm 14mm 12mm; background: #ffffff; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15); }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 12px; }
-        h1 { font-size: 19px; margin: 0; word-break: keep-all; }
-        .sign-box { border-collapse: collapse; text-align: center; font-size: 11px; flex-shrink: 0; }
-        .sign-box th, .sign-box td { border: 1px solid #334155; padding: 4px 6px; width: 76px; min-width: 76px; }
-        .sign-box th { background: #f8fafc; font-weight: bold; }
-        .sign-box td { height: 60px; }
-        .table-meta-row { display: flex; justify-content: space-between; align-items: center; margin: 8px 0 6px; font-size: 11.5px; font-weight: bold; color: #1e293b; }
-        table.main { width: 100%; border-collapse: collapse; font-size: 10px; table-layout: auto; }
-        table.main thead { display: table-header-group; }
-        table.main tr { break-inside: avoid; }
-        table.main th, table.main td { border: 1px solid #94a3b8; padding: 5px 4px; text-align: center; word-break: keep-all; }
-        table.main th { background: #f1f5f9; }
-        table.main tfoot td { background: #f8fafc; font-weight: bold; }
-        @media print {
-          body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-          .no-print { display: none !important; }
-          .a4-page { width: 100% !important; min-height: auto !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }
-        }
-      </style></head><body>
-      <div class="no-print" style="width:210mm; margin:0 auto 10px; text-align:right;">
-        <button onclick="window.print()" style="padding:7px 16px; font-weight:bold; cursor:pointer;">인쇄 / PDF 저장 (A4 세로)</button>
-      </div>
-      <div class="a4-page">
-      <div class="header">
-        <div>
-          <h1>${meetingTitleOnly} 전자서명부</h1>
-        </div>
-        <table class="sign-box">
-          <tr><th>총무부장</th><th>사무국장</th><th>본부장</th></tr>
-          <tr><td></td><td></td><td></td></tr>
-        </table>
-      </div>
-      <div class="table-meta-row">
-        <div>날짜: ${meetingDateOnly}</div>
-        <div>회의장소: ${meetingPlaceOnly}</div>
-      </div>
-      <table class="main">
-        <thead>
-          <tr><th>연번</th><th>구분</th><th>소속</th><th>직책</th><th>성명</th><th>의결</th><th>출석시각</th><th>${distHeaderLabel}</th><th>지급여비</th><th>비고/예외사유</th></tr>
-        </thead>
-        <tbody>${rowsHtml}</tbody>
-        <tfoot>
-          <tr>
-            <td colspan="7">합 계 (${totalAttend}명)</td>
-            <td style="text-align:right;">${totalKm.toFixed(2)}km</td>
-            <td style="text-align:right;">${totalFee.toLocaleString()}원</td>
-            <td></td>
-          </tr>
-        </tfoot>
-      </table>
-      </div>
-      </body></html>
-    `);
+    if (!w) { alert('팝업이 차단되었습니다. 팝업 허용 후 다시 시도해 주세요.'); return; }
+    w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>전자서명부</title><style>@page{size:A4 portrait;margin:30mm 12mm 14mm 12mm;}*{box-sizing:border-box;font-family:'Noto Sans KR';}body{margin:0;padding:16px;background:#e2e8f0;color:#111;font-size:12px;}.a4-page{width:210mm;min-height:297mm;margin:0 auto;padding:30mm 12mm 14mm 12mm;background:#fff;}.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;}h1{font-size:19px;margin:0;}.sign-box{border-collapse:collapse;text-align:center;font-size:11px;}.sign-box th,.sign-box td{border:1px solid #334155;padding:4px 6px;width:76px;}.sign-box td{height:60px;}.table-meta-row{display:flex;justify-content:space-between;margin:8px 0 6px;font-size:11.5px;font-weight:bold;}table.main{width:100%;border-collapse:collapse;font-size:10px;}table.main th,table.main td{border:1px solid #94a3b8;padding:5px 4px;text-align:center;}table.main th{background:#f1f5f9;}table.main tfoot td{background:#f8fafc;font-weight:bold;}@media print{.no-print{display:none!important;}body{background:#fff!important;padding:0!important;}}</style></head><body><div class="no-print" style="width:210mm;margin:0 auto 10px;text-align:right;"><button onclick="window.print()">인쇄 / PDF 저장</button></div><div class="a4-page"><div class="header"><h1>${meetingTitleOnly} 전자서명부</h1><table class="sign-box"><tr><th>총무부장</th><th>사무국장</th><th>본부장</th></tr><tr><td></td><td></td><td></td></tr></table></div><div class="table-meta-row"><div>날짜: ${meetingDateOnly}</div><div>회의장소: ${meetingPlaceOnly}</div></div><table class="main"><thead><tr><th>연번</th><th>구분</th><th>소속</th><th>직책</th><th>성명</th><th>의결</th><th>출석시각</th><th>편도거리</th><th>지급여비</th><th>비고/예외사유</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr><td colspan="7">합 계 (${totalAttend}명)</td><td style="text-align:right;">${totalKm.toFixed(2)}km</td><td style="text-align:right;">${totalFee.toLocaleString()}원</td><td></td></tr></tfoot></table></div></body></html>`);
     w.document.close();
   }
 
@@ -2813,9 +2481,7 @@
     } else {
       stopQrCamera();
     }
-    if (name === 'stats') {
-      loadCumulativeStats(false);
-    }
+    if (name === 'stats') loadCumulativeStats(false);
   }
 
   function openAdminLoginModal() {
@@ -2834,29 +2500,20 @@
       return;
     }
     PENDING_AFTER_AUTH_ACTION = 'settings';
-    if (!isAdminAuthenticated) {
-      openAdminLoginModal();
-      return;
-    }
+    if (!isAdminAuthenticated) { openAdminLoginModal(); return; }
     applyAdminAccessUi();
     switchMainTab('members');
     openAdminSettingsModal();
   }
 
-  function closeAdminLoginModal() {
-    document.getElementById('admin-login-modal').style.display = 'none';
-  }
+  function closeAdminLoginModal() { document.getElementById('admin-login-modal').style.display = 'none'; }
 
   function completeAdminLoginSuccess() {
     isAdminAuthenticated = true;
     applyAdminAccessUi();
     closeAdminLoginModal();
-    if (PENDING_AFTER_AUTH_ACTION === 'members') {
-      switchMainTab('members');
-    } else if (PENDING_AFTER_AUTH_ACTION === 'sheet') {
-      switchMainTab('sheet');
-    } else if (PENDING_AFTER_AUTH_ACTION === 'stats') {
-      switchMainTab('stats');
+    if (['members', 'sheet', 'stats'].includes(PENDING_AFTER_AUTH_ACTION)) {
+      switchMainTab(PENDING_AFTER_AUTH_ACTION);
     } else {
       switchMainTab('members');
       openAdminSettingsModal();
@@ -2869,32 +2526,17 @@
     if (!entered) {
       errEl.textContent = '관리자 비밀번호를 입력해 주세요.';
       errEl.style.display = 'block';
-      document.getElementById('admin-login-pin').focus();
       return;
     }
     errEl.style.display = 'none';
-
     const savedLocalPin = getLocalAdminPin();
     callBackend('verifyAttendancePin', [entered], (res) => {
-      if (res && res.verified) {
-        setLocalAdminPin(entered);
-        completeAdminLoginSuccess();
-      } else if (entered === savedLocalPin) {
-        completeAdminLoginSuccess();
-      } else {
-        errEl.textContent = (res && res.message) || '관리자 비밀번호가 일치하지 않습니다.';
-        errEl.style.display = 'block';
-        document.getElementById('admin-login-pin').focus();
-      }
+      if (res && res.verified) { setLocalAdminPin(entered); completeAdminLoginSuccess(); }
+      else if (entered === savedLocalPin) completeAdminLoginSuccess();
+      else { errEl.textContent = (res && res.message) || '관리자 비밀번호가 일치하지 않습니다.'; errEl.style.display = 'block'; }
     }, () => {
-      setLoading(false);
-      if (entered === savedLocalPin) {
-        completeAdminLoginSuccess();
-      } else {
-        errEl.textContent = '관리자 비밀번호가 일치하지 않습니다.';
-        errEl.style.display = 'block';
-        document.getElementById('admin-login-pin').focus();
-      }
+      if (entered === savedLocalPin) completeAdminLoginSuccess();
+      else { errEl.textContent = '관리자 비밀번호가 일치하지 않습니다.'; errEl.style.display = 'block'; }
     });
   }
 
@@ -2903,20 +2545,13 @@
     if (currentPin === null || !currentPin.trim()) return;
     const nextPin = prompt('새 관리자 비밀번호를 입력해 주세요 (4자리 이상):');
     if (nextPin === null) return;
-    if (nextPin.trim().length < 4) {
-      alert('새 비밀번호는 4자리 이상 입력해 주세요.');
-      return;
-    }
+    if (nextPin.trim().length < 4) { alert('새 비밀번호는 4자리 이상 입력해 주세요.'); return; }
     const savedLocalPin = getLocalAdminPin();
     callBackend('changeAttendancePin', [currentPin.trim(), nextPin.trim()], (res) => {
       setLocalAdminPin(nextPin.trim());
       alert((res && res.message) || '관리자 비밀번호가 변경되었습니다.');
     }, () => {
-      setLoading(false);
-      if (currentPin.trim() !== savedLocalPin) {
-        alert('비밀번호 변경 실패: 현재 비밀번호를 확인해 주세요.');
-        return;
-      }
+      if (currentPin.trim() !== savedLocalPin) { alert('비밀번호 변경 실패: 현재 비밀번호를 확인해 주세요.'); return; }
       setLocalAdminPin(nextPin.trim());
       alert('관리자 비밀번호가 변경되었습니다.');
     });
@@ -2926,12 +2561,7 @@
     isAdminSettingsMinimized = false;
     document.getElementById('minimized-admin-bar').style.display = 'none';
     const win = document.getElementById('admin-settings-window');
-    if (win) {
-      win.style.position = '';
-      win.style.left = '';
-      win.style.top = '';
-      win.style.margin = '';
-    }
+    if (win) { win.style.position = ''; win.style.left = ''; win.style.top = ''; win.style.margin = ''; }
     const useNew = Boolean(PENDING_NEW_MEETING_PREFILL);
     populateAdminSettingsFields(useNew);
     if (PENDING_NEW_MEETING_PREFILL) {
@@ -2968,9 +2598,7 @@
     document.getElementById('admin-settings-modal').style.display = 'none';
   }
 
-  function toggleNewMeetingMode(isNew) {
-    populateAdminSettingsFields(isNew);
-  }
+  function toggleNewMeetingMode(isNew) { populateAdminSettingsFields(isNew); }
 
   function populateAdminSettingsFields(isNew) {
     IS_NEW_MEETING_MODE = Boolean(isNew);
@@ -2981,24 +2609,17 @@
     const newGuide = document.getElementById('new-meeting-guide');
 
     if (IS_NEW_MEETING_MODE) {
-      modeBadge.textContent = '새 회의 생성 모드';
-      modeBadge.style.background = '#1d4ed8';
-      newBtn.style.display = 'none';
-      cancelNewBtn.style.display = 'inline-flex';
-      newGuide.style.display = 'block';
+      modeBadge.textContent = '새 회의 생성 모드'; modeBadge.style.background = '#1d4ed8';
+      newBtn.style.display = 'none'; cancelNewBtn.style.display = 'inline-flex'; newGuide.style.display = 'block';
     } else {
-      modeBadge.textContent = '현재 회의 편집';
-      modeBadge.style.background = '#f59e0b';
-      newBtn.style.display = 'inline-flex';
-      cancelNewBtn.style.display = 'none';
-      newGuide.style.display = 'none';
+      modeBadge.textContent = '현재 회의 편집'; modeBadge.style.background = '#f59e0b';
+      newBtn.style.display = 'inline-flex'; cancelNewBtn.style.display = 'none'; newGuide.style.display = 'none';
     }
 
     if (IS_NEW_MEETING_MODE || !m) {
-      const today = new Date().toISOString().slice(0, 10);
       document.getElementById('m-type').value = '본부운영위원회';
       document.getElementById('m-session').value = (STATE.meetings.length || 0) + 1;
-      document.getElementById('m-date').value = today;
+      document.getElementById('m-date').value = new Date().toISOString().slice(0, 10);
       document.getElementById('m-time').value = '14:00 ~ 16:00';
       document.getElementById('m-host-unit').value = '대전지역본부지부';
       document.getElementById('m-hq-room').value = '2층 대회의실';
@@ -3008,20 +2629,12 @@
       document.getElementById('m-session').value = m.sessionNum || 1;
       document.getElementById('m-date').value = m.meetingDate || '';
       document.getElementById('m-time').value = /GMT|1899|^\d{4}-\d{2}-\d{2}T/i.test(String(m.meetingTime || '')) ? formatStartTimeOnly(m.meetingTime) : (m.meetingTime || '14:00 ~ 16:00');
-
       const unitSel = document.getElementById('m-host-unit');
       const normalizedHost = (m.hostBranch === '지역본부') ? '대전지역본부지부' : m.hostBranch;
-      const hasOption = Array.from(unitSel.options).some(opt => opt.value === normalizedHost);
-      if (hasOption) {
-        unitSel.value = normalizedHost;
-      }
-      const cleanedPlace = (m.meetingPlace || '').replace(/지역본부/g, '대전지역본부지부');
-      onHostUnitChange(cleanedPlace);
+      if (Array.from(unitSel.options).some(opt => opt.value === normalizedHost)) unitSel.value = normalizedHost;
+      onHostUnitChange((m.meetingPlace || '').replace(/지역본부/g, '대전지역본부지부'));
     }
     updateMeetingPreviewTitle();
-
-    const modeEl = document.getElementById('cfg-calc-mode');
-    if (modeEl) modeEl.value = 'BRACKET';
     onTravelCalcModeChange();
   }
 
@@ -3029,7 +2642,6 @@
     const unit = document.getElementById('m-host-unit').value;
     const hqWrap = document.getElementById('hq-room-select-wrap');
     const placeInput = document.getElementById('m-place');
-
     if (unit === '대전지역본부지부') {
       hqWrap.style.display = 'block';
       if (preservePlace) {
@@ -3037,38 +2649,26 @@
         if (preservePlace.includes('3층')) document.getElementById('m-hq-room').value = '3층 회의실';
         else if (preservePlace.includes('7층')) document.getElementById('m-hq-room').value = '7층 회의실';
         else document.getElementById('m-hq-room').value = '2층 대회의실';
-      } else {
-        syncHqRoomText();
-      }
+      } else syncHqRoomText();
     } else {
       hqWrap.style.display = 'none';
-      if (preservePlace) {
-        placeInput.value = preservePlace;
-      } else if (unit === '대충본부') {
-        placeInput.value = '대충본부 회의실';
-      } else {
-        placeInput.value = `${unit} 회의실`;
-      }
+      placeInput.value = preservePlace || (unit === '대충본부' ? '대충본부 회의실' : `${unit} 회의실`);
     }
   }
 
   function syncHqRoomText() {
-    const room = document.getElementById('m-hq-room').value;
-    document.getElementById('m-place').value = `대전지역본부지부 ${room}`;
+    document.getElementById('m-place').value = `대전지역본부지부 ${document.getElementById('m-hq-room').value}`;
   }
 
   function updateMeetingPreviewTitle() {
-    const type = document.getElementById('m-type').value;
-    const shortType = type.replace('본부', '');
+    const shortType = document.getElementById('m-type').value.replace('본부', '');
     document.getElementById('m-session-suffix').textContent = `차 ${shortType}`;
   }
 
   function onChangeMeetingSelect(meetingId) {
     callBackend('selectActiveMeeting', [meetingId], (data) => {
       renderAll(data);
-      if (document.getElementById('admin-settings-modal').style.display === 'flex') {
-        populateAdminSettingsFields(false);
-      }
+      if (document.getElementById('admin-settings-modal').style.display === 'flex') populateAdminSettingsFields(false);
     });
   }
 
@@ -3092,24 +2692,16 @@
     const meetingPayload = {
       isNew: IS_NEW_MEETING_MODE,
       meetingId: IS_NEW_MEETING_MODE ? '' : (STATE.activeMeeting && STATE.activeMeeting.meetingId),
-      meetingType: type,
-      sessionNum: sessionNum,
+      meetingType: type, sessionNum,
       meetingTitle: `${year}년 제${sessionNum}차 ${shortType}(${dateStr})`,
-      meetingDate: dateStr,
-      meetingTime: timeStr,
-      hostBranch: hostUnit,
-      meetingPlace: placeStr
+      meetingDate: dateStr, meetingTime: timeStr, hostBranch: hostUnit, meetingPlace: placeStr
     };
 
     setTravelCalcMode('BRACKET');
-    const travelCfg = { calcMode: 'BRACKET' };
-
     closeAdminSettingsModal();
     callBackend('saveMeetingSetting', [meetingPayload], (updatedData) => {
-      const targetMeetingId = updatedData && updatedData.activeMeeting
-        ? updatedData.activeMeeting.meetingId
-        : (STATE.activeMeeting && STATE.activeMeeting.meetingId);
-      callBackend('saveTravelConfig', [travelCfg, targetMeetingId, true], renderAll);
+      const targetMeetingId = updatedData && updatedData.activeMeeting ? updatedData.activeMeeting.meetingId : (STATE.activeMeeting && STATE.activeMeeting.meetingId);
+      callBackend('saveTravelConfig', [{ calcMode: 'BRACKET' }, targetMeetingId, true], renderAll);
     });
   }
 
@@ -3118,47 +2710,14 @@
     const posGroup = document.getElementById('mem-position-group');
     const posSelect = document.getElementById('mem-position');
     const currentVal = preservePosition !== undefined ? String(preservePosition || '').trim() : posSelect.value;
-
-    if (!category) {
-      posGroup.style.display = 'block';
-      posSelect.innerHTML = '<option value="">-- 선택 --</option>';
-      posSelect.value = '';
-      return;
-    }
-
-    if (category === '지부장') {
-      posGroup.style.display = 'none';
-      posSelect.innerHTML = '<option value="">-- 입력 불필요 --</option>';
-      posSelect.value = '';
-      return;
-    }
-
+    if (!category) { posGroup.style.display = 'block'; posSelect.innerHTML = '<option value="">-- 선택 --</option>'; return; }
+    if (category === '지부장') { posGroup.style.display = 'none'; posSelect.innerHTML = '<option value="">-- 입력 불필요 --</option>'; return; }
     posGroup.style.display = 'block';
-
-    let options = [];
-    if (category === '집행부' || category === '상무집행위원') {
-      options = EXEC_POSITIONS;
-    } else if (category === '대의원') {
-      options = ['대의원', '분회장', '지부운영위원'];
-    } else {
-      options = ['참관인'];
-    }
-
-    let html = '<option value="">-- 선택 --</option>' +
-      options.map(pos => `<option value="${pos}">${pos}</option>`).join('');
-
-    if (currentVal && !options.includes(currentVal)) {
-      html += `<option value="${currentVal}">${currentVal} (기존 직책)</option>`;
-    }
-
+    let options = (category === '집행부' || category === '상무집행위원') ? EXEC_POSITIONS : (category === '대의원' ? ['대의원', '분회장', '지부운영위원'] : ['참관인']);
+    let html = '<option value="">-- 선택 --</option>' + options.map(pos => `<option value="${pos}">${pos}</option>`).join('');
+    if (currentVal && !options.includes(currentVal)) html += `<option value="${currentVal}">${currentVal} (기존 직책)</option>`;
     posSelect.innerHTML = html;
-    if (currentVal) {
-      posSelect.value = currentVal;
-    } else if (category === '대의원' || category === '참관인') {
-      posSelect.value = category;
-    } else {
-      posSelect.value = '';
-    }
+    posSelect.value = currentVal || ((category === '대의원' || category === '참관인') ? category : '');
   }
 
   function handleSaveMember() {
@@ -3167,81 +2726,31 @@
     const branch = formatBranchName(document.getElementById('mem-branch').value);
     const position = category === '지부장' ? '' : document.getElementById('mem-position').value;
     const name = document.getElementById('mem-name').value.trim();
-
-    if (!category) {
-      alert('구분을 선택해 주세요.');
-      document.getElementById('mem-category').focus();
+    if (!category || !branch || (category !== '지부장' && !position) || !/^\d{6}$/.test(empId) || !name) {
+      alert('구분, 소속, 직책, 6자리 사번, 성명을 정확히 입력해 주세요.');
       return;
     }
-    if (!branch) {
-      alert('소속을 선택해 주세요.');
-      document.getElementById('mem-branch').focus();
-      return;
-    }
-    if (category !== '지부장' && !position) {
-      alert('직책을 선택해 주세요.');
-      document.getElementById('mem-position').focus();
-      return;
-    }
-    if (!empId) {
-      alert('사번을 입력해 주세요.');
-      document.getElementById('mem-empId').focus();
-      return;
-    }
-    if (!/^\d{6}$/.test(empId)) {
-      alert('사번은 입사연도 2자리를 포함한 6자리 숫자로 입력해 주세요.\n(예: 2000년 입사 001234, 2008년 입사 081234)');
-      document.getElementById('mem-empId').focus();
-      return;
-    }
-    if (!name) {
-      alert('성명을 입력해 주세요.');
-      document.getElementById('mem-name').focus();
-      return;
-    }
-
-    const oneWayKmRaw = (document.getElementById('mem-oneway-km') || {}).value;
-    const parsedKm = parseKmValue(oneWayKmRaw);
+    const parsedKm = parseKmValue((document.getElementById('mem-oneway-km') || {}).value);
     const oneWayKm = parsedKm !== null ? parsedKm : '';
     let manualFeeVal = document.getElementById('mem-manual-fee').value;
-    let exceptionReasonVal = document.getElementById('mem-exception-reason').value.trim();
-
+    const exceptionReasonVal = document.getElementById('mem-exception-reason').value.trim();
     if (oneWayKm !== '') {
       const bracket = calculateBracketFee(oneWayKm);
-      if (bracket && (!exceptionReasonVal || manualFeeVal === '')) {
-        manualFeeVal = String(bracket.fee);
-      }
+      if (bracket && (!exceptionReasonVal || manualFeeVal === '')) manualFeeVal = String(bracket.fee);
     }
-
     const member = {
       memberId: document.getElementById('edit-member-id').value,
-      category: category,
-      empId: empId,
-      branch: branch,
-      position: position,
-      name: name,
+      category, empId, branch, position, name,
       hasVote: document.getElementById('mem-vote').value === 'O',
-      oneWayKm: oneWayKm,
-      manualFee: manualFeeVal,
-      exceptionReason: exceptionReasonVal
+      oneWayKm, manualFee: manualFeeVal, exceptionReason: exceptionReasonVal
     };
     saveMemberOneWayKmMulti(member, oneWayKm);
-
     callBackend('saveMember', [member, STATE.activeMeeting && STATE.activeMeeting.meetingId], data => {
-      if (data && Array.isArray(data.members)) {
-        data.members.forEach(item => {
-          const isTarget =
-            (member.memberId && item.memberId === member.memberId) ||
-            (formatEmpId(item.empId) === formatEmpId(empId) && normalizeNameKey(item.name) === normalizeNameKey(name));
-          if (isTarget && oneWayKm !== '') {
-            item.oneWayKm = oneWayKm;
-            saveMemberOneWayKmMulti(item, oneWayKm);
-          }
-        });
-      }
       resetMemberForm();
       renderAll(data);
     });
   }
+
   function editMember(memberId) {
     const m = STATE.members.find(x => x.memberId === memberId);
     if (!m) return;
@@ -3253,10 +2762,7 @@
     const branchSel = document.getElementById('mem-branch');
     const normalizedBranch = (String(m.branch || '').trim() === '대전지역본부지부') ? '대전지역본부' : formatBranchName(m.branch);
     if (normalizedBranch && !Array.from(branchSel.options).some(opt => opt.value === normalizedBranch)) {
-      const extraOpt = document.createElement('option');
-      extraOpt.value = normalizedBranch;
-      extraOpt.textContent = normalizedBranch;
-      branchSel.appendChild(extraOpt);
+      const extraOpt = document.createElement('option'); extraOpt.value = normalizedBranch; extraOpt.textContent = normalizedBranch; branchSel.appendChild(extraOpt);
     }
     branchSel.value = normalizedBranch || '';
     document.getElementById('mem-name').value = m.name;
@@ -3275,11 +2781,9 @@
     document.getElementById('mem-category').value = '';
     onMemberCategoryChange('');
     ['mem-empId', 'mem-branch', 'mem-name', 'mem-oneway-km', 'mem-manual-fee', 'mem-exception-reason'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.value = '';
+      const el = document.getElementById(id); if (el) el.value = '';
     });
-    const prevEl = document.getElementById('mem-fee-preview');
-    if (prevEl) prevEl.textContent = '';
+    document.getElementById('mem-fee-preview').textContent = '';
     document.getElementById('mem-vote').value = 'O';
     document.getElementById('cancel-edit-btn').style.display = 'none';
   }
@@ -3295,29 +2799,21 @@
     const dataUrl = buildLabeledQrDataUrl(m);
     if (!dataUrl) return;
     const link = document.createElement('a');
-    const safeBranch = String(m.branch || '').replace(/\s+/g, '');
-    const safePos = String(m.position || '').replace(/\s+/g, '');
-    const safeName = String(m.name || '').replace(/\s+/g, '');
-    const safeEmp = formatEmpId(m.empId).replace(/\s+/g, '');
-    link.download = `QR_${safeBranch}_${safePos ? safePos + '_' : ''}${safeName}_${safeEmp}.png`;
+    link.download = `QR_${m.branch || ''}_${m.name || ''}_${formatEmpId(m.empId)}.png`;
     link.href = dataUrl;
     link.click();
   }
 
   function quickAttendFromCard(memberId) {
-    callBackend('registerAttendance', [{
-      meetingId: STATE.activeMeeting.meetingId,
-      attendType: 'QR출석',
-      scanCode: memberId
-    }], renderAll);
+    if (!STATE.activeMeeting || !STATE.activeMeeting.meetingId) return;
+    callBackend('registerAttendance', [{ meetingId: STATE.activeMeeting.meetingId, attendType: 'QR출석', scanCode: memberId }], renderAll);
   }
 
   function handleQrScanSubmit() {
     const input = document.getElementById('qr-scan-input');
     const code = input.value.trim();
     if (!code) return;
-    input.value = '';
-    input.focus();
+    input.value = ''; input.focus();
     processScannedQrCode(code);
   }
 
@@ -3331,52 +2827,26 @@
     const manualFeeVal = document.getElementById('proxy-manual-fee').value;
 
     if (attendType === '참관인') {
-      if (!branch || !name) {
-        alert('참관인의 소속지부와 성명을 입력해 주세요.');
-        return;
-      }
-      if (empId && !/^\d{6}$/.test(empId)) {
-        alert('사번을 입력할 경우 입사연도 2자리를 포함한 6자리 숫자로 입력해 주세요. (예: 001234, 081234)');
-        document.getElementById('proxy-empId').focus();
-        return;
-      }
+      if (!branch || !name) { alert('참관인의 소속지부와 성명을 입력해 주세요.'); return; }
+      if (empId && !/^\d{6}$/.test(empId)) { alert('사번은 6자리 숫자로 입력해 주세요.'); return; }
     } else {
-      if (!empId || !branch || !name) {
-        alert('대리참석자의 사번, 소속지부, 성명을 모두 입력해 주세요.');
-        return;
-      }
-      if (!/^\d{6}$/.test(empId)) {
-        alert('사번은 입사연도 2자리를 포함한 6자리 숫자로 입력해 주세요.\n(예: 2000년 입사 001234, 2008년 입사 081234)');
-        document.getElementById('proxy-empId').focus();
-        return;
-      }
+      if (!empId || !branch || !name || !/^\d{6}$/.test(empId)) { alert('대리참석자의 6자리 사번, 소속지부, 성명을 모두 입력해 주세요.'); return; }
     }
 
     const proxyOneWayKmRaw = (document.getElementById('proxy-oneway-km') || {}).value;
-    const proxyOneWayKm = (proxyOneWayKmRaw !== undefined && String(proxyOneWayKmRaw).trim() !== '' && !isNaN(Number(proxyOneWayKmRaw)))
-      ? Number(proxyOneWayKmRaw)
-      : '';
+    const proxyOneWayKm = (proxyOneWayKmRaw !== '' && !isNaN(Number(proxyOneWayKmRaw))) ? Number(proxyOneWayKmRaw) : '';
     const payload = {
       meetingId: STATE.activeMeeting && STATE.activeMeeting.meetingId,
-      attendType: attendType,
-      empId: empId,
-      branch: branch,
-      name: name,
-      originalMember: originalMember,
+      attendType, empId, branch, name, originalMember,
       reason: reason || (attendType === '참관인' ? '참관인 참석' : ''),
       oneWayKm: proxyOneWayKm,
       manualFee: manualFeeVal !== '' ? Number(manualFeeVal) : null
     };
 
     callBackend('registerAttendance', [payload], (res) => {
-      document.getElementById('proxy-empId').value = '';
-      document.getElementById('proxy-branch').value = '';
-      document.getElementById('proxy-name').value = '';
-      document.getElementById('proxy-original').value = '';
-      document.getElementById('proxy-reason').value = '';
-      const pKmEl = document.getElementById('proxy-oneway-km');
-      if (pKmEl) pKmEl.value = '';
-      document.getElementById('proxy-manual-fee').value = '';
+      ['proxy-empId', 'proxy-branch', 'proxy-name', 'proxy-original', 'proxy-reason', 'proxy-oneway-km', 'proxy-manual-fee'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = '';
+      });
       if (res && res.state) renderAll(res.state);
       else if (res && res.attendance) renderAll(res);
       alert(`[${name}]님 ${attendType} 등록이 완료되었습니다.`);
@@ -3384,6 +2854,7 @@
   }
 
   function removeAttendance(recordId) {
+    if (!STATE.activeMeeting || !STATE.activeMeeting.meetingId) return;
     if (!confirm('해당 출석 및 여비 기록을 삭제하시겠습니까?')) return;
     callBackend('deleteAttendanceRecord', [recordId, STATE.activeMeeting.meetingId], renderAll);
   }
@@ -3393,17 +2864,16 @@
     if (!rec) return;
     document.getElementById('override-record-id').value = rec.recordId;
     const eff = getEffectiveAttendanceDisplay(rec);
-    document.getElementById('override-info').textContent =
-      `${rec.name} (${rec.branch} → ${rec.hostBranch}) | 현재 적용 여비: ${eff.appliedFee.toLocaleString()}원`;
+    document.getElementById('override-info').textContent = `${rec.name} (${rec.branch} → ${rec.hostBranch || ''}) | 현재 적용 여비: ${eff.appliedFee.toLocaleString()}원`;
     const recNoteStr = String(rec.feeNote || '').trim();
     const isRecManual = recNoteStr.startsWith('수동') && !/^수동(?:입력|여비)?\s*\(편도\s*[\d.]+km/.test(recNoteStr);
     document.getElementById('override-fee').value = isRecManual ? rec.appliedFee : '';
     document.getElementById('override-reason').value = extractExceptionReasonOnly(rec);
     document.getElementById('override-modal').style.display = 'flex';
   }
-  function closeOverrideModal() {
-    document.getElementById('override-modal').style.display = 'none';
-  }
+
+  function closeOverrideModal() { document.getElementById('override-modal').style.display = 'none'; }
+
   function submitOverrideModal() {
     const recordId = document.getElementById('override-record-id').value;
     const fee = document.getElementById('override-fee').value;
@@ -3418,48 +2888,13 @@
   }
 
   function exportAttendanceCsv() {
-    const m = STATE.activeMeeting;
-    const fullHeaderTitle = formatMeetingFullHeader(m);
-    const titleRow = [fullHeaderTitle];
-    const blankRow = [];
+    const fullHeaderTitle = formatMeetingFullHeader(STATE.activeMeeting);
     const headers = ['연번', '참석구분', '소속', '직책', '성명', '의결권', '출석시각', '편도이동거리', '지급여비', '예외사유', '비고'];
-
     const rows = STATE.attendance.map((r, i) => {
-      const isProxy = r.attendType === '대리참석';
-      const exceptionText = extractExceptionReasonOnly(r);
       const eff = getEffectiveAttendanceDisplay(r);
-      const calcDetail = `${eff.appliedFee.toLocaleString()}원`;
-      const noteText = isProxy
-        ? (r.originalMember ? `대리참석자 (원:${r.originalMember})` : '대리참석자')
-        : '';
-
-      return [
-        i + 1,
-        r.attendType,
-        r.branch,
-        r.position || '',
-        r.name,
-        r.hasVote ? 'O' : 'X',
-        formatTimeOnlyHHMM(r.checkedAt),
-        `${eff.distanceKm.toFixed(2)}km`,
-        calcDetail,
-        exceptionText,
-        noteText
-      ];
+      return [i + 1, r.attendType, r.branch, r.position || '', r.name, r.hasVote ? 'O' : 'X', formatTimeOnlyHHMM(r.checkedAt), `${eff.distanceKm.toFixed(2)}km`, `${eff.appliedFee.toLocaleString()}원`, extractExceptionReasonOnly(r), r.attendType === '대리참석' ? (r.originalMember ? `대리참석자 (원:${r.originalMember})` : '대리참석자') : ''];
     });
-
-    const csv = '\uFEFF' + [titleRow, blankRow, headers, ...rows]
-      .map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
-      .join('\n');
-
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    const safeTitle = fullHeaderTitle.replace(/[\/:*?"<>|]/g, '_');
-    a.download = `${safeTitle}_서명부_여비정산.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadCsvRows(`${fullHeaderTitle.replace(/[\/:*?"<>|]/g, '_')}_서명부_여비정산.csv`, [[fullHeaderTitle], [], headers, ...rows]);
   }
 
   let STATS_MEETING_CACHE = {};
@@ -3470,44 +2905,28 @@
     const argList = Array.isArray(args) ? args : [];
     return new Promise((resolve, reject) => {
       if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run[action] === 'function') {
-        google.script.run
-          .withSuccessHandler(res => resolve(res))
-          .withFailureHandler(err => reject(err))[action](...argList);
+        google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[action](...argList);
         return;
       }
       fetch(GAS_API_URL, {
         method: 'POST',
         redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: action, args: argList })
+        body: JSON.stringify({ action, args: argList })
       })
         .then(async response => {
           const text = await response.text();
-          let json;
-          try {
-            json = JSON.parse(text);
-          } catch (e) {
-            throw new Error('서버 응답 파싱 오류가 발생했습니다.');
-          }
-          if (!json.ok) {
-            throw new Error(json.error || '서버 처리 중 오류가 발생했습니다.');
-          }
-          resolve(json.data);
+          resolve(parseGasResponseText(text, response.status));
         })
-        .catch(err => reject(err));
+        .catch(reject);
     });
   }
 
   function setStatsLoadStatus(msg) {
     const el = document.getElementById('stats-load-status');
     if (!el) return;
-    if (!msg) {
-      el.style.display = 'none';
-      el.textContent = '';
-    } else {
-      el.style.display = 'block';
-      el.textContent = msg;
-    }
+    el.style.display = msg ? 'block' : 'none';
+    el.textContent = msg || '';
   }
 
   function populateStatsFilterOptions() {
@@ -3515,56 +2934,31 @@
     const yearSel = document.getElementById('stats-filter-year');
     const typeSel = document.getElementById('stats-filter-type');
     if (!yearSel || !typeSel) return;
-
-    const prevYear = yearSel.value || 'ALL';
-    const prevType = typeSel.value || 'ALL';
-
-    const years = Array.from(new Set(
-      meetings
-        .map(m => String(m.meetingDate || '').trim().slice(0, 4))
-        .filter(y => /^\d{4}$/.test(y))
-    )).sort((a, b) => b.localeCompare(a));
-
-    yearSel.innerHTML = '<option value="ALL">전체 연도</option>' +
-      years.map(y => `<option value="${y}">${y}년</option>`).join('');
+    const prevYear = yearSel.value || 'ALL', prevType = typeSel.value || 'ALL';
+    const years = Array.from(new Set(meetings.map(m => String(m.meetingDate || '').trim().slice(0, 4)).filter(y => /^\d{4}$/.test(y)))).sort((a, b) => b.localeCompare(a));
+    yearSel.innerHTML = '<option value="ALL">전체 연도</option>' + years.map(y => `<option value="${y}">${y}년</option>`).join('');
     yearSel.value = (prevYear === 'ALL' || years.includes(prevYear)) ? prevYear : 'ALL';
-
     const defaultTypes = ['본부운영위원회', '상무집행위원회', '대의원대회', '지부장회의', '기타회의'];
-    const actualTypes = meetings
-      .map(m => String(m.meetingType || '').trim())
-      .filter(Boolean);
-    const mergedTypes = Array.from(new Set([...actualTypes, ...defaultTypes]));
-
-    typeSel.innerHTML = '<option value="ALL">전체 회의종류</option>' +
-      mergedTypes.map(t => `<option value="${t}">${t}</option>`).join('');
+    const mergedTypes = Array.from(new Set([...meetings.map(m => String(m.meetingType || '').trim()).filter(Boolean), ...defaultTypes]));
+    typeSel.innerHTML = '<option value="ALL">전체 회의종류</option>' + mergedTypes.map(t => `<option value="${t}">${t}</option>`).join('');
     typeSel.value = (prevType === 'ALL' || mergedTypes.includes(prevType)) ? prevType : 'ALL';
   }
 
   async function loadCumulativeStats(forceRefresh) {
     populateStatsFilterOptions();
     if (isStatsLoading) return;
-
-    if (forceRefresh) {
-      STATS_MEETING_CACHE = {};
-    }
-
+    if (forceRefresh) STATS_MEETING_CACHE = {};
     if (STATE.activeMeeting && STATE.activeMeeting.meetingId && !STATS_MEETING_CACHE[STATE.activeMeeting.meetingId]) {
       STATS_MEETING_CACHE[STATE.activeMeeting.meetingId] = {
         meeting: Object.assign({}, STATE.activeMeeting),
-        members: Array.isArray(STATE.members) ? STATE.members.map(x => Object.assign({}, x)) : [],
-        attendance: Array.isArray(STATE.attendance) ? STATE.attendance.map(x => Object.assign({}, x)) : [],
+        members: (STATE.members || []).map(x => Object.assign({}, x)),
+        attendance: (STATE.attendance || []).map(x => Object.assign({}, x)),
         fetchedAt: Date.now()
       };
     }
-
     const meetings = Array.isArray(STATE.meetings) ? STATE.meetings : [];
     const missing = meetings.filter(m => m && m.meetingId && !STATS_MEETING_CACHE[m.meetingId]);
-
-    if (!missing.length) {
-      setStatsLoadStatus('');
-      renderCumulativeStats();
-      return;
-    }
+    if (!missing.length) { setStatsLoadStatus(''); renderCumulativeStats(); return; }
 
     isStatsLoading = true;
     let completed = 0;
@@ -3572,22 +2966,14 @@
     setStatsLoadStatus(`⏳ 전체 회의 데이터를 불러오는 중입니다... (${completed}/${total}건)`);
     renderCumulativeStats();
 
-    const BATCH_SIZE = 4;
-    for (let i = 0; i < missing.length; i += BATCH_SIZE) {
-      const batch = missing.slice(i, i + BATCH_SIZE);
-      await Promise.all(batch.map(async (mItem) => {
+    for (let i = 0; i < missing.length; i += 4) {
+      await Promise.all(missing.slice(i, i + 4).map(async (mItem) => {
         try {
           const data = await callBackendSilent('getInitialData', [mItem.meetingId]);
-          const members = (data && Array.isArray(data.members))
-            ? data.members.map(x => Object.assign({}, x, { empId: formatEmpId(x.empId) }))
-            : [];
-          const attendance = (data && Array.isArray(data.attendance))
-            ? data.attendance.map(x => Object.assign({}, x, { empId: formatEmpId(x.empId) }))
-            : [];
           STATS_MEETING_CACHE[mItem.meetingId] = {
             meeting: (data && data.activeMeeting) ? Object.assign({}, data.activeMeeting) : Object.assign({}, mItem),
-            members: members,
-            attendance: attendance,
+            members: (data && Array.isArray(data.members)) ? data.members.map(x => Object.assign({}, x, { empId: formatEmpId(x.empId) })) : [],
+            attendance: (data && Array.isArray(data.attendance)) ? data.attendance.map(x => Object.assign({}, x, { empId: formatEmpId(x.empId) })) : [],
             fetchedAt: Date.now()
           };
         } catch (err) {
@@ -3598,7 +2984,6 @@
         }
       }));
     }
-
     isStatsLoading = false;
     setStatsLoadStatus('');
     renderCumulativeStats();
@@ -3615,8 +3000,7 @@
 
   function getRateBadgeHtml(rateNum) {
     const r = Number(rateNum || 0);
-    const cls = r >= 80 ? 'high' : (r >= 50 ? 'mid' : 'low');
-    return `<span class="rate-badge ${cls}">${r.toFixed(1)}%</span>`;
+    return `<span class="rate-badge ${r >= 80 ? 'high' : (r >= 50 ? 'mid' : 'low')}">${r.toFixed(1)}%</span>`;
   }
 
   function getMemberOrgSortTuple(p) {
@@ -3625,40 +3009,18 @@
     const branch = formatBranchName((p && p.branch) || '');
     const name = String((p && p.name) || '').trim();
     const empId = String((p && p.empId) || '').trim();
-
-    if (cat === '집행부') {
-      const fixedIdx = FIXED_EXEC_POSITIONS.indexOf(pos);
-      const execRank = fixedIdx !== -1 ? fixedIdx : FIXED_EXEC_POSITIONS.length;
-      return { group: 1, execRank, branch: '', name, empId };
-    }
-    if (cat === '지부장' || (!cat && pos === '지부장')) {
-      return { group: 2, execRank: 0, branch, name, empId };
-    }
-    if (cat === '대의원') {
-      return { group: 3, execRank: 0, branch, name, empId };
-    }
-    if (cat === '참관인') {
-      return { group: 4, execRank: 0, branch, name, empId };
-    }
+    if (cat === '집행부') return { group: 1, execRank: FIXED_EXEC_POSITIONS.indexOf(pos) !== -1 ? FIXED_EXEC_POSITIONS.indexOf(pos) : FIXED_EXEC_POSITIONS.length, branch: '', name, empId };
+    if (cat === '지부장' || (!cat && pos === '지부장')) return { group: 2, execRank: 0, branch, name, empId };
+    if (cat === '대의원') return { group: 3, execRank: 0, branch, name, empId };
+    if (cat === '참관인') return { group: 4, execRank: 0, branch, name, empId };
     return { group: 5, execRank: 0, branch, name, empId };
   }
 
   function compareMembersByOrgDefault(a, b) {
-    const ta = getMemberOrgSortTuple(a);
-    const tb = getMemberOrgSortTuple(b);
-
+    const ta = getMemberOrgSortTuple(a), tb = getMemberOrgSortTuple(b);
     if (ta.group !== tb.group) return ta.group - tb.group;
-    if (ta.group === 1) {
-      if (ta.execRank !== tb.execRank) return ta.execRank - tb.execRank;
-      const nameCmp = ta.name.localeCompare(tb.name, 'ko-KR');
-      if (nameCmp !== 0) return nameCmp;
-      return ta.empId.localeCompare(tb.empId, 'ko-KR');
-    }
-    const branchCmp = ta.branch.localeCompare(tb.branch, 'ko-KR');
-    if (branchCmp !== 0) return branchCmp;
-    const nameCmp = ta.name.localeCompare(tb.name, 'ko-KR');
-    if (nameCmp !== 0) return nameCmp;
-    return ta.empId.localeCompare(tb.empId, 'ko-KR');
+    if (ta.group === 1 && ta.execRank !== tb.execRank) return ta.execRank - tb.execRank;
+    return ta.branch.localeCompare(tb.branch, 'ko-KR') || ta.name.localeCompare(tb.name, 'ko-KR') || ta.empId.localeCompare(tb.empId, 'ko-KR');
   }
 
   function computeCumulativeStats() {
@@ -3667,220 +3029,73 @@
     const searchFilter = String((document.getElementById('stats-filter-search') || {}).value || '').trim().toLowerCase();
     const sortBy = (document.getElementById('stats-sort-by') || {}).value || 'default_org';
 
-    const allMeetings = Array.isArray(STATE.meetings) ? STATE.meetings : [];
-    const sortedMeetings = [...allMeetings].sort((a, b) => {
-      const dCmp = String(a.meetingDate || '').localeCompare(String(b.meetingDate || ''));
-      if (dCmp !== 0) return dCmp;
-      return String(a.meetingId || '').localeCompare(String(b.meetingId || ''));
-    });
-
-    const filteredMeetingSummaries = [];
-    const typeMap = {};
-    const personMap = {};
+    const sortedMeetings = [...(STATE.meetings || [])].sort((a, b) => String(a.meetingDate || '').localeCompare(String(b.meetingDate || '')) || String(a.meetingId || '').localeCompare(String(b.meetingId || '')));
+    const filteredMeetingSummaries = [], typeMap = {}, personMap = {};
 
     sortedMeetings.forEach(mMeta => {
-      if (!mMeta || !mMeta.meetingId) return;
+      if (!mMeta || !mMeta.meetingId || !STATS_MEETING_CACHE[mMeta.meetingId]) return;
       const cached = STATS_MEETING_CACHE[mMeta.meetingId];
-      if (!cached) return;
-
       const m = cached.meeting || mMeta;
       const mYear = String(m.meetingDate || '').trim().slice(0, 4);
       const mType = String(m.meetingType || '기타회의').trim() || '기타회의';
-
       if (yearFilter !== 'ALL' && mYear !== yearFilter) return;
       if (typeFilter !== 'ALL' && mType !== typeFilter) return;
 
-      const members = Array.isArray(cached.members) ? cached.members : [];
-      const attendance = Array.isArray(cached.attendance) ? cached.attendance : [];
-
-      const totalMembers = members.length;
-      const voteMembers = members.filter(x => x.hasVote).length;
-      const totalAttend = attendance.length;
-      const qrAttend = attendance.filter(x => x.attendType === 'QR출석').length;
-      const proxyAttend = attendance.filter(x => x.attendType === '대리참석').length;
-      const observerAttend = attendance.filter(x => x.attendType === '참관인').length;
+      const members = cached.members || [], attendance = cached.attendance || [];
+      const totalMembers = members.length, voteMembers = members.filter(x => x.hasVote).length;
+      const totalAttend = attendance.length, qrAttend = attendance.filter(x => x.attendType === 'QR출석').length;
+      const proxyAttend = attendance.filter(x => x.attendType === '대리참석').length, observerAttend = attendance.filter(x => x.attendType === '참관인').length;
       const voteAttend = attendance.filter(x => x.hasVote).length;
       const totalFee = attendance.reduce((s, r) => s + getEffectiveAttendanceDisplay(r).appliedFee, 0);
-      const attendRate = totalMembers > 0 ? (totalAttend / totalMembers) * 100 : 0;
-      const voteRate = voteMembers > 0 ? (voteAttend / voteMembers) * 100 : 0;
       const isQuorumMet = totalMembers > 0 && totalAttend > totalMembers / 2;
-      const cleanTitle = String(m.meetingTitle || '').replace(/\s*\([^)]*\)\s*$/, '').trim() || mType;
 
       filteredMeetingSummaries.push({
-        meetingId: m.meetingId,
-        meetingDate: String(m.meetingDate || '-').trim(),
-        meetingType: mType,
-        meetingTitle: cleanTitle,
-        totalMembers,
-        voteMembers,
-        totalAttend,
-        qrAttend,
-        proxyAttend,
-        observerAttend,
-        voteAttend,
-        attendRate,
-        voteRate,
-        isQuorumMet,
-        totalFee
+        meetingId: m.meetingId, meetingDate: String(m.meetingDate || '-').trim(), meetingType: mType,
+        meetingTitle: String(m.meetingTitle || '').replace(/\([^)]*\)\s*$/, '').trim() || mType,
+        totalMembers, voteMembers, totalAttend, qrAttend, proxyAttend, observerAttend, voteAttend,
+        attendRate: totalMembers > 0 ? (totalAttend / totalMembers) * 100 : 0,
+        voteRate: voteMembers > 0 ? (voteAttend / voteMembers) * 100 : 0,
+        isQuorumMet, totalFee
       });
 
-      if (!typeMap[mType]) {
-        typeMap[mType] = {
-          meetingType: mType,
-          count: 0,
-          quorumMetCount: 0,
-          sumTotalMembers: 0,
-          sumVoteMembers: 0,
-          sumTotalAttend: 0,
-          sumQrAttend: 0,
-          sumProxyAttend: 0,
-          sumObserverAttend: 0,
-          sumVoteAttend: 0,
-          sumFee: 0
-        };
-      }
+      if (!typeMap[mType]) typeMap[mType] = { meetingType: mType, count: 0, quorumMetCount: 0, sumTotalMembers: 0, sumVoteMembers: 0, sumTotalAttend: 0, sumQrAttend: 0, sumProxyAttend: 0, sumObserverAttend: 0, sumVoteAttend: 0, sumFee: 0 };
       const tAgg = typeMap[mType];
-      tAgg.count += 1;
-      if (isQuorumMet) tAgg.quorumMetCount += 1;
-      tAgg.sumTotalMembers += totalMembers;
-      tAgg.sumVoteMembers += voteMembers;
-      tAgg.sumTotalAttend += totalAttend;
-      tAgg.sumQrAttend += qrAttend;
-      tAgg.sumProxyAttend += proxyAttend;
-      tAgg.sumObserverAttend += observerAttend;
-      tAgg.sumVoteAttend += voteAttend;
-      tAgg.sumFee += totalFee;
+      tAgg.count += 1; if (isQuorumMet) tAgg.quorumMetCount += 1;
+      tAgg.sumTotalMembers += totalMembers; tAgg.sumVoteMembers += voteMembers; tAgg.sumTotalAttend += totalAttend;
+      tAgg.sumQrAttend += qrAttend; tAgg.sumProxyAttend += proxyAttend; tAgg.sumObserverAttend += observerAttend;
+      tAgg.sumVoteAttend += voteAttend; tAgg.sumFee += totalFee;
 
       const nameCountInMeeting = {};
-      members.forEach(mem => {
-        const nm = String(mem.name || '').trim();
-        if (nm) nameCountInMeeting[nm] = (nameCountInMeeting[nm] || 0) + 1;
-      });
+      members.forEach(mem => { const nm = String(mem.name || '').trim(); if (nm) nameCountInMeeting[nm] = (nameCountInMeeting[nm] || 0) + 1; });
 
       members.forEach(mem => {
-        const normEmpId = formatEmpId(mem.empId);
-        const normName = String(mem.name || '').trim();
-        const normBranch = formatBranchName(mem.branch);
-        const normPos = String(mem.position || (mem.category === '지부장' ? '지부장' : '')).trim();
-        const normCat = formatCategoryDisplay(mem.category);
-
-        const personKey = normEmpId
-          ? `EMP:${normEmpId}`
-          : `NAME:${normBranch}|${normName}`;
-
+        const normEmpId = formatEmpId(mem.empId), normName = String(mem.name || '').trim(), normBranch = formatBranchName(mem.branch);
+        const personKey = normEmpId ? `EMP:${normEmpId}` : `NAME:${normBranch}|${normName}`;
         if (!personMap[personKey]) {
-          personMap[personKey] = {
-            personKey,
-            category: normCat,
-            branch: normBranch,
-            position: normPos,
-            empId: normEmpId || '-',
-            name: normName || '-',
-            hasVote: Boolean(mem.hasVote),
-            targetCount: 0,
-            qrCount: 0,
-            proxyCount: 0,
-            lastAttendedDate: ''
-          };
+          personMap[personKey] = { personKey, category: formatCategoryDisplay(mem.category), branch: normBranch, position: String(mem.position || (mem.category === '지부장' ? '지부장' : '')).trim(), empId: normEmpId || '-', name: normName || '-', hasVote: Boolean(mem.hasVote), targetCount: 0, qrCount: 0, proxyCount: 0, lastAttendedDate: '' };
         }
-
         const p = personMap[personKey];
-        if (normCat) p.category = normCat;
-        if (normBranch) p.branch = normBranch;
-        if (normPos) p.position = normPos;
-        if (normEmpId) p.empId = normEmpId;
-        if (normName) p.name = normName;
-        p.hasVote = Boolean(mem.hasVote);
         p.targetCount += 1;
-
-        const selfMatch = attendance.find(r => {
-          if (r.attendType === '대리참석') return false;
-          if (r.memberId && mem.memberId && r.memberId === mem.memberId) return true;
-          const rEmp = formatEmpId(r.empId);
-          if (rEmp && normEmpId && rEmp === normEmpId) return true;
-          const rName = String(r.name || '').trim();
-          const rBranch = formatBranchName(r.branch);
-          return Boolean(rName && rName === normName && rBranch === normBranch);
-        });
-
+        const selfMatch = attendance.find(r => r.attendType !== '대리참석' && ((r.memberId && mem.memberId && r.memberId === mem.memberId) || (formatEmpId(r.empId) && normEmpId && formatEmpId(r.empId) === normEmpId) || (String(r.name || '').trim() === normName && formatBranchName(r.branch) === normBranch)));
         if (selfMatch) {
           p.qrCount += 1;
           const mDate = String(m.meetingDate || '').trim();
-          if (mDate && (!p.lastAttendedDate || mDate > p.lastAttendedDate)) {
-            p.lastAttendedDate = mDate;
-          }
+          if (mDate && (!p.lastAttendedDate || mDate > p.lastAttendedDate)) p.lastAttendedDate = mDate;
         } else {
-          const proxyMatch = attendance.find(r => {
-            if (r.attendType !== '대리참석') return false;
-            if (r.memberId && mem.memberId && r.memberId === mem.memberId) return true;
-            const origName = String(r.originalMember || '').trim();
-            const rBranch = formatBranchName(r.branch);
-            if (origName && origName === normName) {
-              if (rBranch && rBranch === normBranch) return true;
-              return (nameCountInMeeting[normName] || 0) === 1;
-            }
-            if (!origName && rBranch && rBranch === normBranch && mem.category === '지부장') {
-              return true;
-            }
-            return false;
-          });
-
+          const proxyMatch = attendance.find(r => r.attendType === '대리참석' && ((r.memberId && mem.memberId && r.memberId === mem.memberId) || (String(r.originalMember || '').trim() === normName && (formatBranchName(r.branch) === normBranch || (nameCountInMeeting[normName] || 0) === 1))));
           if (proxyMatch) {
             p.proxyCount += 1;
             const mDate = String(m.meetingDate || '').trim();
-            if (mDate && (!p.lastAttendedDate || mDate > p.lastAttendedDate)) {
-              p.lastAttendedDate = mDate;
-            }
+            if (mDate && (!p.lastAttendedDate || mDate > p.lastAttendedDate)) p.lastAttendedDate = mDate;
           }
         }
       });
     });
 
-    const typeRows = Object.values(typeMap).map(t => ({
-      ...t,
-      avgMembers: t.count > 0 ? t.sumTotalMembers / t.count : 0,
-      avgAttend: t.count > 0 ? t.sumTotalAttend / t.count : 0,
-      overallRate: t.sumTotalMembers > 0 ? (t.sumTotalAttend / t.sumTotalMembers) * 100 : 0,
-      voteRate: t.sumVoteMembers > 0 ? (t.sumVoteAttend / t.sumVoteMembers) * 100 : 0
-    })).sort((a, b) => b.count - a.count || a.meetingType.localeCompare(b.meetingType, 'ko-KR'));
-
-    let memberRows = Object.values(personMap).map(p => {
-      const absentCount = Math.max(0, p.targetCount - p.qrCount - p.proxyCount);
-      const selfRate = p.targetCount > 0 ? (p.qrCount / p.targetCount) * 100 : 0;
-      const totalRate = p.targetCount > 0 ? ((p.qrCount + p.proxyCount) / p.targetCount) * 100 : 0;
-      return {
-        ...p,
-        absentCount,
-        selfRate,
-        totalRate
-      };
-    });
-
-    if (searchFilter) {
-      memberRows = memberRows.filter(p =>
-        [p.name, p.empId, p.branch, p.position, p.category]
-          .some(v => String(v || '').toLowerCase().includes(searchFilter))
-      );
-    }
-
-    memberRows.sort((a, b) => {
-      if (sortBy === 'self_rate_desc') {
-        return (b.selfRate - a.selfRate) || (b.qrCount - a.qrCount) || compareMembersByOrgDefault(a, b);
-      }
-      if (sortBy === 'self_rate_asc') {
-        return (a.selfRate - b.selfRate) || (a.qrCount - b.qrCount) || compareMembersByOrgDefault(a, b);
-      }
-      if (sortBy === 'target_desc') {
-        return (b.targetCount - a.targetCount) || compareMembersByOrgDefault(a, b);
-      }
-      if (sortBy === 'branch_asc') {
-        return a.branch.localeCompare(b.branch, 'ko-KR') || a.name.localeCompare(b.name, 'ko-KR');
-      }
-      if (sortBy === 'name_asc') {
-        return a.name.localeCompare(b.name, 'ko-KR') || a.empId.localeCompare(b.empId, 'ko-KR');
-      }
-      return compareMembersByOrgDefault(a, b);
-    });
+    const typeRows = Object.values(typeMap).map(t => ({ ...t, avgMembers: t.count ? t.sumTotalMembers / t.count : 0, avgAttend: t.count ? t.sumTotalAttend / t.count : 0, overallRate: t.sumTotalMembers ? (t.sumTotalAttend / t.sumTotalMembers) * 100 : 0, voteRate: t.sumVoteMembers ? (t.sumVoteAttend / t.sumVoteMembers) * 100 : 0 })).sort((a, b) => b.count - a.count || a.meetingType.localeCompare(b.meetingType, 'ko-KR'));
+    let memberRows = Object.values(personMap).map(p => ({ ...p, absentCount: Math.max(0, p.targetCount - p.qrCount - p.proxyCount), selfRate: p.targetCount ? (p.qrCount / p.targetCount) * 100 : 0, totalRate: p.targetCount ? ((p.qrCount + p.proxyCount) / p.targetCount) * 100 : 0 }));
+    if (searchFilter) memberRows = memberRows.filter(p => [p.name, p.empId, p.branch, p.position, p.category].some(v => String(v || '').toLowerCase().includes(searchFilter)));
+    memberRows.sort((a, b) => sortBy === 'self_rate_desc' ? ((b.selfRate - a.selfRate) || compareMembersByOrgDefault(a, b)) : sortBy === 'self_rate_asc' ? ((a.selfRate - b.selfRate) || compareMembersByOrgDefault(a, b)) : sortBy === 'target_desc' ? ((b.targetCount - a.targetCount) || compareMembersByOrgDefault(a, b)) : sortBy === 'branch_asc' ? (a.branch.localeCompare(b.branch, 'ko-KR') || a.name.localeCompare(b.name, 'ko-KR')) : sortBy === 'name_asc' ? (a.name.localeCompare(b.name, 'ko-KR') || a.empId.localeCompare(b.empId, 'ko-KR')) : compareMembersByOrgDefault(a, b));
 
     const totalMeetingCount = filteredMeetingSummaries.length;
     const totalQuorumCount = filteredMeetingSummaries.filter(x => x.isQuorumMet).length;
@@ -3890,35 +3105,15 @@
     const sumVoteAttend = filteredMeetingSummaries.reduce((s, x) => s + x.voteAttend, 0);
     const sumFee = filteredMeetingSummaries.reduce((s, x) => s + x.totalFee, 0);
 
-    const summary = {
-      totalMeetingCount,
-      totalQuorumCount,
-      sumMembers,
-      sumAttend,
-      overallRate: sumMembers > 0 ? (sumAttend / sumMembers) * 100 : 0,
-      sumVoteMembers,
-      sumVoteAttend,
-      voteRate: sumVoteMembers > 0 ? (sumVoteAttend / sumVoteMembers) * 100 : 0,
-      uniqueMemberCount: memberRows.length,
-      sumFee
-    };
-
     LAST_COMPUTED_STATS = {
-      yearFilter,
-      typeFilter,
-      searchFilter,
-      filteredMeetingSummaries,
-      typeRows,
-      memberRows,
-      summary
+      yearFilter, typeFilter, searchFilter, filteredMeetingSummaries, typeRows, memberRows,
+      summary: { totalMeetingCount, totalQuorumCount, sumMembers, sumAttend, overallRate: sumMembers ? (sumAttend / sumMembers) * 100 : 0, sumVoteMembers, sumVoteAttend, voteRate: sumVoteMembers ? (sumVoteAttend / sumVoteMembers) * 100 : 0, uniqueMemberCount: memberRows.length, sumFee }
     };
     return LAST_COMPUTED_STATS;
   }
 
   function renderCumulativeStats() {
-    const stats = computeCumulativeStats();
-    const { summary, typeRows, filteredMeetingSummaries, memberRows } = stats;
-
+    const { summary, typeRows, filteredMeetingSummaries, memberRows } = computeCumulativeStats();
     document.getElementById('stats-kpi-meetings').textContent = `${summary.totalMeetingCount}회`;
     document.getElementById('stats-kpi-quorum').textContent = `성원 충족 ${summary.totalQuorumCount}회`;
     document.getElementById('stats-kpi-overall-rate').textContent = `${summary.overallRate.toFixed(1)}%`;
@@ -3928,216 +3123,56 @@
     document.getElementById('stats-kpi-members').textContent = `${summary.uniqueMemberCount}명`;
     document.getElementById('stats-kpi-fee-sub').textContent = `누적 지급여비 ${summary.sumFee.toLocaleString()}원`;
 
-    const typeTbody = document.getElementById('stats-type-tbody');
-    const typeTfoot = document.getElementById('stats-type-tfoot');
+    const typeTbody = document.getElementById('stats-type-tbody'), typeTfoot = document.getElementById('stats-type-tfoot');
     if (!typeRows.length) {
-      typeTbody.innerHTML = '<tr><td colspan="9" class="text-center" style="color:var(--muted); padding:22px;">조회 조건에 해당하는 회의 통계 데이터가 없습니다.</td></tr>';
+      typeTbody.innerHTML = '<tr><td colspan="9" class="text-center" style="color:var(--muted);padding:22px;">조회 조건에 해당하는 회의 통계 데이터가 없습니다.</td></tr>';
       typeTfoot.innerHTML = '';
     } else {
-      typeTbody.innerHTML = typeRows.map(t => {
-        const obsSuffix = t.sumObserverAttend > 0 ? ` · 참관 ${t.sumObserverAttend}` : '';
-        return `
-          <tr>
-            <td><strong>${t.meetingType}</strong></td>
-            <td class="text-center">${t.count}회</td>
-            <td class="text-center">${t.quorumMetCount} / ${t.count}회</td>
-            <td class="text-right">${t.sumTotalMembers.toLocaleString()}명 <span style="color:var(--muted); font-size:0.78rem;">(평균 ${t.avgMembers.toFixed(1)}명)</span></td>
-            <td class="text-right">${t.sumTotalAttend.toLocaleString()}명 <span style="color:var(--muted); font-size:0.78rem;">(평균 ${t.avgAttend.toFixed(1)}명)</span></td>
-            <td class="text-center">QR ${t.sumQrAttend} · 대리 ${t.sumProxyAttend}${obsSuffix}</td>
-            <td class="text-center">${getRateBadgeHtml(t.voteRate)}</td>
-            <td class="text-center">${getRateBadgeHtml(t.overallRate)}</td>
-            <td class="text-right"><strong>${t.sumFee.toLocaleString()}원</strong></td>
-          </tr>
-        `;
-      }).join('');
-
-      const avgTotalMembers = summary.totalMeetingCount > 0 ? (summary.sumMembers / summary.totalMeetingCount).toFixed(1) : '0.0';
-      const avgTotalAttend = summary.totalMeetingCount > 0 ? (summary.sumAttend / summary.totalMeetingCount).toFixed(1) : '0.0';
-      const totQr = typeRows.reduce((s, x) => s + x.sumQrAttend, 0);
-      const totProxy = typeRows.reduce((s, x) => s + x.sumProxyAttend, 0);
-      const totObs = typeRows.reduce((s, x) => s + x.sumObserverAttend, 0);
-
-      typeTfoot.innerHTML = `
-        <tr>
-          <td>합 계 / 전체 평균</td>
-          <td class="text-center">${summary.totalMeetingCount}회</td>
-          <td class="text-center">${summary.totalQuorumCount} / ${summary.totalMeetingCount}회</td>
-          <td class="text-right">${summary.sumMembers.toLocaleString()}명 (평균 ${avgTotalMembers}명)</td>
-          <td class="text-right">${summary.sumAttend.toLocaleString()}명 (평균 ${avgTotalAttend}명)</td>
-          <td class="text-center">QR ${totQr} · 대리 ${totProxy}${totObs > 0 ? ` · 참관 ${totObs}` : ''}</td>
-          <td class="text-center">${summary.voteRate.toFixed(1)}%</td>
-          <td class="text-center">${summary.overallRate.toFixed(1)}%</td>
-          <td class="text-right">${summary.sumFee.toLocaleString()}원</td>
-        </tr>
-      `;
+      typeTbody.innerHTML = typeRows.map(t => `<tr><td><strong>${t.meetingType}</strong></td><td class="text-center">${t.count}회</td><td class="text-center">${t.quorumMetCount} / ${t.count}회</td><td class="text-right">${t.sumTotalMembers.toLocaleString()}명</td><td class="text-right">${t.sumTotalAttend.toLocaleString()}명</td><td class="text-center">QR ${t.sumQrAttend} · 대리 ${t.sumProxyAttend}</td><td class="text-center">${getRateBadgeHtml(t.voteRate)}</td><td class="text-center">${getRateBadgeHtml(t.overallRate)}</td><td class="text-right"><strong>${t.sumFee.toLocaleString()}원</strong></td></tr>`).join('');
+      typeTfoot.innerHTML = `<tr><td>합 계</td><td class="text-center">${summary.totalMeetingCount}회</td><td class="text-center">${summary.totalQuorumCount} / ${summary.totalMeetingCount}회</td><td class="text-right">${summary.sumMembers.toLocaleString()}명</td><td class="text-right">${summary.sumAttend.toLocaleString()}명</td><td class="text-center">QR ${typeRows.reduce((s, x) => s + x.sumQrAttend, 0)} · 대리 ${typeRows.reduce((s, x) => s + x.sumProxyAttend, 0)}</td><td class="text-center">${summary.voteRate.toFixed(1)}%</td><td class="text-center">${summary.overallRate.toFixed(1)}%</td><td class="text-right">${summary.sumFee.toLocaleString()}원</td></tr>`;
     }
 
     const meetingsTbody = document.getElementById('stats-meetings-tbody');
-    if (!filteredMeetingSummaries.length) {
-      meetingsTbody.innerHTML = '<tr><td colspan="10" class="text-center" style="color:var(--muted); padding:20px;">조회된 회의가 없습니다.</td></tr>';
-    } else {
-      meetingsTbody.innerHTML = filteredMeetingSummaries.map((m, idx) => `
-        <tr>
-          <td class="text-center">${idx + 1}</td>
-          <td class="text-center">${m.meetingDate}</td>
-          <td class="text-center">${m.meetingType}</td>
-          <td><strong>${m.meetingTitle}</strong></td>
-          <td class="text-right">${m.totalMembers}명</td>
-          <td class="text-right">${m.totalAttend}명 <span style="color:var(--muted); font-size:0.78rem;">(QR ${m.qrAttend}/대리 ${m.proxyAttend})</span></td>
-          <td class="text-right">${m.voteAttend} / ${m.voteMembers}명</td>
-          <td class="text-center">${getRateBadgeHtml(m.attendRate)}</td>
-          <td class="text-center">${m.isQuorumMet ? '<span style="color:#059669; font-weight:700;">충족</span>' : '<span style="color:#d97706; font-weight:700;">미달</span>'}</td>
-          <td class="text-right">${m.totalFee.toLocaleString()}원</td>
-        </tr>
-      `).join('');
-    }
+    meetingsTbody.innerHTML = filteredMeetingSummaries.length
+      ? filteredMeetingSummaries.map((m, idx) => `<tr><td class="text-center">${idx + 1}</td><td class="text-center">${m.meetingDate}</td><td class="text-center">${m.meetingType}</td><td><strong>${m.meetingTitle}</strong></td><td class="text-right">${m.totalMembers}명</td><td class="text-right">${m.totalAttend}명</td><td class="text-right">${m.voteAttend} / ${m.voteMembers}명</td><td class="text-center">${getRateBadgeHtml(m.attendRate)}</td><td class="text-center">${m.isQuorumMet ? '충족' : '미달'}</td><td class="text-right">${m.totalFee.toLocaleString()}원</td></tr>`).join('')
+      : '<tr><td colspan="10" class="text-center" style="color:var(--muted);padding:20px;">조회된 회의가 없습니다.</td></tr>';
 
-    const memTbody = document.getElementById('stats-member-tbody');
-    const memTfoot = document.getElementById('stats-member-tfoot');
+    const memTbody = document.getElementById('stats-member-tbody'), memTfoot = document.getElementById('stats-member-tfoot');
     if (!memberRows.length) {
-      memTbody.innerHTML = '<tr><td colspan="14" class="text-center" style="color:var(--muted); padding:22px;">조회 조건에 해당하는 참석 대상자 데이터가 없습니다.</td></tr>';
+      memTbody.innerHTML = '<tr><td colspan="14" class="text-center" style="color:var(--muted);padding:22px;">조회 조건에 해당하는 참석 대상자 데이터가 없습니다.</td></tr>';
       memTfoot.innerHTML = '';
     } else {
-      memTbody.innerHTML = memberRows.map((p, idx) => `
-        <tr>
-          <td class="text-center">${idx + 1}</td>
-          <td class="text-center">${p.category || '-'}</td>
-          <td class="text-center"><strong>${p.branch || '-'}</strong></td>
-          <td class="text-center">${p.position || '-'}</td>
-          <td class="text-center">${p.empId}</td>
-          <td class="text-center"><strong>${p.name}</strong></td>
-          <td class="text-center">${p.hasVote ? 'O' : 'X'}</td>
-          <td class="text-center">${p.targetCount}회</td>
-          <td class="text-center" style="color:#1d4ed8; font-weight:700;">${p.qrCount}회</td>
-          <td class="text-center" style="color:#059669; font-weight:700;">${p.proxyCount}회</td>
-          <td class="text-center" style="color:${p.absentCount > 0 ? '#b91c1c' : '#64748b'}; font-weight:700;">${p.absentCount}회</td>
-          <td class="text-center">${getRateBadgeHtml(p.selfRate)}</td>
-          <td class="text-center">${getRateBadgeHtml(p.totalRate)}</td>
-          <td class="text-center">${p.lastAttendedDate || '-'}</td>
-        </tr>
-      `).join('');
-
-      const sumTarget = memberRows.reduce((s, x) => s + x.targetCount, 0);
-      const sumQr = memberRows.reduce((s, x) => s + x.qrCount, 0);
-      const sumProxy = memberRows.reduce((s, x) => s + x.proxyCount, 0);
-      const sumAbsent = memberRows.reduce((s, x) => s + x.absentCount, 0);
-      const avgSelfRate = sumTarget > 0 ? (sumQr / sumTarget) * 100 : 0;
-      const avgTotalRate = sumTarget > 0 ? ((sumQr + sumProxy) / sumTarget) * 100 : 0;
-
-      memTfoot.innerHTML = `
-        <tr>
-          <td colspan="7" class="text-center">합 계 / 전체 평균 (${memberRows.length}명)</td>
-          <td class="text-center">${sumTarget}회</td>
-          <td class="text-center">${sumQr}회</td>
-          <td class="text-center">${sumProxy}회</td>
-          <td class="text-center">${sumAbsent}회</td>
-          <td class="text-center">${avgSelfRate.toFixed(1)}%</td>
-          <td class="text-center">${avgTotalRate.toFixed(1)}%</td>
-          <td></td>
-        </tr>
-      `;
+      memTbody.innerHTML = memberRows.map((p, idx) => `<tr><td class="text-center">${idx + 1}</td><td class="text-center">${p.category || '-'}</td><td class="text-center"><strong>${p.branch || '-'}</strong></td><td class="text-center">${p.position || '-'}</td><td class="text-center">${p.empId}</td><td class="text-center"><strong>${p.name}</strong></td><td class="text-center">${p.hasVote ? 'O' : 'X'}</td><td class="text-center">${p.targetCount}회</td><td class="text-center">${p.qrCount}회</td><td class="text-center">${p.proxyCount}회</td><td class="text-center">${p.absentCount}회</td><td class="text-center">${getRateBadgeHtml(p.selfRate)}</td><td class="text-center">${getRateBadgeHtml(p.totalRate)}</td><td class="text-center">${p.lastAttendedDate || '-'}</td></tr>`).join('');
+      const sumTarget = memberRows.reduce((s, x) => s + x.targetCount, 0), sumQr = memberRows.reduce((s, x) => s + x.qrCount, 0), sumProxy = memberRows.reduce((s, x) => s + x.proxyCount, 0), sumAbsent = memberRows.reduce((s, x) => s + x.absentCount, 0);
+      memTfoot.innerHTML = `<tr><td colspan="7" class="text-center">합 계 (${memberRows.length}명)</td><td class="text-center">${sumTarget}회</td><td class="text-center">${sumQr}회</td><td class="text-center">${sumProxy}회</td><td class="text-center">${sumAbsent}회</td><td class="text-center">${sumTarget ? ((sumQr / sumTarget) * 100).toFixed(1) : '0.0'}%</td><td class="text-center">${sumTarget ? (((sumQr + sumProxy) / sumTarget) * 100).toFixed(1) : '0.0'}%</td><td></td></tr>`;
     }
   }
 
   function downloadCsvRows(filename, rows) {
-    const csv = '\uFEFF' + rows
-      .map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
-      .join('\n');
+    const csv = '\uFEFF' + rows.map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
+    a.href = url; a.download = filename; a.click();
     URL.revokeObjectURL(url);
   }
 
   function exportMeetingTypeStatsCsv() {
     const stats = LAST_COMPUTED_STATS || computeCumulativeStats();
-    if (!stats.typeRows.length) {
-      alert('다운로드할 회의종류별 통계 데이터가 없습니다.');
-      return;
-    }
-    const yearLabel = stats.yearFilter === 'ALL' ? '전체연도' : `${stats.yearFilter}년`;
-    const typeLabel = stats.typeFilter === 'ALL' ? '전체회의종류' : stats.typeFilter;
-    const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-
-    const rows = [
-      [`[건보노조 대충본부] 회의 종류별 누적 참석 통계 (${yearLabel} / ${typeLabel})`],
-      [],
-      ['1. 회의 종류별 누적 집계'],
-      ['회의종류', '개최횟수', '성원충족횟수', '누적재적인원', '평균재적인원', '누적출석인원', '평균출석인원', 'QR출석', '대리참석', '참관인', '의결참석률(%)', '전체참석률(%)', '누적지급여비(원)'],
-      ...stats.typeRows.map(t => [
-        t.meetingType,
-        t.count,
-        t.quorumMetCount,
-        t.sumTotalMembers,
-        t.avgMembers.toFixed(1),
-        t.sumTotalAttend,
-        t.avgAttend.toFixed(1),
-        t.sumQrAttend,
-        t.sumProxyAttend,
-        t.sumObserverAttend,
-        t.voteRate.toFixed(1),
-        t.overallRate.toFixed(1),
-        t.sumFee
-      ]),
-      [],
-      ['2. 회차별 회의 참석 요약 내역'],
-      ['연번', '회의일자', '회의종류', '회의명', '재적인원', '전체출석', 'QR출석', '대리참석', '의결재적', '의결출석', '참석률(%)', '성원여부', '지급여비(원)'],
-      ...stats.filteredMeetingSummaries.map((m, idx) => [
-        idx + 1,
-        m.meetingDate,
-        m.meetingType,
-        m.meetingTitle,
-        m.totalMembers,
-        m.totalAttend,
-        m.qrAttend,
-        m.proxyAttend,
-        m.voteMembers,
-        m.voteAttend,
-        m.attendRate.toFixed(1),
-        m.isQuorumMet ? '충족' : '미달',
-        m.totalFee
-      ])
-    ];
-
-    downloadCsvRows(`누적참석통계_회의종류별_${yearLabel}_${todayStr}.csv`, rows);
+    if (!stats.typeRows.length) { alert('다운로드할 회의종류별 통계 데이터가 없습니다.'); return; }
+    downloadCsvRows(`누적참석통계_회의종류별_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.csv`, [
+      ['회의종류', '개최횟수', '성원충족', '누적재적', '누적출석', 'QR출석', '대리참석', '의결참석률(%)', '전체참석률(%)', '누적지급여비(원)'],
+      ...stats.typeRows.map(t => [t.meetingType, t.count, t.quorumMetCount, t.sumTotalMembers, t.sumTotalAttend, t.sumQrAttend, t.sumProxyAttend, t.voteRate.toFixed(1), t.overallRate.toFixed(1), t.sumFee])
+    ]);
   }
 
   function exportMemberStatsCsv() {
     const stats = LAST_COMPUTED_STATS || computeCumulativeStats();
-    if (!stats.memberRows.length) {
-      alert('다운로드할 참석대상별 통계 데이터가 없습니다.');
-      return;
-    }
-    const yearLabel = stats.yearFilter === 'ALL' ? '전체연도' : `${stats.yearFilter}년`;
-    const typeLabel = stats.typeFilter === 'ALL' ? '전체회의종류' : stats.typeFilter;
-    const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-
-    const rows = [
-      [`[건보노조 대충본부] 참석 대상별 누적 참석 통계 (${yearLabel} / ${typeLabel})`],
-      [],
-      ['연번', '구분', '소속', '직책', '사번', '성명', '의결권', '대상회의수', '본인출석(QR)', '대리참석', '결석', '본인참석률(%)', '대리포함참석률(%)', '최근참석일'],
-      ...stats.memberRows.map((p, idx) => [
-        idx + 1,
-        p.category || '',
-        p.branch || '',
-        p.position || '',
-        p.empId,
-        p.name,
-        p.hasVote ? 'O' : 'X',
-        p.targetCount,
-        p.qrCount,
-        p.proxyCount,
-        p.absentCount,
-        p.selfRate.toFixed(1),
-        p.totalRate.toFixed(1),
-        p.lastAttendedDate || ''
-      ])
-    ];
-
-    downloadCsvRows(`누적참석통계_참석대상별_${yearLabel}_${typeLabel}_${todayStr}.csv`, rows);
+    if (!stats.memberRows.length) { alert('다운로드할 참석대상별 통계 데이터가 없습니다.'); return; }
+    downloadCsvRows(`누적참석통계_참석대상별_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.csv`, [
+      ['연번', '구분', '소속', '직책', '사번', '성명', '의결권', '대상회의', '본인출석(QR)', '대리참석', '결석', '본인참석률(%)', '대리포함참석률(%)', '최근참석일'],
+      ...stats.memberRows.map((p, idx) => [idx + 1, p.category || '', p.branch || '', p.position || '', p.empId, p.name, p.hasVote ? 'O' : 'X', p.targetCount, p.qrCount, p.proxyCount, p.absentCount, p.selfRate.toFixed(1), p.totalRate.toFixed(1), p.lastAttendedDate || ''])
+    ]);
   }
 </script>
 </body>
