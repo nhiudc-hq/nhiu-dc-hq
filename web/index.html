@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>대충본부 통합 업무 시스템</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --sidebar-w: 256px;
+      --sidebar-bg: #0f172a;
+      --sidebar-border: #1e293b;
+      --sidebar-text: #e2e8f0;
+      --sidebar-muted: #94a3b8;
+      --sidebar-hover: #1e293b;
+      --accent: #2563eb;
+      --accent-soft: #1d4ed8;
+      --topbar-h: 48px;
+      --bg: #f1f5f9;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: #0f172a;
+      overflow: hidden;
+    }
+
+    /* ===== 좌측 트리메뉴 사이드바 ===== */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--sidebar-border);
+      flex-shrink: 0;
+      transition: width 0.2s ease, transform 0.2s ease;
+      z-index: 40;
+    }
+    .sidebar.collapsed {
+      width: 0;
+      overflow: hidden;
+      border-right: none;
+    }
+
+    .sidebar-header {
+      padding: 16px 14px;
+      border-bottom: 1px solid var(--sidebar-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .brand-badge {
+      background: #059669;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tree-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 10px 20px;
+    }
+    .tree-group {
+      margin-bottom: 14px;
+    }
+    .tree-group-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--sidebar-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .tree-group-btn:hover {
+      color: #f8fafc;
+      background: rgba(255,255,255,0.04);
+    }
+    .tree-list {
+      list-style: none;
+      margin: 4px 0 0;
+      padding: 0;
+    }
+    .tree-list.hidden { display: none; }
+
+    .tree-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      margin-bottom: 3px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--sidebar-text);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .tree-item:hover { background: var(--sidebar-hover); }
+    .tree-item.active {
+      background: var(--accent-soft);
+      color: #ffffff;
+    }
+    .tree-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .tree-item-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tree-tag {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      background: rgba(255,255,255,0.12);
+      color: #cbd5e1;
+      flex-shrink: 0;
+    }
+    .tree-item.active .tree-tag {
+      background: rgba(255,255,255,0.22);
+      color: #fff;
+    }
+
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--sidebar-border);
+      font-size: 11.5px;
+      color: var(--sidebar-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #22c55e;
+      display: inline-block;
+    }
+    .dot.offline { background: #f59e0b; }
+
+    /* ===== 우측 메인 영역 ===== */
+    .main-shell {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100vh;
+    }
+    .topbar {
+      height: var(--topbar-h);
+      background: #ffffff;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .icon-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .icon-btn:hover { background: #f8fafc; }
+    .current-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .current-file {
+      font-size: 11.5px;
+      color: #64748b;
+      font-family: monospace;
+      background: #f1f5f9;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .frame-wrap {
+      flex: 1;
+      position: relative;
+      background: #fff;
+      min-height: 0;
+    }
+    .app-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* 모바일 오버레이 */
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 35;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open-mobile {
+        transform: translateX(0);
+        width: var(--sidebar-w);
+      }
+      .sidebar.collapsed {
+        transform: translateX(-100%);
+      }
+      .backdrop.show { display: block; }
+      .current-file { display: none; }
+    }
+
+    @media print {
+      .sidebar, .topbar, .backdrop { display: none !important; }
+      .main-shell, .frame-wrap { height: auto !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="mobileBackdrop" class="backdrop" onclick="closeMobileMenu()"></div>
+
+  <!-- 좌측 트리메뉴 -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-wrap">
+        <span class="brand-badge">건보노조</span>
+        <span class="brand-name">대충본부 통합앱</span>
+      </div>
+      <button type="button" class="icon-btn" style="padding:3px 7px;background:#1e293b;color:#e2e8f0;border-color:#334155;" onclick="toggleSidebar()" title="사이드바 접기">◀</button>
+    </div>
+
+    <div class="tree-scroll">
+      <!-- 그룹 1: 회의 · 출석 -->
+      <div class="tree-group">
+        <button type="button" class="tree-group-btn" onclick="toggleGroup('grp-meeting', this)">
+          <span>▾ 회의 · 출석 관리</span>
+          <span>1</span>
+        </button>
+        <ul id="grp-meeting" class="tree-list">
+          <li class="tree-item active" data-key="attendance" data-url="3attendance.html" data-title="QR 전자서명부 · 여비 관리" onclick="selectMenu(this)">
+            <span class="tree-item-left"><span>📱</span><span class="tree-item-label">QR 전자서명부·여비</span></span>
+            <span class="tree-tag">출석</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- 그룹 2: 공문서 · 기록물 -->
+      <div class="tree-group">
+        <button type="button" class="tree-group-btn" onclick="toggleGroup('grp-docs', this)">
+          <span>▾ 공문서 · 기록물 관리</span>
+          <span>2</span>
+        </button>
+        <ul id="grp-docs" class="tree-list">
+          <li class="tree-item" data-key="docgen" data-url="4docgen.html" data-title="공문서 작성기" onclick="selectMenu(this)">
+            <span class="tree-item-left"><span>📝</span><span class="tree-item-label">공문서 작성기</span></span>
+            <span class="tree-tag">기안</span>
+          </li>
+          <li class="tree-item" data-key="registry" data-url="통합_문서등록대장_기록물철관리.html" data-title="통합 문서등록대장 · 공문서철" onclick="selectMenu(this)">
+            <span class="tree-item-left"><span>🗂️</span><span class="tree-item-label">문서등록대장·기록물철</span></span>
+            <span class="tree-tag">대장</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- 그룹 3: 연동 확장 슬롯 (필요 시 주석 해제) -->
+      <div class="tree-group">
+        <button type="button" class="tree-group-btn" onclick="toggleGroup('grp-ext', this)">
+          <span>▸ 운영 · 소통 (확장)</span>
+          <span>+</span>
+        </button>
+        <ul id="grp-ext" class="tree-list hidden">
+          <li class="tree-item" data-key="system" data-url="1system.html" data-title="통합운영시스템" onclick="selectMenu(this)">
+            <span class="tree-item-left"><span>📋</span><span class="tree-item-label">통합운영시스템</span></span>
+            <span class="tree-tag">외부</span>
+          </li>
+          <li class="tree-item" data-key="community" data-url="2community.html" data-title="조합원 커뮤니티" onclick="selectMenu(this)">
+            <span class="tree-item-left"><span>💬</span><span class="tree-item-label">조합원 커뮤니티</span></span>
+            <span class="tree-tag">외부</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="status-row">
+        <span id="netDot" class="dot"></span>
+        <span id="netText">온라인 (실시간 연동)</span>
+      </div>
+      <div style="font-size:10.5px;color:#64748b;">
+        공용 저장소: <code>unified_doc_registry_v1</code>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 우측 콘텐츠 셸 -->
+  <div class="main-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="icon-btn" onclick="toggleSidebar()" title="메뉴 열기/닫기">☰ 메뉴</button>
+        <span id="currentTitle" class="current-title">QR 전자서명부 · 여비 관리</span>
+        <span id="currentFile" class="current-file">3attendance.html</span>
+      </div>
+      <div class="topbar-right">
+        <button type="button" class="icon-btn" onclick="reloadFrame()" title="현재 화면 새로고침">↻ 새로고침</button>
+        <button type="button" class="icon-btn" onclick="openCurrentInNewTab()" title="새 탭에서 단독 열기">↗ 새 탭</button>
+      </div>
+    </header>
+
+    <main class="frame-wrap">
+      <iframe
+        id="contentFrame"
+        class="app-frame"
+        src="3attendance.html"
+        allow="camera; microphone; clipboard-write"
+      ></iframe>
+    </main>
+  </div>
+
+  <script>
+    const LAST_PAGE_KEY = 'nhis_dc_unified_shell_last_url';
+    const frame = document.getElementById('contentFrame');
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('mobileBackdrop');
+
+    function isMobile() {
+      return window.innerWidth <= 768;
+    }
+
+    function toggleSidebar() {
+      if (isMobile()) {
+        const willOpen = !sidebar.classList.contains('open-mobile');
+        sidebar.classList.toggle('open-mobile', willOpen);
+        backdrop.classList.toggle('show', willOpen);
+      } else {
+        sidebar.classList.toggle('collapsed');
+      }
+    }
+
+    function closeMobileMenu() {
+      sidebar.classList.remove('open-mobile');
+      backdrop.classList.remove('show');
+    }
+
+    function toggleGroup(id, btn) {
+      const ul = document.getElementById(id);
+      if (!ul) return;
+      const hidden = ul.classList.toggle('hidden');
+      const span = btn.querySelector('span:first-child');
+      if (span) {
+        span.textContent = hidden
+          ? span.textContent.replace('▾', '▸')
+          : span.textContent.replace('▸', '▾');
+      }
+    }
+
+    function selectMenu(el, updateFrame = true) {
+      const url = el.getAttribute('data-url');
+      const title = el.getAttribute('data-title') || el.textContent.trim();
+
+      document.querySelectorAll('.tree-item').forEach(item => item.classList.remove('active'));
+      el.classList.add('active');
+
+      document.getElementById('currentTitle').textContent = title;
+      document.getElementById('currentFile').textContent = url;
+
+      if (updateFrame && url) {
+        frame.src = url;
+      }
+
+      try {
+        localStorage.setItem(LAST_PAGE_KEY, url);
+      } catch (e) {}
+
+      if (isMobile()) closeMobileMenu();
+    }
+
+    function reloadFrame() {
+      try {
+        frame.contentWindow.location.reload();
+      } catch (e) {
+        const src = frame.getAttribute('src');
+        frame.setAttribute('src', src);
+      }
+    }
+
+    function openCurrentInNewTab() {
+      const url = document.getElementById('currentFile').textContent.trim();
+      if (url) window.open(url, '_blank', 'noopener');
+    }
+
+    function updateNetworkStatus() {
+      const dot = document.getElementById('netDot');
+      const txt = document.getElementById('netText');
+      if (navigator.onLine) {
+        dot.classList.remove('offline');
+        txt.textContent = '온라인 (실시간 연동)';
+      } else {
+        dot.classList.add('offline');
+        txt.textContent = '오프라인 (로컬 저장)';
+      }
+    }
+
+    // iframe 내부에서 파일 간 이동(location.href)이 일어날 때 좌측 트리메뉴 자동 동기화
+    frame.addEventListener('load', () => {
+      try {
+        const path = decodeURIComponent(frame.contentWindow.location.pathname || '');
+        const fileName = path.split('/').pop();
+        if (!fileName) return;
+        const matched = Array.from(document.querySelectorAll('.tree-item')).find(
+          item => item.getAttribute('data-url') === fileName
+        );
+        if (matched) {
+          selectMenu(matched, false);
+        }
+      } catch (e) {
+        // file:// 환경 교차 출처 제한 시 무시
+      }
+    });
+
+    // postMessage로 하위 앱에서 직접 메뉴 전환 요청 시 처리
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'NAVIGATE' && event.data.url) {
+        const matched = Array.from(document.querySelectorAll('.tree-item')).find(
+          item => item.getAttribute('data-url') === event.data.url
+        );
+        if (matched) selectMenu(matched, true);
+      }
+    });
+
+    window.addEventListener('online', updateNetworkStatus);
+    window.addEventListener('offline', updateNetworkStatus);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateNetworkStatus();
+      // 마지막으로 열었던 화면 복원
+      try {
+        const lastUrl = localStorage.getItem(LAST_PAGE_KEY);
+        if (lastUrl) {
+          const matched = Array.from(document.querySelectorAll('.tree-item')).find(
+            item => item.getAttribute('data-url') === lastUrl
+          );
+          if (matched) selectMenu(matched, true);
+        }
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>

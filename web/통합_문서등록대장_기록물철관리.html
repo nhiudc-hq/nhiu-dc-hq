@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>통합 문서등록대장 · 공문서철 관리 시스템</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --primary: #1e3a5f;
+      --primary-hover: #162c49;
+      --primary-soft: #eff6ff;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --radius: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+    .hidden { display: none !important; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 0 16px; }
+    .card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-end { justify-content: flex-end; }
+    .gap-1 { gap: 4px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .binder-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .col-span-2 { grid-column: span 2 / span 2; }
+
+    @media (max-width: 960px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .binder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .binder-grid, .form-grid { grid-template-columns: 1fr; }
+      .col-span-2 { grid-column: span 1 / span 1; }
+    }
+
+    /* 헤더 & 탭 */
+    .app-header { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 30; }
+    .header-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon { width: 40px; height: 40px; border-radius: 8px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; }
+    .brand-title { margin: 0; font-size: 18px; font-weight: 800; }
+    .brand-sub { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
+    .tabs { display: flex; gap: 4px; border-top: 1px solid var(--border-light); overflow-x: auto; }
+    .tab-btn { padding: 11px 16px; border: none; border-bottom: 3px solid transparent; background: transparent; color: var(--text-secondary); font-size: 13.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .tab-btn:hover { background: var(--bg-subtle); color: var(--primary); }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* 컨트롤 & 배지 */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 7px 13px; border-radius: 6px; border: 1px solid transparent; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #fff; color: var(--text-main); border-color: var(--border); }
+    .btn-secondary:hover { background: var(--bg-subtle); }
+    .btn-danger { background: #fff; color: var(--danger); border-color: #fca5a5; }
+    .btn-danger:hover { background: var(--danger-soft); }
+
+    .ctrl-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 4px; }
+    .input, .select, .textarea { width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: inherit; background: #fff; }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.12); }
+
+    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700; border: 1px solid transparent; white-space: nowrap; }
+    .badge-online { background: var(--success-soft); color: var(--success); border-color: #bbf7d0; }
+    .badge-offline { background: var(--warning-soft); color: var(--warning); border-color: #fde68a; }
+    .badge-saved { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; }
+    .badge-prod { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .badge-recv { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+    .badge-open { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .badge-part { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .badge-priv { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+
+    /* 통계 & 테이블 */
+    .stat-card { padding: 15px; display: flex; flex-direction: column; gap: 3px; }
+    .stat-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .stat-value { font-size: 25px; font-weight: 800; color: var(--text-main); }
+    .stat-accent { color: var(--primary); }
+    .stat-sub { font-size: 11px; color: var(--text-muted); }
+
+    .toolbar { padding: 13px 16px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 1120px; }
+    .data-table th { background: #f1f5f9; font-weight: 700; padding: 9px 7px; border-bottom: 2px solid #cbd5e1; text-align: center; white-space: nowrap; }
+    .data-table td { padding: 8px 7px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
+    .data-table tbody tr:hover { background: #f8fafc; }
+    .table-footer { padding: 10px 16px; background: var(--bg-subtle); border-top: 1px solid var(--border-light); display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); }
+
+    /* 모달 & 토스트 */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+    .modal-box { background: #fff; border-radius: 10px; width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 25px rgba(0,0,0,0.25); }
+    .modal-header { padding: 13px 18px; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; }
+    .modal-title { margin: 0; font-size: 16px; font-weight: 800; }
+    .modal-body { padding: 18px; }
+    .modal-footer { padding: 12px 18px; border-top: 1px solid var(--border-light); background: var(--bg-subtle); display: flex; justify-content: flex-end; gap: 8px; }
+
+    #toastContainer { position: fixed; bottom: 20px; right: 20px; z-index: 100; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast { background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; box-shadow: var(--shadow-md); }
+
+    /* 인쇄 미리보기 시트 */
+    .print-stage { background: #cbd5e1; padding: 24px; border-radius: var(--radius); overflow-x: auto; display: flex; justify-content: center; }
+    .sheet { background: #fff; color: #000; box-shadow: 0 4px 16px rgba(0,0,0,0.18); padding: 14mm 12mm; }
+    .sheet-landscape { width: 297mm; min-height: 210mm; }
+    .sheet-portrait { width: 210mm; min-height: 297mm; display: flex; flex-direction: column; justify-content: space-between; }
+    .cover-outer-border { border: 3px double #000; padding: 14mm 12mm; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .spine-sheet { background: #fff; color: #000; border: 2px solid #000; height: 270mm; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 8mm 3mm; }
+    .spine-w-30 { width: 30mm; } .spine-w-50 { width: 50mm; } .spine-w-70 { width: 70mm; }
+    .spine-vertical-title { writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 0.25em; font-weight: 800; text-align: center; }
+
+    .official-table, .print-ledger-table { width: 100%; border-collapse: collapse; border: 1.5px solid #000; font-size: 10.5px; color: #000; }
+    .official-table th, .official-table td, .print-ledger-table th, .print-ledger-table td { border: 1px solid #000; padding: 5px 6px; vertical-align: middle; }
+    .official-table th, .print-ledger-table th { background: #f3f4f6 !important; font-weight: 700; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+    .approval-table { border-collapse: collapse; border: 1.5px solid #000; font-size: 11px; text-align: center; flex-shrink: 0; }
+    .approval-table th, .approval-table td { border: 1px solid #000; padding: 3px 10px; }
+    .approval-table th { background: #f3f4f6 !important; }
+    .approval-table .sign-cell { height: 15mm; width: 20mm; vertical-align: bottom; font-size: 10px; color: #444; }
+
+    @media print {
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      .container, main, #tab-print, .print-stage { margin: 0 !important; padding: 0 !important; max-width: 100% !important; background: #fff !important; border: none !important; box-shadow: none !important; display: block !important; }
+      .sheet { width: 100% !important; min-height: auto !important; padding: 0 !important; box-shadow: none !important; border: none !important; }
+      .spine-sheet { margin: 0 auto !important; height: 265mm !important; }
+      tr { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header no-print">
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">철</div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="brand-title">통합 문서등록대장 · 공문서철 관리 시스템</h1>
+              <span id="networkBadge" class="badge badge-online">● 온라인</span>
+              <span id="saveStatusBadge" class="badge badge-saved">✓ 로컬 저장됨</span>
+            </div>
+            <p class="brand-sub" id="headerOrgSubtitle">4docgen 자동 연동 · 온·오프라인 겸용 통합 관리</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="exportJSON()">💾 통합 JSON 백업</button>
+          <label class="btn btn-secondary btn-sm" style="margin:0;">
+            📂 JSON 복원
+            <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+          </label>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="exportCSV()">📊 CSV(엑셀)</button>
+        </div>
+      </div>
+
+      <nav class="tabs">
+        <button type="button" class="tab-btn active" data-tab="registry" onclick="switchTab('registry')">1. 문서등록대장 (전체·편철)</button>
+        <button type="button" class="tab-btn" data-tab="binders" onclick="switchTab('binders')">2. 공문서철 관리</button>
+        <button type="button" class="tab-btn" data-tab="print" onclick="switchTab('print')">3. 인쇄 (대장·표지·책등·색인)</button>
+        <button type="button" class="tab-btn" data-tab="settings" onclick="switchTab('settings')">4. 기관·채번 설정</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:18px; padding-bottom:36px;">
+
+    <!-- ================= 탭 1: 통합 문서등록대장 ================= -->
+    <section id="tab-registry" class="no-print">
+      <div class="stats-grid">
+        <div class="card stat-card"><span class="stat-label">총 등록건수</span><span class="stat-value stat-accent" id="statTotal">0</span><span class="stat-sub">전체 누적 문서</span></div>
+        <div class="card stat-card"><span class="stat-label">생산 / 접수</span><span class="stat-value" id="statProdRecv">0 / 0</span><span class="stat-sub">기안·발신 / 수신</span></div>
+        <div class="card stat-card"><span class="stat-label">전체 문서철</span><span class="stat-value" id="statBinders">0</span><span class="stat-sub">편철 보관 단위</span></div>
+        <div class="card stat-card"><span class="stat-label">총 수록 쪽수</span><span class="stat-value" id="statPages">0p</span><span class="stat-sub" id="statYearLabel">2026년 기준</span></div>
+      </div>
+
+      <div class="card toolbar">
+        <div class="flex items-center gap-2 flex-wrap" style="flex:1;">
+          <select id="binderFilter" class="select" style="width:185px;" onchange="renderRegistry()">
+            <option value="">문서철: 전체</option>
+          </select>
+          <input type="text" id="searchInput" class="input" style="max-width:240px;" placeholder="등록번호, 문서번호, 제목, 처/담당자" oninput="renderRegistry()" />
+          <select id="typeFilter" class="select" style="width:105px;" onchange="renderRegistry()">
+            <option value="">구분: 전체</option>
+            <option value="생산">생산</option>
+            <option value="접수">접수</option>
+          </select>
+          <select id="disclosureFilter" class="select" style="width:115px;" onchange="renderRegistry()">
+            <option value="">공개: 전체</option>
+            <option value="공개">공개</option>
+            <option value="부분공개">부분공개</option>
+            <option value="비공개">비공개</option>
+          </select>
+          <input type="date" id="dateFrom" class="input" style="width:132px;" onchange="renderRegistry()" />
+          <span style="font-size:12px;">~</span>
+          <input type="date" id="dateTo" class="input" style="width:132px;" onchange="renderRegistry()" />
+          <button type="button" class="btn btn-secondary btn-sm" onclick="resetFilters()">초기화</button>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="openDocModal()">+ 새 문서 등록</button>
+      </div>
+
+      <div class="card" style="overflow:hidden;">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:90px;">등록번호</th>
+                <th style="width:92px;">등록일자</th>
+                <th style="width:56px;">구분</th>
+                <th style="width:130px;">문서번호</th>
+                <th style="width:130px;">편철(문서철)</th>
+                <th style="min-width:210px;text-align:left;">제목(건명)</th>
+                <th style="width:120px;">수신/발신처</th>
+                <th style="width:76px;">담당자</th>
+                <th style="width:74px;">공개</th>
+                <th style="width:66px;">보존</th>
+                <th style="width:46px;">쪽</th>
+                <th style="width:96px;">관리</th>
+              </tr>
+            </thead>
+            <tbody id="registryTableBody"></tbody>
+          </table>
+        </div>
+        <div class="table-footer" id="registryTableFooter"></div>
+      </div>
+    </section>
+
+    <!-- ================= 탭 2: 공문서철(Binder) 관리 ================= -->
+    <section id="tab-binders" class="no-print hidden">
+      <div class="card toolbar">
+        <div class="flex items-center gap-2 flex-wrap">
+          <input type="text" id="binderSearchInput" class="input" style="width:240px;" placeholder="문서철 제목, 담당부서, 보관위치 검색" oninput="renderBinders()" />
+          <select id="binderYearFilter" class="select" style="width:115px;" onchange="renderBinders()">
+            <option value="">전체 연도</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="openBinderModal()">+ 새 문서철 등록</button>
+      </div>
+      <div class="binder-grid" id="binderGrid"></div>
+    </section>
+
+    <!-- ================= 탭 3: 통합 인쇄 미리보기 ================= -->
+    <section id="tab-print" class="hidden">
+      <div class="card toolbar no-print">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" class="btn btn-sm btn-primary" id="btnPrintLedger" onclick="setPrintMode('ledger')">① 문서등록대장</button>
+          <button type="button" class="btn btn-sm btn-secondary" id="btnPrintCover" onclick="setPrintMode('cover')">② 앞표지(A4)</button>
+          <button type="button" class="btn btn-sm btn-secondary" id="btnPrintSpine" onclick="setPrintMode('spine')">③ 책등(등표지)</button>
+          <button type="button" class="btn btn-sm btn-secondary" id="btnPrintIndex" onclick="setPrintMode('index')">④ 색인목록</button>
+
+          <select id="printBinderSelect" class="select" style="width:200px;" onchange="renderPrintPreview()"></select>
+          <select id="printOrientation" class="select" style="width:105px;" onchange="renderPrintPreview()">
+            <option value="landscape" selected>A4 가로</option>
+            <option value="portrait">A4 세로</option>
+          </select>
+          <select id="spineWidthSelect" class="select hidden" style="width:88px;" onchange="renderPrintPreview()">
+            <option value="30">3 cm</option>
+            <option value="50" selected>5 cm</option>
+            <option value="70">7 cm</option>
+          </select>
+          <label id="optApprovalWrap" class="flex items-center gap-1" style="font-size:12.5px;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="printShowApproval" checked onchange="renderPrintPreview()" /> 결재란
+          </label>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="executePrint()">🖨️ 인쇄 / PDF 저장</button>
+      </div>
+      <div class="print-stage" id="printPreviewContainer"></div>
+    </section>
+
+    <!-- ================= 탭 4: 설정 ================= -->
+    <section id="tab-settings" class="no-print hidden">
+      <div class="card" style="max-width:700px;margin:0 auto;padding:24px;">
+        <h2 style="margin:0 0 6px;font-size:18px;font-weight:800;">기관 · 부서 및 채번 설정</h2>
+        <p style="margin:0 0 18px;font-size:12.5px;color:var(--text-muted);">
+          모든 데이터는 공용 키 <code>unified_doc_registry_v1</code>에 저장되어 <strong>4docgen.html</strong>과 자동 연동됩니다.
+        </p>
+        <form onsubmit="saveSettings(event)">
+          <div class="form-grid" style="margin-bottom:18px;">
+            <div><label class="ctrl-label">기관명</label><input type="text" id="cfgOrgName" class="input" required /></div>
+            <div><label class="ctrl-label">부서명</label><input type="text" id="cfgDeptName" class="input" required /></div>
+            <div><label class="ctrl-label">기준 연도</label><input type="number" id="cfgYear" class="input" required min="2000" max="2100" /></div>
+            <div><label class="ctrl-label">문서번호 접두어</label><input type="text" id="cfgPrefix" class="input" /></div>
+          </div>
+          <div class="flex justify-end"><button type="submit" class="btn btn-primary">설정 저장</button></div>
+        </form>
+        <hr style="border:none;border-top:1px solid var(--border-light);margin:24px 0;" />
+        <div class="flex gap-2 flex-wrap">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="restoreSampleData()">샘플 데이터 복원</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="clearAllData()">전체 데이터 삭제</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 모달: 문서 등록/수정 -->
+  <div id="docModal" class="modal-backdrop hidden no-print">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title" id="docModalTitle">새 문서 등록</h2>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeDocModal()">✕ 닫기</button>
+      </div>
+      <form onsubmit="saveDoc(event)">
+        <div class="modal-body">
+          <input type="hidden" id="docId" />
+          <div class="form-grid">
+            <div><label class="ctrl-label">등록번호 (자동채번)</label><input type="text" id="docRegNo" class="input" required /></div>
+            <div><label class="ctrl-label">등록(시행)일자 *</label><input type="date" id="docDate" class="input" required /></div>
+            <div>
+              <label class="ctrl-label">구분 *</label>
+              <select id="docType" class="select" required>
+                <option value="생산">생산 (기안/발신)</option>
+                <option value="접수">접수 (수신)</option>
+              </select>
+            </div>
+            <div><label class="ctrl-label">문서번호 *</label><input type="text" id="docNo" class="input" required /></div>
+            <div class="col-span-2"><label class="ctrl-label">제목(건명) *</label><input type="text" id="docTitle" class="input" required /></div>
+            <div><label class="ctrl-label">편철(문서철)</label><select id="docBinderId" class="select"></select></div>
+            <div><label class="ctrl-label">수신처/발신처 *</label><input type="text" id="docCounterparty" class="input" required /></div>
+            <div><label class="ctrl-label">담당자</label><input type="text" id="docManager" class="input" /></div>
+            <div>
+              <label class="ctrl-label">공개여부</label>
+              <select id="docDisclosure" class="select">
+                <option value="공개">공개</option>
+                <option value="부분공개">부분공개</option>
+                <option value="비공개">비공개</option>
+              </select>
+            </div>
+            <div>
+              <label class="ctrl-label">보존기간</label>
+              <select id="docRetention" class="select">
+                <option value="영구">영구</option><option value="준영구">준영구</option>
+                <option value="30년">30년</option><option value="10년">10년</option>
+                <option value="5년" selected>5년</option><option value="3년">3년</option><option value="1년">1년</option>
+              </select>
+            </div>
+            <div><label class="ctrl-label">쪽수</label><input type="number" id="docPages" class="input" min="1" value="1" /></div>
+            <div class="col-span-2"><label class="ctrl-label">비고</label><input type="text" id="docNote" class="input" /></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeDocModal()">취소</button>
+          <button type="submit" class="btn btn-primary">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 모달: 문서철 등록/수정 -->
+  <div id="binderModal" class="modal-backdrop hidden no-print">
+    <div class="modal-box" style="max-width:540px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="binderModalTitle">새 문서철 등록</h2>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeBinderModal()">✕ 닫기</button>
+      </div>
+      <form onsubmit="saveBinder(event)">
+        <div class="modal-body">
+          <input type="hidden" id="binderId" />
+          <div class="form-grid">
+            <div class="col-span-2"><label class="ctrl-label">문서철 제목 *</label><input type="text" id="binderTitle" class="input" required placeholder="예: 2026년 일반서무철" /></div>
+            <div><label class="ctrl-label">담당부서 *</label><input type="text" id="binderDept" class="input" required value="사무국" /></div>
+            <div><label class="ctrl-label">생산연도 *</label><input type="number" id="binderYear" class="input" required min="2000" max="2100" /></div>
+            <div>
+              <label class="ctrl-label">보존기간</label>
+              <select id="binderRetention" class="select">
+                <option value="영구">영구</option><option value="준영구">준영구</option>
+                <option value="10년">10년</option><option value="5년" selected>5년</option>
+                <option value="3년">3년</option><option value="1년">1년</option>
+              </select>
+            </div>
+            <div><label class="ctrl-label">보관위치</label><input type="text" id="binderLocation" class="input" placeholder="예: 캐비닛 A-1" /></div>
+            <div class="col-span-2"><label class="ctrl-label">비고/설명</label><textarea id="binderNote" class="textarea" rows="2"></textarea></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeBinderModal()">취소</button>
+          <button type="submit" class="btn btn-primary">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="no-print"></div>
+
+  <script>
+    const STORAGE_KEY = 'unified_doc_registry_v1';
+
+    let state = {
+      settings: { orgName: '국민건강보험노동조합 대전충남본부', deptName: '사무국', year: new Date().getFullYear(), docPrefix: '대전충남본부 ' },
+      binders: [],
+      docs: [],
+      printMode: 'ledger' // ledger | cover | spine | index
+    };
+
+    function getSampleData() {
+      const y = new Date().getFullYear();
+      return {
+        binders: [
+          { id: 'b_2026_001', title: `${y}년 일반서무철`, dept: '사무국', year: y, retention: '5년', location: '조합 사무실 캐비닛 A-1', note: '일반 공문·위원회·교육 통보 편철' },
+          { id: 'b_2026_002', title: `${y}년 임면·인사철`, dept: '사무국', year: y, retention: '10년', location: '조합 사무실 캐비닛 A-2', note: '상무집행위원 및 지부장 임면 공문' }
+        ],
+        docs: [
+          { id: 'd_s1', binderId: 'b_2026_001', regNo: `${y}-0001`, date: `${y}-01-08`, type: '생산', docNo: `대전충남본부 ${y}-001`, title: `${y}년도 정기 대의원대회 개최 공고`, counterparty: '전 조합원', manager: '강인규', disclosure: '공개', retention: '5년', pages: 3, note: '안건지 붙임' },
+          { id: 'd_s2', binderId: 'b_2026_002', regNo: `${y}-0002`, date: `${y}-02-14`, type: '생산', docNo: `대전충남본부 ${y}-002`, title: '대전충남본부 상무집행위원 임명 통보', counterparty: '대전지역본부장(행정지원부장)', manager: '강인규', disclosure: '공개', retention: '10년', pages: 1, note: '' }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p.settings) state.settings = { ...state.settings, ...p.settings };
+          state.binders = Array.isArray(p.binders) ? p.binders : [];
+          state.docs = Array.isArray(p.docs) ? p.docs : [];
+        } else {
+          const s = getSampleData();
+          state.binders = s.binders;
+          state.docs = s.docs;
+          saveState(false);
+        }
+      } catch (e) {
+        const s = getSampleData();
+        state.binders = s.binders;
+        state.docs = s.docs;
+      }
+    }
+
+    function saveState(toast = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        settings: state.settings,
+        binders: state.binders,
+        docs: state.docs
+      }));
+      const b = document.getElementById('saveStatusBadge');
+      if (b) {
+        const now = new Date();
+        b.textContent = `✓ 로컬 저장됨 (${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')})`;
+      }
+      if (toast) showToast('변경사항이 통합 대장에 저장되었습니다.');
+    }
+
+    // 다른 탭(4docgen.html)에서 문서 등록 시 실시간 자동 반영
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) {
+        loadState();
+        populateBinderSelects();
+        renderRegistry();
+        renderBinders();
+        renderPrintPreview();
+        showToast('4docgen에서 새 공문서가 자동 반영되었습니다!');
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function showToast(msg) {
+      const c = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }
+    function updateNetwork() {
+      const b = document.getElementById('networkBadge');
+      b.className = navigator.onLine ? 'badge badge-online' : 'badge badge-offline';
+      b.textContent = navigator.onLine ? '● 온라인' : '● 오프라인 (로컬)';
+    }
+    window.addEventListener('online', updateNetwork);
+    window.addEventListener('offline', updateNetwork);
+
+    function generateNextRegNo(year) {
+      const prefix = `${year}-`;
+      let max = 0;
+      state.docs.forEach(d => {
+        if (d.regNo && d.regNo.startsWith(prefix)) {
+          const n = parseInt(d.regNo.slice(prefix.length), 10);
+          if (!isNaN(n) && n > max) max = n;
+        }
+      });
+      return `${prefix}${String(max + 1).padStart(4, '0')}`;
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      ['registry', 'binders', 'print', 'settings'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab));
+      populateBinderSelects();
+      if (tab === 'registry') renderRegistry();
+      if (tab === 'binders') renderBinders();
+      if (tab === 'print') renderPrintPreview();
+      if (tab === 'settings') populateSettings();
+    }
+
+    function populateBinderSelects() {
+      const opts = state.binders.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.title)} (${b.year})</option>`).join('');
+      const f = document.getElementById('binderFilter');
+      const fVal = f.value;
+      f.innerHTML = `<option value="">문서철: 전체</option>` + opts;
+      f.value = fVal;
+
+      const p = document.getElementById('printBinderSelect');
+      const pVal = p.value;
+      p.innerHTML = opts || `<option value="">문서철 없음</option>`;
+      if (pVal && state.binders.some(b => b.id === pVal)) p.value = pVal;
+
+      const m = document.getElementById('docBinderId');
+      if (m) m.innerHTML = `<option value="">(미지정)</option>` + opts;
+    }
+
+    function getFilteredDocs() {
+      const bf = document.getElementById('binderFilter').value;
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const tf = document.getElementById('typeFilter').value;
+      const df = document.getElementById('disclosureFilter').value;
+      const dFrom = document.getElementById('dateFrom').value;
+      const dTo = document.getElementById('dateTo').value;
+
+      return state.docs.filter(d => {
+        if (bf && d.binderId !== bf) return false;
+        if (tf && d.type !== tf) return false;
+        if (df && d.disclosure !== df) return false;
+        if (dFrom && d.date < dFrom) return false;
+        if (dTo && d.date > dTo) return false;
+        if (q) {
+          const hay = `${d.regNo} ${d.docNo} ${d.title} ${d.counterparty} ${d.manager||''} ${d.note||''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => (b.regNo||'').localeCompare(a.regNo||'') || (b.date||'').localeCompare(a.date||''));
+    }
+
+    function resetFilters() {
+      ['binderFilter','searchInput','typeFilter','disclosureFilter','dateFrom','dateTo'].forEach(id => document.getElementById(id).value = '');
+      renderRegistry();
+    }
+
+    function renderRegistry() {
+      const s = state.settings;
+      document.getElementById('headerOrgSubtitle').textContent = `${s.orgName} · ${s.deptName} (${s.year}년 기준) — 4docgen 자동 연동`;
+      const prod = state.docs.filter(d => d.type === '생산').length;
+      const recv = state.docs.filter(d => d.type === '접수').length;
+      const pages = state.docs.reduce((acc, d) => acc + (parseInt(d.pages,10)||1), 0);
+
+      document.getElementById('statTotal').textContent = state.docs.length.toLocaleString();
+      document.getElementById('statProdRecv').textContent = `${prod} / ${recv}`;
+      document.getElementById('statBinders').textContent = state.binders.length;
+      document.getElementById('statPages').textContent = `${pages.toLocaleString()}p`;
+      document.getElementById('statYearLabel').textContent = `${s.year}년 기준`;
+
+      const list = getFilteredDocs();
+      const tbody = document.getElementById('registryTableBody');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;padding:32px;color:var(--text-muted);">표시할 문서가 없습니다.</td></tr>`;
+      } else {
+        tbody.innerHTML = list.map(d => {
+          const bTitle = state.binders.find(b => b.id === d.binderId)?.title || '-';
+          const tc = d.type === '생산' ? 'badge-prod' : 'badge-recv';
+          const dc = d.disclosure === '공개' ? 'badge-open' : d.disclosure === '부분공개' ? 'badge-part' : 'badge-priv';
+          return `
+            <tr>
+              <td style="text-align:center;font-family:monospace;font-weight:700;color:var(--primary);">${escapeHtml(d.regNo)}</td>
+              <td style="text-align:center;white-space:nowrap;">${escapeHtml(d.date)}</td>
+              <td style="text-align:center;"><span class="badge ${tc}">${escapeHtml(d.type)}</span></td>
+              <td style="text-align:center;font-family:monospace;font-size:11.5px;">${escapeHtml(d.docNo)}</td>
+              <td style="text-align:center;font-size:11.5px;">${escapeHtml(bTitle)}</td>
+              <td style="font-weight:600;">${escapeHtml(d.title)}</td>
+              <td style="text-align:center;">${escapeHtml(d.counterparty)}</td>
+              <td style="text-align:center;">${escapeHtml(d.manager||'-')}</td>
+              <td style="text-align:center;"><span class="badge ${dc}">${escapeHtml(d.disclosure||'공개')}</span></td>
+              <td style="text-align:center;">${escapeHtml(d.retention||'5년')}</td>
+              <td style="text-align:center;">${parseInt(d.pages,10)||1}</td>
+              <td style="text-align:center;white-space:nowrap;">
+                <button class="btn btn-secondary btn-sm" onclick="openDocModal('${escapeHtml(d.id)}')">수정</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteDoc('${escapeHtml(d.id)}')">삭제</button>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+      const sumP = list.reduce((a, d) => a + (parseInt(d.pages,10)||1), 0);
+      document.getElementById('registryTableFooter').innerHTML = `<span>조회: <strong>${list.length}</strong>건 (전체 ${state.docs.length}건)</span><span>합계 쪽수: <strong>${sumP}</strong>쪽</span>`;
+    }
+
+    function openDocModal(id = null) {
+      populateBinderSelects();
+      if (id) {
+        const d = state.docs.find(x => x.id === id);
+        if (!d) return;
+        document.getElementById('docModalTitle').textContent = '문서 수정';
+        document.getElementById('docId').value = d.id;
+        document.getElementById('docRegNo').value = d.regNo;
+        document.getElementById('docDate').value = d.date;
+        document.getElementById('docType').value = d.type;
+        document.getElementById('docNo').value = d.docNo;
+        document.getElementById('docTitle').value = d.title;
+        document.getElementById('docBinderId').value = d.binderId || '';
+        document.getElementById('docCounterparty').value = d.counterparty;
+        document.getElementById('docManager').value = d.manager || '';
+        document.getElementById('docDisclosure').value = d.disclosure || '공개';
+        document.getElementById('docRetention').value = d.retention || '5년';
+        document.getElementById('docPages').value = d.pages || 1;
+        document.getElementById('docNote').value = d.note || '';
+      } else {
+        document.getElementById('docModalTitle').textContent = '새 문서 등록';
+        document.getElementById('docId').value = '';
+        document.getElementById('docRegNo').value = generateNextRegNo(state.settings.year);
+        document.getElementById('docDate').value = new Date().toISOString().slice(0,10);
+        document.getElementById('docType').value = '생산';
+        document.getElementById('docNo').value = state.settings.docPrefix || '';
+        document.getElementById('docTitle').value = '';
+        document.getElementById('docBinderId').value = state.binders[0]?.id || '';
+        document.getElementById('docCounterparty').value = '';
+        document.getElementById('docManager').value = '';
+        document.getElementById('docPages').value = 1;
+        document.getElementById('docNote').value = '';
+      }
+      document.getElementById('docModal').classList.remove('hidden');
+    }
+    function closeDocModal() { document.getElementById('docModal').classList.add('hidden'); }
+    function saveDoc(e) {
+      e.preventDefault();
+      const id = document.getElementById('docId').value;
+      const p = {
+        id: id || `d_${Date.now()}`,
+        binderId: document.getElementById('docBinderId').value,
+        regNo: document.getElementById('docRegNo').value.trim(),
+        date: document.getElementById('docDate').value,
+        type: document.getElementById('docType').value,
+        docNo: document.getElementById('docNo').value.trim(),
+        title: document.getElementById('docTitle').value.trim(),
+        counterparty: document.getElementById('docCounterparty').value.trim(),
+        manager: document.getElementById('docManager').value.trim(),
+        disclosure: document.getElementById('docDisclosure').value,
+        retention: document.getElementById('docRetention').value,
+        pages: parseInt(document.getElementById('docPages').value,10) || 1,
+        note: document.getElementById('docNote').value.trim()
+      };
+      if (id) {
+        const idx = state.docs.findIndex(x => x.id === id);
+        if (idx !== -1) state.docs[idx] = p;
+      } else {
+        state.docs.push(p);
+      }
+      saveState();
+      closeDocModal();
+      renderRegistry();
+    }
+    function deleteDoc(id) {
+      if (!confirm('이 문서를 삭제하시겠습니까?')) return;
+      state.docs = state.docs.filter(x => x.id !== id);
+      saveState();
+      renderRegistry();
+    }
+
+    function renderBinders() {
+      const ys = document.getElementById('binderYearFilter');
+      const curY = ys.value;
+      const years = [...new Set(state.binders.map(b => String(b.year)))].sort((a,b) => b-a);
+      ys.innerHTML = `<option value="">전체 연도</option>` + years.map(y => `<option value="${y}">${y}년</option>`).join('');
+      ys.value = curY;
+
+      const q = (document.getElementById('binderSearchInput').value||'').trim().toLowerCase();
+      const filtered = state.binders.filter(b => {
+        if (curY && String(b.year) !== curY) return false;
+        if (q && !`${b.title} ${b.dept} ${b.location||''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const grid = document.getElementById('binderGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="card" style="padding:28px;text-align:center;color:var(--text-muted);grid-column:1/-1;">등록된 문서철이 없습니다.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(b => {
+        const docs = state.docs.filter(d => d.binderId === b.id);
+        const pages = docs.reduce((s, d) => s + (parseInt(d.pages,10)||1), 0);
+        return `
+          <div class="card" style="padding:16px;border-left:4px solid var(--primary);display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div class="flex justify-between items-center" style="margin-bottom:8px;">
+                <span class="badge badge-saved">${b.year}년</span>
+                <span class="badge badge-open">보존: ${escapeHtml(b.retention)}</span>
+              </div>
+              <h3 style="margin:0 0 6px;font-size:16px;font-weight:800;">${escapeHtml(b.title)}</h3>
+              <div style="font-size:12px;color:var(--text-secondary);">담당: ${escapeHtml(b.dept)} · 수록: <strong>${docs.length}건 (${pages}p)</strong></div>
+              ${b.location ? `<div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">📍 ${escapeHtml(b.location)}</div>` : ''}
+            </div>
+            <div class="flex justify-between items-center" style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border-light);">
+              <div class="flex gap-1">
+                <button class="btn btn-primary btn-sm" onclick="document.getElementById('binderFilter').value='${escapeHtml(b.id)}';switchTab('registry');">문서 보기</button>
+                <button class="btn btn-secondary btn-sm" onclick="document.getElementById('printBinderSelect').value='${escapeHtml(b.id)}';switchTab('print');setPrintMode('cover');">표지/책등</button>
+              </div>
+              <div class="flex gap-1">
+                <button class="btn btn-secondary btn-sm" onclick="openBinderModal('${escapeHtml(b.id)}')">수정</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteBinder('${escapeHtml(b.id)}')">삭제</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openBinderModal(id = null) {
+      if (id) {
+        const b = state.binders.find(x => x.id === id);
+        if (!b) return;
+        document.getElementById('binderModalTitle').textContent = '문서철 수정';
+        document.getElementById('binderId').value = b.id;
+        document.getElementById('binderTitle').value = b.title;
+        document.getElementById('binderDept').value = b.dept;
+        document.getElementById('binderYear').value = b.year;
+        document.getElementById('binderRetention').value = b.retention;
+        document.getElementById('binderLocation').value = b.location || '';
+        document.getElementById('binderNote').value = b.note || '';
+      } else {
+        document.getElementById('binderModalTitle').textContent = '새 문서철 등록';
+        document.getElementById('binderId').value = '';
+        document.getElementById('binderTitle').value = '';
+        document.getElementById('binderDept').value = state.settings.deptName || '사무국';
+        document.getElementById('binderYear').value = state.settings.year;
+        document.getElementById('binderLocation').value = '';
+        document.getElementById('binderNote').value = '';
+      }
+      document.getElementById('binderModal').classList.remove('hidden');
+    }
+    function closeBinderModal() { document.getElementById('binderModal').classList.add('hidden'); }
+    function saveBinder(e) {
+      e.preventDefault();
+      const id = document.getElementById('binderId').value;
+      const p = {
+        id: id || `b_${Date.now()}`,
+        title: document.getElementById('binderTitle').value.trim(),
+        dept: document.getElementById('binderDept').value.trim(),
+        year: parseInt(document.getElementById('binderYear').value,10) || state.settings.year,
+        retention: document.getElementById('binderRetention').value,
+        location: document.getElementById('binderLocation').value.trim(),
+        note: document.getElementById('binderNote').value.trim()
+      };
+      if (id) {
+        const idx = state.binders.findIndex(x => x.id === id);
+        if (idx !== -1) state.binders[idx] = p;
+      } else state.binders.push(p);
+      saveState();
+      closeBinderModal();
+      populateBinderSelects();
+      renderBinders();
+    }
+    function deleteBinder(id) {
+      if (!confirm('문서철을 삭제하시겠습니까? (소속 문서는 미지정으로 남습니다)')) return;
+      state.binders = state.binders.filter(x => x.id !== id);
+      state.docs.forEach(d => { if (d.binderId === id) d.binderId = ''; });
+      saveState();
+      populateBinderSelects();
+      renderBinders();
+    }
+
+    function setPrintMode(mode) {
+      state.printMode = mode;
+      ['ledger','cover','spine','index'].forEach(m => {
+        const btn = document.getElementById(`btnPrint${m.charAt(0).toUpperCase()+m.slice(1)}`);
+        if (btn) btn.className = m === mode ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-secondary';
+      });
+      document.getElementById('printBinderSelect').classList.toggle('hidden', mode === 'ledger');
+      document.getElementById('printOrientation').classList.toggle('hidden', mode === 'cover' || mode === 'spine');
+      document.getElementById('spineWidthSelect').classList.toggle('hidden', mode !== 'spine');
+      document.getElementById('optApprovalWrap').classList.toggle('hidden', mode !== 'ledger');
+      renderPrintPreview();
+    }
+
+    function renderPrintPreview() {
+      const container = document.getElementById('printPreviewContainer');
+      const orient = document.getElementById('printOrientation').value;
+      const today = new Date().toISOString().slice(0,10);
+
+      if (state.printMode === 'ledger') {
+        const list = [...getFilteredDocs()].sort((a,b) => (a.regNo||'').localeCompare(b.regNo||''));
+        const showApp = document.getElementById('printShowApproval').checked;
+        const appHtml = showApp ? `<table class="approval-table"><tr><th rowspan="2" style="writing-mode:vertical-rl;letter-spacing:0.2em;width:18px;">결재</th><th>담당</th><th>검토</th><th>결재</th></tr><tr><td class="sign-cell">(인)</td><td class="sign-cell">(인)</td><td class="sign-cell">(인)</td></tr></table>` : '';
+        container.innerHTML = `
+          <div class="sheet ${orient==='landscape'?'sheet-landscape':'sheet-portrait'}">
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px;">
+              <div>
+                <h2 style="margin:0 0 6px;font-size:22px;font-weight:900;letter-spacing:0.2em;">문 서 등 록 대 장</h2>
+                <div style="font-size:11px;"><strong>기관:</strong> ${escapeHtml(state.settings.orgName)} · <strong>부서:</strong> ${escapeHtml(state.settings.deptName)} · <strong>출력일:</strong> ${today} · <strong>총 ${list.length}건</strong></div>
+              </div>
+              ${appHtml}
+            </div>
+            <table class="print-ledger-table">
+              <thead><tr><th>등록번호</th><th>등록일자</th><th>구분</th><th>문서번호</th><th>제목(건명)</th><th>수신/발신처</th><th>담당자</th><th>공개</th><th>보존</th><th>쪽</th></tr></thead>
+              <tbody>${list.map(d => `<tr><td style="text-align:center;">${escapeHtml(d.regNo)}</td><td style="text-align:center;">${escapeHtml(d.date)}</td><td style="text-align:center;">${escapeHtml(d.type)}</td><td style="text-align:center;">${escapeHtml(d.docNo)}</td><td>${escapeHtml(d.title)}</td><td style="text-align:center;">${escapeHtml(d.counterparty)}</td><td style="text-align:center;">${escapeHtml(d.manager||'')}</td><td style="text-align:center;">${escapeHtml(d.disclosure||'공개')}</td><td style="text-align:center;">${escapeHtml(d.retention||'5년')}</td><td style="text-align:center;">${d.pages||1}</td></tr>`).join('')}</tbody>
+            </table>
+          </div>`;
+        return;
+      }
+
+      const bId = document.getElementById('printBinderSelect').value;
+      const binder = state.binders.find(b => b.id === bId) || state.binders[0];
+      if (!binder) {
+        container.innerHTML = `<div class="card" style="padding:32px;">먼저 공문서철을 등록하세요.</div>`;
+        return;
+      }
+      const docs = state.docs.filter(d => d.binderId === binder.id).sort((a,b) => (a.date||'').localeCompare(b.date||''));
+      const totalP = docs.reduce((s, d) => s + (parseInt(d.pages,10)||1), 0);
+
+      if (state.printMode === 'cover') {
+        container.innerHTML = `
+          <div class="sheet sheet-portrait">
+            <div class="cover-outer-border">
+              <div class="flex justify-end"><table class="official-table" style="width:170px;"><tr><th>보존기간</th><td style="text-align:center;font-weight:800;">${escapeHtml(binder.retention)}</td></tr><tr><th>생산연도</th><td style="text-align:center;">${binder.year}년</td></tr></table></div>
+              <div style="text-align:center;"><div style="letter-spacing:0.4em;margin-bottom:14px;">기 록 물 철</div><div style="font-size:36px;font-weight:900;border-top:2px solid #000;border-bottom:2px solid #000;padding:24px 10px;">${escapeHtml(binder.title)}</div></div>
+              <div><table class="official-table" style="margin-bottom:18px;"><tr><th>담당부서</th><td style="text-align:center;font-weight:700;">${escapeHtml(binder.dept)}</td><th>수록현황</th><td style="text-align:center;">총 ${docs.length}건 (${totalP}쪽)</td></tr><tr><th>보관위치</th><td colspan="3" style="text-align:center;">${escapeHtml(binder.location||'-')}</td></tr><tr><th>비고</th><td colspan="3">${escapeHtml(binder.note||'')}</td></tr></table><div style="text-align:center;font-size:18px;font-weight:800;letter-spacing:0.2em;">${escapeHtml(state.settings.orgName)}</div></div>
+            </div>
+          </div>`;
+      } else if (state.printMode === 'spine') {
+        const w = document.getElementById('spineWidthSelect').value;
+        const fs = w === '30' ? '18px' : w === '50' ? '26px' : '32px';
+        container.innerHTML = `
+          <div class="spine-sheet spine-w-${w}">
+            <div style="border-bottom:1.5px solid #000;width:100%;text-align:center;padding-bottom:5mm;font-weight:800;">${binder.year}년</div>
+            <div class="spine-vertical-title" style="font-size:${fs};flex:1;display:flex;align-items:center;">${escapeHtml(binder.title)}</div>
+            <div style="border-top:1.5px solid #000;width:100%;text-align:center;padding-top:5mm;"><div style="border:1px solid #000;font-weight:800;padding:2px;">${escapeHtml(binder.retention)}</div><div style="margin-top:3mm;font-size:11px;font-weight:700;">${escapeHtml(binder.dept)}</div></div>
+          </div>`;
+      } else {
+        container.innerHTML = `
+          <div class="sheet ${orient==='landscape'?'sheet-landscape':'sheet-portrait'}">
+            <div style="text-align:center;margin-bottom:12px;"><h2 style="margin:0;font-size:22px;font-weight:900;letter-spacing:0.2em;">문 서 색 인 목 록</h2><div style="font-size:12px;margin-top:4px;">${escapeHtml(binder.title)} · 담당: ${escapeHtml(binder.dept)} · 보존기간: ${escapeHtml(binder.retention)}</div></div>
+            <table class="official-table">
+              <thead><tr><th>연번</th><th>문서번호</th><th>일자</th><th>구분</th><th>제목</th><th>발신/수신처</th><th>담당자</th><th>쪽수</th><th>비고</th></tr></thead>
+              <tbody>${docs.map((d,i) => `<tr><td style="text-align:center;">${i+1}</td><td style="text-align:center;">${escapeHtml(d.docNo)}</td><td style="text-align:center;">${escapeHtml(d.date)}</td><td style="text-align:center;">${escapeHtml(d.type)}</td><td>${escapeHtml(d.title)}</td><td style="text-align:center;">${escapeHtml(d.counterparty)}</td><td style="text-align:center;">${escapeHtml(d.manager||'')}</td><td style="text-align:center;">${d.pages||1}</td><td>${escapeHtml(d.note||'')}</td></tr>`).join('')}</tbody>
+            </table>
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:8px;"><span>출력일: ${today}</span><span>총 ${docs.length}건 / ${totalP}쪽</span></div>
+          </div>`;
+      }
+    }
+
+    function executePrint() {
+      const id = 'dyn-page-css';
+      let el = document.getElementById(id);
+      if (el) el.remove();
+      el = document.createElement('style');
+      el.id = id;
+      const isLand = (state.printMode === 'ledger' || state.printMode === 'index') && document.getElementById('printOrientation').value === 'landscape';
+      el.textContent = `@page { size: A4 ${isLand?'landscape':'portrait'}; margin: 10mm; }`;
+      document.head.appendChild(el);
+      window.print();
+    }
+
+    function populateSettings() {
+      document.getElementById('cfgOrgName').value = state.settings.orgName;
+      document.getElementById('cfgDeptName').value = state.settings.deptName;
+      document.getElementById('cfgYear').value = state.settings.year;
+      document.getElementById('cfgPrefix').value = state.settings.docPrefix;
+    }
+    function saveSettings(e) {
+      e.preventDefault();
+      state.settings = {
+        orgName: document.getElementById('cfgOrgName').value.trim(),
+        deptName: document.getElementById('cfgDeptName').value.trim(),
+        year: parseInt(document.getElementById('cfgYear').value,10) || new Date().getFullYear(),
+        docPrefix: document.getElementById('cfgPrefix').value
+      };
+      saveState();
+      renderRegistry();
+    }
+    function restoreSampleData() {
+      if (!confirm('샘플 데이터로 덮어쓰시겠습니까?')) return;
+      const s = getSampleData();
+      state.binders = s.binders;
+      state.docs = s.docs;
+      saveState();
+      populateBinderSelects();
+      renderRegistry();
+      renderBinders();
+    }
+    function clearAllData() {
+      if (!confirm('모든 문서 및 문서철 데이터를 삭제하시겠습니까?')) return;
+      state.binders = [];
+      state.docs = [];
+      saveState();
+      populateBinderSelects();
+      renderRegistry();
+      renderBinders();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), ...state }, null, 2)], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `통합_문서등록대장_백업_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+    function importJSON(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const p = JSON.parse(ev.target.result);
+          if (!Array.isArray(p.docs)) throw new Error('유효한 백업 파일이 아닙니다.');
+          if (p.settings) state.settings = p.settings;
+          if (Array.isArray(p.binders)) state.binders = p.binders;
+          state.docs = p.docs;
+          saveState();
+          populateBinderSelects();
+          renderRegistry();
+          renderBinders();
+          showToast('백업 복원 완료!');
+        } catch (err) { showToast('복원 실패: ' + err.message); }
+      };
+      r.readAsText(f, 'utf-8');
+    }
+    function exportCSV() {
+      const list = [...getFilteredDocs()].sort((a,b) => (a.regNo||'').localeCompare(b.regNo||''));
+      const headers = ['등록번호','등록일자','구분','문서번호','문서철','제목','수신/발신처','담당자','공개여부','보존기간','쪽수','비고'];
+      const esc = v => `"${String(v??'').replace(/"/g,'""')}"`;
+      const rows = [headers.map(esc).join(','), ...list.map(d => {
+        const bt = state.binders.find(b => b.id === d.binderId)?.title || '';
+        return [d.regNo,d.date,d.type,d.docNo,bt,d.title,d.counterparty,d.manager||'',d.disclosure||'공개',d.retention||'5년',d.pages||1,d.note||''].map(esc).join(',');
+      })];
+      const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `통합_문서등록대장_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateNetwork();
+      populateBinderSelects();
+      renderRegistry();
+      renderBinders();
+      setPrintMode('ledger');
+    });
+  </script>
+</body>
+</html>
