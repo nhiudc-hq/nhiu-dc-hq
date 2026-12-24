@@ -312,16 +312,20 @@
         </ul>
       </div>
 
-      <!-- 그룹 2: 공문서 · 기록물 -->
+      <!-- 그룹 2: 문서 기록물 관리 -->
       <div class="tree-group">
         <button type="button" class="tree-group-btn" onclick="toggleGroup('grp-docs', this)">
-          <span>▾ 공문서 · 기록물 관리</span>
-          <span>2</span>
+          <span>▾ 문서 기록물 관리</span>
+          <span>3</span>
         </button>
         <ul id="grp-docs" class="tree-list">
-          <li class="tree-item" data-key="docgen" data-url="4docgen.html" data-title="공문서 작성기" onclick="selectMenu(this)">
-            <span class="tree-item-left"><span>📝</span><span class="tree-item-label">공문서 작성기</span></span>
+          <li class="tree-item" data-key="docgen" data-url="4docgen.html" data-title="공문작성" onclick="selectMenu(this)">
+            <span class="tree-item-left"><span>📝</span><span class="tree-item-label">공문작성</span></span>
             <span class="tree-tag">기안</span>
+          </li>
+          <li class="tree-item" data-key="system" data-url="1system.html" data-title="보고서작성" onclick="selectMenu(this)">
+            <span class="tree-item-left"><span>📋</span><span class="tree-item-label">보고서작성</span></span>
+            <span class="tree-tag">보고</span>
           </li>
           <li class="tree-item" data-key="registry" data-url="통합_문서등록대장_기록물철관리.html" data-title="통합 문서등록대장 · 공문서철" onclick="selectMenu(this)">
             <span class="tree-item-left"><span>🗂️</span><span class="tree-item-label">문서등록대장·기록물철</span></span>
@@ -330,20 +334,16 @@
         </ul>
       </div>
 
-      <!-- 그룹 3: 연동 확장 슬롯 (필요 시 주석 해제) -->
+      <!-- 그룹 3: 연동 확장 슬롯 -->
       <div class="tree-group">
         <button type="button" class="tree-group-btn" onclick="toggleGroup('grp-ext', this)">
           <span>▸ 운영 · 소통 (확장)</span>
-          <span>+</span>
+          <span>1</span>
         </button>
         <ul id="grp-ext" class="tree-list hidden">
-          <li class="tree-item" data-key="system" data-url="1system.html" data-title="통합운영시스템" onclick="selectMenu(this)">
-            <span class="tree-item-left"><span>📋</span><span class="tree-item-label">통합운영시스템</span></span>
-            <span class="tree-tag">외부</span>
-          </li>
           <li class="tree-item" data-key="community" data-url="2community.html" data-title="조합원 커뮤니티" onclick="selectMenu(this)">
             <span class="tree-item-left"><span>💬</span><span class="tree-item-label">조합원 커뮤니티</span></span>
-            <span class="tree-tag">외부</span>
+            <span class="tree-tag">소통</span>
           </li>
         </ul>
       </div>
@@ -514,3 +514,4 @@
   </script>
 </body>
 </html>
+```[cite: 14]
