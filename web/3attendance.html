@@ -2333,11 +2333,7 @@
   }
 
   function getSortedMembers() {
-    return [...(STATE.members || [])].sort((a, b) => {
-      const nameCmp = String(a.name || '').localeCompare(String(b.name || ''), 'ko-KR');
-      if (nameCmp !== 0) return nameCmp;
-      return String(a.empId || '').localeCompare(String(b.empId || ''), 'ko-KR');
-    });
+    return sortAttendanceForOutput(STATE.members || []);
   }
 
   function renderQrCards() {
