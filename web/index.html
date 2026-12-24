@@ -65,11 +65,17 @@
     .brand-badge {
       background: #059669;
       color: #fff;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
-      padding: 3px 7px;
-      border-radius: 6px;
+      line-height: 1.2;
+      padding: 5px 10px;
+      border-radius: 8px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35);
     }
     .brand-name {
       font-size: 15px;
@@ -84,34 +90,11 @@
       overflow-y: auto;
       padding: 12px 10px 20px;
     }
-    .tree-group {
-      margin-bottom: 14px;
-    }
-    .tree-group-btn {
-      width: 100%;
-      background: transparent;
-      border: none;
-      color: var(--sidebar-muted);
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      padding: 6px 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      border-radius: 6px;
-    }
-    .tree-group-btn:hover {
-      color: #f8fafc;
-      background: rgba(255,255,255,0.04);
-    }
     .tree-list {
       list-style: none;
-      margin: 4px 0 0;
+      margin: 0;
       padding: 0;
     }
-    .tree-list.hidden { display: none; }
 
     .tree-item {
       display: flex;
@@ -287,66 +270,42 @@
 
   <div id="mobileBackdrop" class="backdrop" onclick="closeMobileMenu()"></div>
 
-  <!-- 좌측 트리메뉴 -->
+  <!-- 좌측 메뉴 (최상위 단일 목록) -->
   <aside id="sidebar" class="sidebar">
     <div class="sidebar-header">
       <div class="brand-wrap">
-        <span class="brand-badge">건보노조</span>
-        <span class="brand-name">대충본부 통합앱</span>
+        <span class="brand-badge" aria-label="건보노조 대충본부">
+          <span>건보노조</span>
+          <span>대충본부</span>
+        </span>
+        <span class="brand-name">통합앱</span>
       </div>
       <button type="button" class="icon-btn" style="padding:3px 7px;background:#1e293b;color:#e2e8f0;border-color:#334155;" onclick="toggleSidebar()" title="사이드바 접기">◀</button>
     </div>
 
     <div class="tree-scroll">
-      <!-- 그룹 1: 회의 · 출석 -->
-      <div class="tree-group">
-        <button type="button" class="tree-group-btn" onclick="toggleGroup('grp-meeting', this)">
-          <span>▾ 회의 · 출석 관리</span>
-          <span>1</span>
-        </button>
-        <ul id="grp-meeting" class="tree-list">
-          <li class="tree-item active" data-key="attendance" data-url="3attendance.html" data-title="전자서명부" onclick="selectMenu(this)">
-            <span class="tree-item-left"><span>📱</span><span class="tree-item-label">전자서명부</span></span>
-            <span class="tree-tag">출석</span>
-          </li>
-        </ul>
-      </div>
-
-      <!-- 그룹 2: 문서 기록물 관리 -->
-      <div class="tree-group">
-        <button type="button" class="tree-group-btn" onclick="toggleGroup('grp-docs', this)">
-          <span>▾ 문서 기록물 관리</span>
-          <span>3</span>
-        </button>
-        <ul id="grp-docs" class="tree-list">
-          <li class="tree-item" data-key="docgen" data-url="4docgen.html" data-title="공문작성" onclick="selectMenu(this)">
-            <span class="tree-item-left"><span>📝</span><span class="tree-item-label">공문작성</span></span>
-            <span class="tree-tag">기안</span>
-          </li>
-          <li class="tree-item" data-key="system" data-url="1system.html" data-title="보고서작성" onclick="selectMenu(this)">
-            <span class="tree-item-left"><span>📋</span><span class="tree-item-label">보고서작성</span></span>
-            <span class="tree-tag">보고</span>
-          </li>
-          <li class="tree-item" data-key="registry" data-url="통합_문서등록대장_기록물철관리.html" data-title="통합 문서등록대장 · 공문서철" onclick="selectMenu(this)">
-            <span class="tree-item-left"><span>🗂️</span><span class="tree-item-label">문서등록대장·기록물철</span></span>
-            <span class="tree-tag">대장</span>
-          </li>
-        </ul>
-      </div>
-
-      <!-- 그룹 3: 연동 확장 슬롯 -->
-      <div class="tree-group">
-        <button type="button" class="tree-group-btn" onclick="toggleGroup('grp-ext', this)">
-          <span>▸ 운영 · 소통 (확장)</span>
-          <span>1</span>
-        </button>
-        <ul id="grp-ext" class="tree-list hidden">
-          <li class="tree-item" data-key="community" data-url="2community.html" data-title="조합원 커뮤니티" onclick="selectMenu(this)">
-            <span class="tree-item-left"><span>💬</span><span class="tree-item-label">조합원 커뮤니티</span></span>
-            <span class="tree-tag">소통</span>
-          </li>
-        </ul>
-      </div>
+      <ul class="tree-list">
+        <li class="tree-item active" data-key="attendance" data-url="3attendance.html" data-title="전자서명부" onclick="selectMenu(this)">
+          <span class="tree-item-left"><span>📱</span><span class="tree-item-label">전자서명부</span></span>
+          <span class="tree-tag">출석</span>
+        </li>
+        <li class="tree-item" data-key="docgen" data-url="4docgen.html" data-title="공문작성" onclick="selectMenu(this)">
+          <span class="tree-item-left"><span>📝</span><span class="tree-item-label">공문작성</span></span>
+          <span class="tree-tag">기안</span>
+        </li>
+        <li class="tree-item" data-key="system" data-url="1system.html" data-title="보고서작성" onclick="selectMenu(this)">
+          <span class="tree-item-left"><span>📋</span><span class="tree-item-label">보고서작성</span></span>
+          <span class="tree-tag">보고</span>
+        </li>
+        <li class="tree-item" data-key="registry" data-url="통합_문서등록대장_기록물철관리.html" data-title="통합 문서등록대장 · 공문서철" onclick="selectMenu(this)">
+          <span class="tree-item-left"><span>🗂️</span><span class="tree-item-label">문서등록대장·기록물철</span></span>
+          <span class="tree-tag">대장</span>
+        </li>
+        <li class="tree-item" data-key="community" data-url="2community.html" data-title="조합원 커뮤니티" onclick="selectMenu(this)">
+          <span class="tree-item-left"><span>💬</span><span class="tree-item-label">조합원 커뮤니티</span></span>
+          <span class="tree-tag">소통</span>
+        </li>
+      </ul>
     </div>
 
     <div class="sidebar-footer">
@@ -409,18 +368,6 @@
       backdrop.classList.remove('show');
     }
 
-    function toggleGroup(id, btn) {
-      const ul = document.getElementById(id);
-      if (!ul) return;
-      const hidden = ul.classList.toggle('hidden');
-      const span = btn.querySelector('span:first-child');
-      if (span) {
-        span.textContent = hidden
-          ? span.textContent.replace('▾', '▸')
-          : span.textContent.replace('▸', '▾');
-      }
-    }
-
     function selectMenu(el, updateFrame = true) {
       const url = el.getAttribute('data-url');
       const title = el.getAttribute('data-title') || el.textContent.trim();
@@ -468,7 +415,6 @@
       }
     }
 
-    // iframe 내부에서 파일 간 이동(location.href)이 일어날 때 좌측 트리메뉴 자동 동기화
     frame.addEventListener('load', () => {
       try {
         const path = decodeURIComponent(frame.contentWindow.location.pathname || '');
@@ -480,12 +426,9 @@
         if (matched) {
           selectMenu(matched, false);
         }
-      } catch (e) {
-        // file:// 환경 교차 출처 제한 시 무시
-      }
+      } catch (e) {}
     });
 
-    // postMessage로 하위 앱에서 직접 메뉴 전환 요청 시 처리
     window.addEventListener('message', (event) => {
       if (event.data && event.data.type === 'NAVIGATE' && event.data.url) {
         const matched = Array.from(document.querySelectorAll('.tree-item')).find(
@@ -500,7 +443,6 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       updateNetworkStatus();
-      // 마지막으로 열었던 화면 복원
       try {
         const lastUrl = localStorage.getItem(LAST_PAGE_KEY);
         if (lastUrl) {
