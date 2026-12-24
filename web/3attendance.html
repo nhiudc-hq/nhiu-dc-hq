@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>대충본부 전자서명부</title>
+  <title>대충본부 전자서명부 (v8)</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -1831,11 +1831,14 @@
     const name = String(r.name || matched.name || '').trim();
     const empId = formatEmpId(r.empId || matched.empId || '');
 
+    // 1순위: 집행부(본부장 -> 수석부본부장 -> 부본부장 -> 사무국장 -> 그 외 집행부/부장 성명 가나다순)
+    // 주의: '지부장' 직책이나 '지부장' 구분은 집행부가 아님
+    const isFixedExec = FIXED_EXEC_POSITIONS.includes(pos);
     const isExec =
       rawCat === '집행부' ||
-      FIXED_EXEC_POSITIONS.includes(pos) ||
+      isFixedExec ||
       SORTED_EXEC_DEPT_POSITIONS.includes(pos) ||
-      pos.endsWith('부장');
+      (pos.endsWith('부장') && pos !== '지부장');
 
     if (isExec) {
       let execRank = 4;
@@ -1852,6 +1855,7 @@
       };
     }
 
+    // 2순위: 지부장 (소속 지부 가나다순 -> 성명 가나다순)
     const isBranchHead = rawCat === '지부장' || pos === '지부장';
     if (isBranchHead) {
       return {
@@ -1863,6 +1867,7 @@
       };
     }
 
+    // 3순위: 기타
     return {
       group: 2,
       execRank: 0,
