@@ -1,0 +1,2288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>국민건강보험노동조합 대전충남본부 - 특별회계 수입·지출 결의서 관리 시스템</title>
+  <style id="offline-tailwind-styles">
+    /* === Offline Preflight (Tailwind Reset) === */
+    *, ::before, ::after {
+      box-sizing: border-box;
+      border-width: 0;
+      border-style: solid;
+      border-color: #e2e8f0;
+    }
+    html {
+      font-family: 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+      tab-size: 4;
+    }
+    body {
+      margin: 0;
+      line-height: inherit;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-size: inherit;
+      font-weight: inherit;
+      margin: 0;
+    }
+    p {
+      margin: 0;
+    }
+    button, input, optgroup, select, textarea {
+      font-family: inherit;
+      font-feature-settings: inherit;
+      font-variation-settings: inherit;
+      font-size: 100%;
+      font-weight: inherit;
+      line-height: inherit;
+      color: inherit;
+      margin: 0;
+      padding: 0;
+    }
+    button, select {
+      text-transform: none;
+    }
+    button, [type='button'], [type='reset'], [type='submit'] {
+      -webkit-appearance: button;
+      background-color: transparent;
+      background-image: none;
+      cursor: pointer;
+    }
+    textarea {
+      resize: vertical;
+    }
+    input::placeholder, textarea::placeholder {
+      opacity: 1;
+      color: #94a3b8;
+    }
+    table {
+      text-indent: 0;
+      border-color: inherit;
+      border-collapse: collapse;
+    }
+    input[type="checkbox"], input[type="radio"] {
+      width: auto;
+      cursor: pointer;
+    }
+
+    /* === Layout & Display === */
+    .block { display: block; }
+    .flex { display: flex; }
+    .grid { display: grid; }
+    .hidden { display: none; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-nowrap { flex-wrap: nowrap; }
+    .shrink-0 { flex-shrink: 0; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .overflow-x-auto { overflow-x: auto; }
+    .ime-ko { ime-mode: active; }
+    .items-start { align-items: flex-start; }
+    .items-center { align-items: center; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-end { justify-content: flex-end; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .col-span-1 { grid-column: span 1 / span 1; }
+    .col-span-2 { grid-column: span 2 / span 2; }
+    .col-span-3 { grid-column: span 3 / span 3; }
+    .col-span-4 { grid-column: span 4 / span 4; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+
+    /* === Positioning & Z-index === */
+    .fixed { position: fixed; }
+    .sticky { position: sticky; }
+    .inset-0 { inset: 0px; }
+    .top-0 { top: 0px; }
+    .bottom-5 { bottom: 1.25rem; }
+    .right-5 { right: 1.25rem; }
+    .z-30 { z-index: 30; }
+    .z-50 { z-index: 50; }
+
+    /* === Sizing & Overflow === */
+    .w-9 { width: 2.25rem; }
+    .w-full { width: 100%; }
+    .h-9 { height: 2.25rem; }
+    .min-h-screen { min-height: 100vh; }
+    .min-h-\[500px\] { min-height: 500px; }
+    .max-w-sm { max-width: 24rem; }
+    .max-w-\[1600px\] { max-width: 1600px; }
+    .max-h-\[640px\] { max-height: 640px; }
+    .max-h-\[680px\] { max-height: 680px; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-y-auto { overflow-y: auto; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* === Spacing (Margin & Padding) === */
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-3 { margin-top: 0.75rem; }
+    .mt-5 { margin-top: 1.25rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-3 { margin-bottom: 0.75rem; }
+    .mb-4 { margin-bottom: 1rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-6 { padding: 1.5rem; }
+    .p-12 { padding: 3rem; }
+    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-1\.5 { padding-top: 0.375rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-3 { padding-top: 0.75rem; }
+    .pt-3\.5 { padding-top: 0.875rem; }
+    .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+    .space-y-3\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.875rem; }
+
+    /* === Typography === */
+    .font-mono { font-family: 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif; }
+    .text-\[10px\] { font-size: 10px; line-height: 1.3; }
+    .text-\[11px\] { font-size: 11px; line-height: 1.4; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .leading-relaxed { line-height: 1.625; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+
+    /* === Text Colors === */
+    .text-white { color: #ffffff; }
+    .text-slate-100 { color: #f1f5f9; }
+    .text-slate-300 { color: #cbd5e1; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-500 { color: #64748b; }
+    .text-slate-600 { color: #475569; }
+    .text-slate-700 { color: #334155; }
+    .text-slate-800 { color: #1e293b; }
+    .text-slate-900 { color: #0f172a; }
+    .text-blue-700 { color: #1d4ed8; }
+    .text-blue-800 { color: #1e40af; }
+    .text-blue-900 { color: #1e3a8a; }
+    .text-emerald-700 { color: #047857; }
+    .text-emerald-800 { color: #065f46; }
+    .text-emerald-900 { color: #064e3b; }
+    .text-teal-800 { color: #115e59; }
+    .text-indigo-700 { color: #4338ca; }
+    .text-indigo-800 { color: #3730a3; }
+    .text-indigo-900 { color: #312e81; }
+    .text-amber-700 { color: #b45309; }
+    .text-amber-800 { color: #92400e; }
+    .text-amber-900 { color: #78350f; }
+    .text-amber-950 { color: #451a03; }
+    .text-rose-600 { color: #e11d48; }
+    .text-rose-700 { color: #be123c; }
+    .text-rose-800 { color: #9f1239; }
+
+    /* === Background Colors === */
+    .bg-white { background-color: #ffffff; }
+    .bg-slate-50 { background-color: #f8fafc; }
+    .bg-slate-100 { background-color: #f1f5f9; }
+    .bg-slate-200 { background-color: #e2e8f0; }
+    .bg-slate-200\/80 { background-color: rgba(226, 232, 240, 0.8); }
+    .bg-slate-700 { background-color: #334155; }
+    .bg-slate-800 { background-color: #1e293b; }
+    .bg-slate-900 { background-color: #0f172a; }
+    .bg-slate-900\/50 { background-color: rgba(15, 23, 42, 0.5); }
+    .bg-blue-50 { background-color: #eff6ff; }
+    .bg-blue-50\/60 { background-color: rgba(239, 246, 255, 0.6); }
+    .bg-blue-50\/70 { background-color: rgba(239, 246, 255, 0.7); }
+    .bg-blue-50\/90 { background-color: rgba(239, 246, 255, 0.9); }
+    .bg-blue-100 { background-color: #dbeafe; }
+    .bg-blue-600 { background-color: #2563eb; }
+    .bg-emerald-50 { background-color: #ecfdf5; }
+    .bg-emerald-50\/70 { background-color: rgba(236, 253, 245, 0.7); }
+    .bg-emerald-100 { background-color: #d1fae5; }
+    .bg-emerald-600 { background-color: #059669; }
+    .bg-teal-100 { background-color: #ccfbf1; }
+    .bg-indigo-50 { background-color: #eef2ff; }
+    .bg-indigo-100 { background-color: #e0e7ff; }
+    .bg-amber-50 { background-color: #fffbeb; }
+    .bg-amber-50\/70 { background-color: rgba(255, 251, 235, 0.7); }
+    .bg-amber-100 { background-color: #fef3c7; }
+    .bg-rose-50 { background-color: #fff1f2; }
+    .bg-rose-50\/70 { background-color: rgba(255, 241, 242, 0.7); }
+    .bg-rose-100 { background-color: #ffe4e6; }
+
+    /* === Borders & Dividers === */
+    .border { border-width: 1px; }
+    .border-2 { border-width: 2px; }
+    .border-t { border-top-width: 1px; }
+    .border-b { border-bottom-width: 1px; }
+    .border-b-2 { border-bottom-width: 2px; }
+    .border-l-4 { border-left-width: 4px; }
+    .border-x { border-left-width: 1px; border-right-width: 1px; }
+    .border-dashed { border-style: dashed; }
+    .border-transparent { border-color: transparent; }
+    .border-slate-100 { border-color: #f1f5f9; }
+    .border-slate-200 { border-color: #e2e8f0; }
+    .border-slate-300 { border-color: #cbd5e1; }
+    .border-slate-600 { border-color: #475569; }
+    .border-slate-700 { border-color: #334155; }
+    .border-blue-100 { border-color: #dbeafe; }
+    .border-blue-200 { border-color: #bfdbfe; }
+    .border-blue-600 { border-color: #2563eb; }
+    .border-l-blue-600 { border-left-color: #2563eb; }
+    .border-emerald-200 { border-color: #a7f3d0; }
+    .border-emerald-600 { border-color: #059669; }
+    .border-indigo-200 { border-color: #c7d2fe; }
+    .border-amber-200 { border-color: #fde68a; }
+    .border-amber-300 { border-color: #fcd34d; }
+    .border-amber-400 { border-color: #fbbf24; }
+    .border-rose-200 { border-color: #fecdd3; }
+    .border-rose-300 { border-color: #fda4af; }
+    .divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width: 1px; }
+    .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #f1f5f9; }
+
+    /* === Border Radius === */
+    .rounded { border-radius: 0.25rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    /* === Shadows & Effects === */
+    .shadow-2xs { box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.05); }
+    .shadow-sm { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
+    .shadow { box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1); }
+    .shadow-md { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1); }
+    .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); }
+    .shadow-inner { box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.05); }
+    .backdrop-blur-xs { backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+
+    /* === Interactivity, Accents & Transitions === */
+    .cursor-pointer { cursor: pointer; }
+    .transition {
+      transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      transition-duration: 150ms;
+    }
+    .accent-blue-600 { accent-color: #2563eb; }
+    .accent-indigo-600 { accent-color: #4f46e5; }
+    .accent-amber-600 { accent-color: #d97706; }
+
+    /* === Hover & Focus States === */
+    .hover\:bg-slate-50:hover { background-color: #f8fafc; }
+    .hover\:bg-slate-200:hover { background-color: #e2e8f0; }
+    .hover\:bg-slate-600:hover { background-color: #475569; }
+    .hover\:bg-slate-700:hover { background-color: #334155; }
+    .hover\:bg-blue-100:hover { background-color: #dbeafe; }
+    .hover\:bg-blue-500:hover { background-color: #3b82f6; }
+    .hover\:bg-blue-700:hover { background-color: #1d4ed8; }
+    .hover\:bg-emerald-100:hover { background-color: #d1fae5; }
+    .hover\:bg-emerald-700:hover { background-color: #047857; }
+    .hover\:bg-indigo-100:hover { background-color: #e0e7ff; }
+    .hover\:bg-amber-100:hover { background-color: #fef3c7; }
+    .hover\:bg-rose-100:hover { background-color: #ffe4e6; }
+    .hover\:text-slate-900:hover { color: #0f172a; }
+    .hover\:text-rose-600:hover { color: #e11d48; }
+    .hover\:text-rose-800:hover { color: #9f1239; }
+    .hover\:underline:hover { text-decoration: underline; }
+    .focus\:outline-none:focus { outline: 2px solid transparent; outline-offset: 2px; }
+    .focus\:ring-2:focus { box-shadow: 0 0 0 2px var(--tw-ring-color, #3b82f6); }
+    .focus\:ring-blue-500:focus { --tw-ring-color: #3b82f6; }
+    .focus\:ring-amber-500:focus { --tw-ring-color: #f59e0b; }
+
+    /* === Responsive Breakpoints === */
+    @media (min-width: 640px) {
+      .sm\:p-4 { padding: 1rem; }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+      .sm\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:col-span-2 { grid-column: span 2 / span 2; }
+      .sm\:col-span-4 { grid-column: span 4 / span 4; }
+      .sm\:col-span-5 { grid-column: span 5 / span 5; }
+    }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .lg\:col-span-1 { grid-column: span 1 / span 1; }
+    }
+    @media (min-width: 1280px) {
+      .xl\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .xl\:col-span-3 { grid-column: span 3 / span 3; }
+      .xl\:col-span-4 { grid-column: span 4 / span 4; }
+      .xl\:col-span-5 { grid-column: span 5 / span 5; }
+    }
+  </style>
+  <style>
+    /* 기본 UI 폰트 */
+    body {
+      font-family: 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* HWP 공문서 양식 전용 스타일 */
+    .hwp-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 22mm 15mm 5mm 15mm;
+      margin: 0 auto;
+      background: #ffffff;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      box-sizing: border-box;
+      color: #000000;
+      font-family: 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hwp-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      border: 1.5px solid #000000;
+    }
+
+    .hwp-table th,
+    .hwp-table td {
+      border: 1px solid #000000;
+      padding: 4px 6px;
+      font-size: 10.5pt;
+      line-height: 1.35;
+      vertical-align: middle;
+      word-break: keep-all;
+    }
+
+    .hwp-header-bg {
+      background-color: #e5e7eb !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .hwp-title {
+      font-size: 22pt;
+      font-weight: 700;
+      letter-spacing: 12px;
+      padding-left: 12px;
+      display: inline-block;
+      border-bottom: 3px double #000000;
+      padding-bottom: 3px;
+      line-height: 1.2;
+    }
+
+    .hwp-subtitle {
+      font-size: 9.5pt;
+      font-weight: 500;
+      margin-top: 5px;
+      letter-spacing: -0.3px;
+    }
+
+    .hwp-rows-table td {
+      height: 28px;
+      padding: 3.5px 8px;
+      font-size: 10pt;
+    }
+
+    /* 인쇄 전용 CSS (@media print) */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      html, body {
+        display: block !important;
+        width: 210mm !important;
+        height: auto !important;
+        min-height: 0 !important;
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-container {
+        display: block !important;
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .hwp-sheet {
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        height: 296mm !important;
+        min-height: 0 !important;
+        max-height: 296mm !important;
+        padding: 22mm 14mm 4mm 14mm !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+      .hwp-sheet:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      .hwp-rows-table td {
+        height: 25.5px !important;
+        padding: 2.5px 8px !important;
+      }
+      .hwp-header-bg {
+        background-color: #e2e4e7 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+
+    /* 스크롤바 정돈 */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 네비게이션 바 (인쇄 시 숨김) -->
+  <header class="no-print bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-lg shadow-inner">
+          특
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">국민건강보험노동조합 대전충남본부</h1>
+          <p class="text-xs text-slate-300">특별회계 수입·지출 결의서 통합 관리 시스템</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="createNewProject()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold rounded-lg shadow transition flex items-center gap-1.5">
+          <span>+ 신규 수입(사업) 등록</span>
+        </button>
+        <button onclick="exportBackupJSON()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs sm:text-sm font-medium rounded-lg transition">
+          JSON 백업
+        </button>
+        <label class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs sm:text-sm font-medium rounded-lg transition cursor-pointer">
+          JSON 복원
+          <input type="file" id="jsonImportInput" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+        </label>
+        <button onclick="resetToDefaultSample()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-xs rounded-lg transition" title="초기 샘플 데이터 복구">
+          샘플 초기화
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 요약 대시보드 바 (인쇄 시 숨김) -->
+  <section class="no-print bg-white border-b border-slate-200 px-4 py-3">
+    <div class="max-w-[1600px] mx-auto grid grid-cols-2 lg:grid-cols-5 gap-3">
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+        <div class="text-xs text-slate-500 font-medium">총 등록 건수 (수입 기준)</div>
+        <div class="text-lg font-bold text-slate-800 mt-0.5" id="statTotalCount">0건</div>
+      </div>
+      <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3">
+        <div class="text-xs text-blue-700 font-medium">특별회계 총 수입액</div>
+        <div class="text-lg font-bold text-blue-900 mt-0.5" id="statTotalIncome">₩ 0</div>
+      </div>
+      <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3">
+        <div class="text-xs text-emerald-700 font-medium">특별회계 총 지출액</div>
+        <div class="text-lg font-bold text-emerald-900 mt-0.5" id="statTotalExpense">₩ 0</div>
+      </div>
+      <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3">
+        <div class="text-xs text-amber-800 font-medium">잔액(미집행/이자) 합계</div>
+        <div class="text-lg font-bold text-amber-900 mt-0.5" id="statTotalBalance">₩ 0</div>
+      </div>
+      <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-3 col-span-2 lg:col-span-1">
+        <div class="text-xs text-rose-700 font-medium">의결 사유 미입력(조치필요)</div>
+        <div class="text-lg font-bold text-rose-700 mt-0.5" id="statPendingCount">0건</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 메인 작업 공간 -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+    <!-- 좌측: 사건(사업) 목록 사이드바 (인쇄 시 숨김) -->
+    <aside class="no-print xl:col-span-3 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+      <div class="p-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+        <h2 class="font-bold text-sm text-slate-800">특별회계 사업(수입-지출) 목록</h2>
+        <select id="filterStatus" onchange="renderProjectList()" class="text-xs border border-slate-300 rounded-lg px-2 py-1 bg-white text-slate-700 focus:outline-none">
+          <option value="ALL">전체 보기</option>
+          <option value="COMPLETE">완결(일치/이자/의결)</option>
+          <option value="PENDING">조치필요(미지출/사유미입력)</option>
+          <option value="INTEREST">예금이자 건</option>
+        </select>
+      </div>
+      <div class="p-2.5 border-b border-slate-100">
+        <input type="text" id="searchInput" oninput="renderProjectList()" placeholder="사업명, 문서번호, 적요 검색..." class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+      </div>
+      <div id="projectListContainer" class="divide-y divide-slate-100 max-h-[680px] overflow-y-auto">
+        <!-- JS로 렌더링 -->
+      </div>
+    </aside>
+
+    <!-- 중앙: 수입/지출 결의서 편집기 & 매칭 관리 (인쇄 시 숨김) -->
+    <section class="no-print xl:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div id="editorEmptyState" class="hidden p-12 text-center text-slate-500">
+        <p class="text-base font-semibold mb-2">선택된 특별회계 건이 없습니다.</p>
+        <p class="text-xs mb-4">좌측 목록에서 항목을 선택하거나 신규 수입(사업)을 등록해 주세요.</p>
+        <button onclick="createNewProject()" class="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg">+ 신규 등록</button>
+      </div>
+
+      <div id="editorMainContent">
+        <!-- 상단 상태 배너 & 연동 현황 -->
+        <div class="p-4 bg-slate-50 border-b border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span id="statusBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">일치(완결)</span>
+              <span class="text-xs text-slate-500" id="projectMetaDate">2026-02-25 등록</span>
+            </div>
+            <button onclick="deleteCurrentProject()" class="text-xs text-rose-600 hover:text-rose-800 hover:underline px-2 py-1">
+              현재 건 삭제
+            </button>
+          </div>
+
+          <!-- 수입 vs 지출 1:1 매칭 비교 카드 -->
+          <div class="grid grid-cols-3 gap-2 bg-white p-3 rounded-xl border border-slate-200 text-center">
+            <div>
+              <div class="text-[11px] text-slate-500">수입결의 금액</div>
+              <div class="text-sm font-bold text-blue-700 mt-0.5" id="compareIncomeAmt">₩ 0</div>
+            </div>
+            <div class="border-x border-slate-100">
+              <div class="text-[11px] text-slate-500">지출결의 합계</div>
+              <div class="text-sm font-bold text-emerald-700 mt-0.5" id="compareExpenseAmt">₩ 0</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-500">차액 (수입 - 지출)</div>
+              <div class="text-sm font-bold text-slate-800 mt-0.5" id="compareDiffAmt">₩ 0</div>
+            </div>
+          </div>
+
+          <!-- 수입 유형 선택 (일반 사업 vs 예금이자) -->
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 bg-blue-50/60 border border-blue-100 rounded-lg px-3 py-2">
+            <span class="text-xs font-semibold text-slate-700">특별회계 수입 구분:</span>
+            <div class="flex items-center gap-4 text-xs">
+              <label class="flex items-center gap-1.5 cursor-pointer font-medium text-slate-800">
+                <input type="radio" name="incomeCategory" value="GENERAL" onchange="handleIncomeCategoryChange(this.value)" class="accent-blue-600" />
+                <span>일반 특별회계 사업 (수입=지출 원칙)</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer font-medium text-indigo-800">
+                <input type="radio" name="incomeCategory" value="INTEREST" onchange="handleIncomeCategoryChange(this.value)" class="accent-indigo-600" />
+                <span>예금이자 (지출 없음 예외)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 수입보다 지출이 적은 경우: 잔액 및 회의체 의결 사유 관리 박스 -->
+          <div id="varianceResolutionBox" class="hidden mt-3 p-3.5 rounded-xl border-2 border-amber-400 bg-amber-50">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div>
+                <h4 class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+                  <span>⚠️ 수입액보다 지출액이 적습니다 (잔액 발생)</span>
+                </h4>
+                <p class="text-[11px] text-amber-800 mt-0.5">
+                  특별회계 원칙상 수입보다 지출이 적은 경우, 회의체 결의 등 차액 발생 사유를 기록해야 완결 처리됩니다.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-amber-900 mb-1">의결 회의체명 *</label>
+                <input type="text" id="resMeetingName" oninput="updateResolutionField('meetingName', this.value)" placeholder="예: 제3차 운영위원회 / 상무집행위원회" class="w-full text-xs px-2.5 py-1.5 bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-amber-900 mb-1">의결 일자 *</label>
+                <input type="date" id="resMeetingDate" onchange="updateResolutionField('meetingDate', this.value)" class="w-full text-xs px-2.5 py-1.5 bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+            </div>
+
+            <div class="mt-2">
+              <label class="block text-[11px] font-semibold text-amber-900 mb-1">차액 발생 사유 및 잔액 처리 결의 내용 *</label>
+              <textarea id="resReason" rows="2" oninput="updateResolutionField('reason', this.value)" placeholder="예: 행사 집행 후 잔액 150,000원은 운영위원회 의결에 따라 특별회계 적립금으로 유보함." class="w-full text-xs px-2.5 py-1.5 bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+            </div>
+
+            <div class="mt-2 flex items-center justify-between">
+              <label class="flex items-center gap-1.5 text-[11px] text-amber-950 font-medium cursor-pointer">
+                <input type="checkbox" id="resPrintOnDoc" onchange="updateResolutionField('printOnDoc', this.checked)" class="accent-amber-600 rounded" />
+                <span>결의서 양식 하단(비고)에 의결 사유 함께 인쇄</span>
+              </label>
+              <span id="resValidationTag" class="text-[11px] font-bold text-rose-600">사유 미입력</span>
+            </div>
+          </div>
+
+          <!-- 초과 지출 경고 박스 -->
+          <div id="overExpenseWarningBox" class="hidden mt-3 p-3 rounded-xl border border-rose-300 bg-rose-50 text-rose-800 text-xs font-medium">
+            🚨 <strong>초과 지출 경고:</strong> 지출 합계액이 수입결의 금액을 초과했습니다. 지출 내역 금액을 확인해 주세요.
+          </div>
+        </div>
+
+        <!-- 결의서 전환 탭 (수입결의서 / 지출결의서) -->
+        <div class="flex border-b border-slate-200 bg-slate-100">
+          <button id="tabIncomeBtn" onclick="switchDocTab('INCOME')" class="flex-1 py-3 text-sm font-bold border-b-2 border-blue-600 bg-white text-blue-700 transition">
+            수입결의서 작성
+          </button>
+          <button id="tabExpenseBtn" onclick="switchDocTab('EXPENSE')" class="flex-1 py-3 text-sm font-bold border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
+            <span>지출결의서 작성</span>
+            <span id="expenseTabBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">작성됨</span>
+          </button>
+        </div>
+
+        <!-- 탭 1: 수입결의서 폼 -->
+        <div id="incomeFormPanel" class="p-4 space-y-3.5 max-h-[640px] overflow-y-auto">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">문서번호</label>
+              <input type="text" id="incDocNo" oninput="updateDocField('income', 'docNo', this.value)" class="w-full text-sm px-3 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">발의일자</label>
+              <input type="date" id="incDraftDate" onchange="updateDocField('income', 'draftDate', this.value)" class="w-full text-sm px-3 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">회계일자</label>
+              <input type="date" id="incAccDate" onchange="handleAccDateChange('income', this.value)" class="w-full text-sm px-3 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">회계 일련번호 (2자리 예: 01)</label>
+              <input type="text" id="incSeqNo" maxlength="4" oninput="handleSeqNoChange('income', this.value)" class="w-full text-sm px-3 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">사업명</label>
+              <input type="text" id="incProjectName" oninput="updateDocField('income', 'projectName', this.value)" class="w-full text-sm px-3 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">부서</label>
+              <input type="text" id="incDept" oninput="updateDocField('income', 'dept', this.value)" placeholder="공란 가능" class="w-full text-sm px-3 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">적요</label>
+            <input type="text" id="incSummary" oninput="updateDocField('income', 'summary', this.value)" class="w-full text-sm px-3 py-1.5 border border-slate-300 rounded-lg" />
+          </div>
+
+          <!-- 수입 내역 테이블 편집 -->
+          <div class="pt-2 border-t border-slate-200">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-800">수입 내역 항목 (자동 합계 계산)</span>
+              <button onclick="addRow('income')" class="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold rounded-lg border border-blue-200">
+                + 행 추가
+              </button>
+            </div>
+            <div id="incomeRowsEditor" class="space-y-2">
+              <!-- JS 동적 생성 -->
+            </div>
+          </div>
+
+          <!-- 즉시 지출결의서 생성/연동 버튼 -->
+          <div id="instantCreateExpenseBanner" class="pt-3 border-t border-slate-200">
+            <button onclick="syncAndGoToExpense()" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+              <span>⚡ 이 수입 내역 기준으로 지출결의서 즉시 생성 / 이동</span>
+            </button>
+            <p class="text-[11px] text-slate-500 text-center mt-1.5">
+              사업명과 적요가 지출결의서로 자동 연동됩니다. (예금이자 건은 지출결의서를 작성하지 않아도 됩니다)
+            </p>
+          </div>
+        </div>
+
+        <!-- 탭 2: 지출결의서 폼 -->
+        <div id="expenseFormPanel" class="hidden p-4 space-y-3.5 max-h-[640px] overflow-y-auto">
+          <!-- 지출결의서 미사용(예금이자) 안내 -->
+          <div id="expenseInterestNotice" class="hidden p-3 bg-indigo-50 border border-indigo-200 rounded-xl text-xs text-indigo-900">
+            <strong>ℹ️ 예금이자 수입 건입니다:</strong> 예금이자는 지출 없이 완결 처리됩니다. 필요 시에만 지출결의서를 작성하세요.
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-100 p-2.5 rounded-lg">
+            <span class="text-xs font-semibold text-slate-700">수입결의서 정보 불러오기:</span>
+            <button onclick="copyBasicFromIncome()" class="px-2.5 py-1 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-medium rounded-lg shadow-2xs">
+              사업명·적요 동기화
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">문서번호</label>
+              <input type="text" id="expDocNo" oninput="updateDocField('expense', 'docNo', this.value)" class="w-full text-sm px-3 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">발의일자</label>
+              <input type="date" id="expDraftDate" onchange="updateDocField('expense', 'draftDate', this.value)" class="w-full text-sm px-3 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">회계일자</label>
+              <input type="date" id="expAccDate" onchange="handleAccDateChange('expense', this.value)" class="w-full text-sm px-3 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">회계 일련번호 (2자리 예: 01)</label>
+              <input type="text" id="expSeqNo" maxlength="4" oninput="handleSeqNoChange('expense', this.value)" class="w-full text-sm px-3 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">사업명</label>
+              <input type="text" id="expProjectName" oninput="updateDocField('expense', 'projectName', this.value)" class="w-full text-sm px-3 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">부서</label>
+              <input type="text" id="expDept" oninput="updateDocField('expense', 'dept', this.value)" placeholder="공란 가능" class="w-full text-sm px-3 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">적요</label>
+            <input type="text" id="expSummary" oninput="updateDocField('expense', 'summary', this.value)" class="w-full text-sm px-3 py-1.5 border border-slate-300 rounded-lg" />
+          </div>
+
+          <!-- 지출형식(계좌정보) 병합 표시 설정 (첨부 사진처럼 우측 통칸 병합 지원) -->
+          <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                <input type="checkbox" id="expMergeMethod" onchange="updateDocField('expense', 'mergeMethod', this.checked)" class="accent-blue-600 rounded" />
+                <span>지출형식(출금계좌) 우측 칸 병합 표시 (첨부 HWP 양식 동일)</span>
+              </label>
+            </div>
+            <div id="expMergedMethodInputWrap" class="pt-1">
+              <label class="block text-[11px] text-slate-600 mb-1">병합된 지출형식(출금계좌 정보) 내용</label>
+              <textarea id="expMergedMethodText" rows="2" oninput="updateDocField('expense', 'mergedMethodText', this.value)" placeholder="예: 강인규(국민)&#10;925401-00-073***" class="w-full text-xs px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+            </div>
+          </div>
+
+          <!-- 지출 내역 테이블 편집 & 단건 보전 / 21개 지부 프리셋 -->
+          <div class="pt-2 border-t border-slate-200">
+            <div class="mb-2">
+              <div class="text-xs font-bold text-slate-800 mb-1.5">지출 내역 항목</div>
+              <div class="flex flex-nowrap items-center gap-1 overflow-x-auto">
+                <button onclick="loadSingleGeneralAccountPreset()" class="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-semibold rounded-lg border border-amber-300 whitespace-nowrap shrink-0" title="단일 건 일반회계 계좌 보전 입력">
+                  🏦 일반회계 보전
+                </button>
+                <button onclick="load21BranchesPreset()" class="px-2 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold rounded-lg border border-indigo-200 whitespace-nowrap shrink-0" title="계룡~홍성 21개 지부 일괄 추가">
+                  📋 21개 지부 채우기
+                </button>
+                <button onclick="fillIncomeAmountToFirstRow()" class="px-2 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-semibold rounded-lg border border-blue-200 whitespace-nowrap shrink-0" title="첫 번째 지출 행에 수입 금액 전액 자동 입력">
+                  수입전액 채우기
+                </button>
+                <button onclick="clearExpenseRows()" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] rounded-lg whitespace-nowrap shrink-0">
+                  비우기
+                </button>
+                <button onclick="addRow('expense')" class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-semibold rounded-lg border border-emerald-200 whitespace-nowrap shrink-0">
+                  + 행 추가
+                </button>
+              </div>
+            </div>
+            <div id="expenseRowsEditor" class="space-y-2">
+              <!-- JS 동적 생성 -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 우측: HWP 원본 양식 A4 실시간 미리보기 및 인쇄 (인쇄 시 숨김) -->
+    <section class="no-print xl:col-span-4 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+      <div class="p-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-700">A4 양식 미리보기:</span>
+          <span id="previewDocTypeLabel" class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">지출결의서</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="printSingleCurrentDoc()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold rounded-lg transition">
+            🖨️ 현재 결의서 인쇄
+          </button>
+          <button onclick="printBothDocs()" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg transition">
+            🖨️ 수입+지출 일괄인쇄
+          </button>
+        </div>
+      </div>
+
+      <div class="p-3 bg-slate-200/80 overflow-hidden flex justify-center items-start min-h-[500px]">
+        <div id="screenPreviewScaler" style="transform-origin: top center; width: 210mm;">
+          <div id="screenPreviewTarget">
+            <!-- HWP 양식 HTML 렌더링 영역 -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 인쇄 전용 컨테이너 (화면에서는 숨기고 인쇄 시에만 A4 원본 크기로 출력) -->
+  <div id="printOnlyContainer" class="hidden print-only-container"></div>
+
+  <!-- 토스트 알림 메시지 -->
+  <div id="toastMessage" class="no-print hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700"></div>
+
+  <!-- 커스텀 확인 모달 -->
+  <div id="confirmModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200">
+      <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900">확인</h3>
+      <p id="confirmModalDesc" class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed"></p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg">
+          취소
+        </button>
+        <button id="confirmModalOkBtn" class="px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg">
+          확인
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'nhis_dc_special_accounting_v1';
+
+    // 대전충남본부 21개 지부 표준 목록 (계룡 ~ 홍성)
+    const BRANCH_PRESET_21 = [
+      '계룡', '공주', '금산', '논산', '당진',
+      '대전동부', '대전서부', '대전유성', '대전중부', '대전지역본부',
+      '보령', '부여', '서산', '서천', '세종',
+      '아산', '예산', '천안', '청양', '태안', '홍성'
+    ];
+
+    // 전역 상태 객체
+    let appState = {
+      projects: [],
+      selectedId: null,
+      activeTab: 'EXPENSE' // 'INCOME' | 'EXPENSE'
+    };
+
+    let confirmCallback = null;
+
+    // 첨부 이미지 및 실무 사례 기반 초기 샘플 데이터 4건 생성
+    function createInitialSampleProjects() {
+      return [
+        {
+          id: 'proj_20260303_womensday',
+          incomeCategory: 'GENERAL', // 'GENERAL' | 'INTEREST'
+          createdAt: '2026-02-25',
+          resolution: {
+            meetingName: '',
+            meetingDate: '',
+            reason: '',
+            printOnDoc: true
+          },
+          income: {
+            docNo: '20260225-01',
+            draftDate: '2026-02-25',
+            accDate: '2026-02-25',
+            seqNo: '01',
+            projectName: '(본조) 여성의날 행사비',
+            dept: '',
+            summary: '(본조지원금) 2026년 여성의날 행사비',
+            rows: [
+              {
+                category: '예입',
+                upperAccount: '',
+                account: '',
+                amount: 4548000,
+                target: '국민건강보험노동조합',
+                method: '강인규(국민)'
+              }
+            ]
+          },
+          expense: {
+            docNo: '20260303-01',
+            draftDate: '2026-03-03',
+            accDate: '2026-03-03',
+            seqNo: '01',
+            projectName: '(본조) 여성의날 행사비',
+            dept: '',
+            summary: '(본조지원금) 2026년 여성의날 행사비 - 각 지부 운영비 계좌로 입금',
+            mergeMethod: true,
+            mergedMethodText: '강인규(국민)\n925401-00-073***',
+            rows: [
+              { category: '예출', upperAccount: '', account: '', amount: 42000, target: '계룡', method: '' },
+              { category: '예출', upperAccount: '', account: '', amount: 246000, target: '공주', method: '' },
+              { category: '예출', upperAccount: '', account: '', amount: 42000, target: '금산', method: '' },
+              { category: '예출', upperAccount: '', account: '', amount: 162000, target: '논산', method: '' },
+              { category: '예출', upperAccount: '', account: '', amount: 174000, target: '당진', method: '' },
+              { category: '예출', upperAccount: '', account: '', amount: 366000, target: '대전동부', method: '' },
+              { category: '예출', upperAccount: '', account: '', amount: 360000, target: '대전서부', method: '' },
+              { category: '예출', upperAccount: '', account: '', amount: 306000, target: '대전유성', method: '' },
+              { category: '예출', upperAccount: '', account: '', amount: 264000, target: '대전중부', method: '' },
+              { category: '예출', upperAccount: '', account: '', amount: 780000, target: '대전지역본부', method: '' },
+              { category: '예출', upperAccount: '', account: '', amount: 144000, target: '보령', method: '' },
+              { category: '예출', upperAccount: '', account: '', amount: 102000, target: '부여', method: '' },
+              { category: '예출', upperAccount: '', account: '', amount: 192000, target: '서산', method: '' },
+              { category: '예출', upperAccount: '', account: '', amount: 72000, target: '서천', method: '' },
+              { category: '예출', upperAccount: '', account: '', amount: 288000, target: '세종', method: '' },
+              { category: '예출', upperAccount: '', account: '', amount: 258000, target: '아산', method: '' },
+              { category: '예출', upperAccount: '', account: '', amount: 96000, target: '예산', method: '' },
+              { category: '예출', upperAccount: '', account: '', amount: 444000, target: '천안', method: '' },
+              { category: '예출', upperAccount: '', account: '', amount: 42000, target: '청양', method: '' },
+              { category: '예출', upperAccount: '', account: '', amount: 48000, target: '태안', method: '' },
+              { category: '예출', upperAccount: '', account: '', amount: 120000, target: '홍성', method: '' }
+            ]
+          }
+        },
+        {
+          id: 'proj_20261202_election',
+          incomeCategory: 'GENERAL',
+          createdAt: '2026-12-02',
+          resolution: {
+            meetingName: '',
+            meetingDate: '',
+            reason: '',
+            printOnDoc: true
+          },
+          income: {
+            docNo: '20261202-01',
+            draftDate: '2026-12-02',
+            accDate: '2026-12-02',
+            seqNo: '01',
+            projectName: '선관위 회의 여비 보전 (일반회계 정산)',
+            dept: '',
+            summary: '(본조지원금) 1127 선관위회의(여비) 정산 입금',
+            rows: [
+              {
+                category: '예입',
+                upperAccount: '',
+                account: '',
+                amount: 115000,
+                target: '국민건강보험노동조합',
+                method: '강인규(국민)'
+              }
+            ]
+          },
+          expense: {
+            docNo: '20261202-01',
+            draftDate: '2026-12-02',
+            accDate: '2026-12-02',
+            seqNo: '01',
+            projectName: '선관위 회의 여비 보전 (일반회계 정산)',
+            dept: '',
+            summary: '1127 선관위회의(여비) 일반회계 선지출분 계좌 이체 보전',
+            mergeMethod: true,
+            mergedMethodText: '강인규(국민)\n925401-00-073***',
+            rows: [
+              {
+                category: '예출',
+                upperAccount: '',
+                account: '',
+                amount: 115000,
+                target: '일반회계 계좌 (선지출분 보전)',
+                method: ''
+              }
+            ]
+          }
+        },
+        {
+          id: 'proj_20261210_interest',
+          incomeCategory: 'INTEREST',
+          createdAt: '2026-12-10',
+          resolution: {
+            meetingName: '',
+            meetingDate: '',
+            reason: '',
+            printOnDoc: true
+          },
+          income: {
+            docNo: '20261210-01',
+            draftDate: '2026-12-10',
+            accDate: '2026-12-10',
+            seqNo: '01',
+            projectName: '특별회계 보통예금 결산이자',
+            dept: '',
+            summary: '2026년 하반기 특별회계 계좌 결산 예금이자 입금',
+            rows: [
+              {
+                category: '예입',
+                upperAccount: '',
+                account: '',
+                amount: 12450,
+                target: '신한은행',
+                method: '강인규(국민)'
+              }
+            ]
+          },
+          expense: {
+            docNo: '20261210-01',
+            draftDate: '2026-12-10',
+            accDate: '2026-12-10',
+            seqNo: '01',
+            projectName: '특별회계 보통예금 결산이자',
+            dept: '',
+            summary: '',
+            mergeMethod: true,
+            mergedMethodText: '강인규(국민)\n925401-00-073***',
+            rows: []
+          }
+        },
+        {
+          id: 'proj_20261110_edu',
+          incomeCategory: 'GENERAL',
+          createdAt: '2026-11-10',
+          resolution: {
+            meetingName: '',
+            meetingDate: '2026-11-25',
+            reason: '',
+            printOnDoc: true
+          },
+          income: {
+            docNo: '20261110-01',
+            draftDate: '2026-11-10',
+            accDate: '2026-11-10',
+            seqNo: '01',
+            projectName: '하반기 조합원 교육 지원금',
+            dept: '',
+            summary: '(본조지원금) 2026년 하반기 조합원 교육비',
+            rows: [
+              {
+                category: '예입',
+                upperAccount: '',
+                account: '',
+                amount: 3000000,
+                target: '국민건강보험노동조합',
+                method: '강인규(국민)'
+              }
+            ]
+          },
+          expense: {
+            docNo: '20261120-01',
+            draftDate: '2026-11-20',
+            accDate: '2026-11-20',
+            seqNo: '01',
+            projectName: '하반기 조합원 교육 지원금',
+            dept: '',
+            summary: '하반기 조합원 교육 집행 정산 (집행잔액 350,000원 발생)',
+            mergeMethod: true,
+            mergedMethodText: '강인규(국민)\n925401-00-073***',
+            rows: [
+              {
+                category: '예출',
+                upperAccount: '',
+                account: '',
+                amount: 2650000,
+                target: '일반회계 계좌 (선지출분 보전)',
+                method: ''
+              }
+            ]
+          }
+        }
+      ];
+    }
+
+    // 숫자를 한국어 정식 금액 표기로 변환 (예: 4548000 -> "사백오십사만팔천")
+    function numberToKoreanCurrency(num) {
+      const n = Math.floor(Math.abs(Number(num) || 0));
+      if (n === 0) return '영';
+
+      const hanNums = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+      const smallUnits = ['', '십', '백', '천'];
+      const bigUnits = ['', '만', '억', '조', '경'];
+
+      let str = String(n);
+      let result = '';
+      let groupIdx = 0;
+
+      while (str.length > 0) {
+        const part = str.slice(-4);
+        str = str.slice(0, -4);
+        let partStr = '';
+
+        for (let i = 0; i < part.length; i++) {
+          const digit = parseInt(part[part.length - 1 - i], 10);
+          if (digit > 0) {
+            partStr = hanNums[digit] + smallUnits[i] + partStr;
+          }
+        }
+
+        if (partStr !== '') {
+          result = partStr + bigUnits[groupIdx] + result;
+        }
+        groupIdx++;
+      }
+      return result;
+    }
+
+    // 천단위 콤마 포맷
+    function formatNumber(num) {
+      const n = Number(num) || 0;
+      return n.toLocaleString('ko-KR');
+    }
+
+    // YYYY-MM-DD -> "2026년 02월 25일" 변환
+    function formatKoreanDate(dateStr) {
+      if (!dateStr) return '';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[0]}년 ${parts[1]}월 ${parts[2]}일`;
+    }
+
+    // HTML 이스케이프
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // 합계 계산 유틸
+    function getDocTotal(doc) {
+      if (!doc || !Array.isArray(doc.rows)) return 0;
+      return doc.rows.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+    }
+
+    // 프로젝트 상태 판별
+    function evaluateProjectStatus(project) {
+      const incTotal = getDocTotal(project.income);
+      const expTotal = getDocTotal(project.expense);
+      const diff = incTotal - expTotal;
+
+      if (project.incomeCategory === 'INTEREST') {
+        if (expTotal === 0) {
+          return {
+            code: 'INTEREST_COMPLETE',
+            label: '완결(예금이자)',
+            badgeClass: 'bg-indigo-100 text-indigo-800',
+            isComplete: true,
+            incTotal,
+            expTotal,
+            diff
+          };
+        }
+      }
+
+      if (incTotal === 0 && expTotal === 0) {
+        return {
+          code: 'DRAFT',
+          label: '작성중',
+          badgeClass: 'bg-slate-200 text-slate-700',
+          isComplete: false,
+          incTotal,
+          expTotal,
+          diff
+        };
+      }
+
+      if (diff === 0) {
+        return {
+          code: 'MATCHED',
+          label: '일치(완결)',
+          badgeClass: 'bg-emerald-100 text-emerald-800',
+          isComplete: true,
+          incTotal,
+          expTotal,
+          diff
+        };
+      }
+
+      if (diff > 0) {
+        const res = project.resolution || {};
+        const hasValidReason = Boolean((res.meetingName || '').trim() && (res.reason || '').trim());
+        if (hasValidReason) {
+          return {
+            code: 'RESOLVED',
+            label: '잔액 처리 완료(의결)',
+            badgeClass: 'bg-teal-100 text-teal-800',
+            isComplete: true,
+            incTotal,
+            expTotal,
+            diff
+          };
+        } else {
+          return {
+            code: 'PENDING_REASON',
+            label: expTotal === 0 ? '지출결의 대기' : '의결 사유 미입력',
+            badgeClass: 'bg-amber-100 text-amber-800',
+            isComplete: false,
+            incTotal,
+            expTotal,
+            diff
+          };
+        }
+      }
+
+      // diff < 0 (초과 지출)
+      return {
+        code: 'OVER_EXPENSE',
+        label: '초과지출 경고',
+        badgeClass: 'bg-rose-100 text-rose-800',
+        isComplete: false,
+        incTotal,
+        expTotal,
+        diff
+      };
+    }
+
+    // 로컬스토리지 저장 및 불러오기
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('저장 실패:', e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
+            appState = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('불러오기 실패:', e);
+      }
+      appState.projects = createInitialSampleProjects();
+      appState.selectedId = appState.projects[0].id;
+      appState.activeTab = 'EXPENSE';
+      saveState();
+    }
+
+    // 현재 선택된 프로젝트 객체 반환
+    function getCurrentProject() {
+      return appState.projects.find(p => p.id === appState.selectedId) || null;
+    }
+
+    // 대시보드 통계 업데이트
+    function updateDashboardStats() {
+      let totalInc = 0;
+      let totalExp = 0;
+      let pendingCount = 0;
+
+      appState.projects.forEach(p => {
+        const st = evaluateProjectStatus(p);
+        totalInc += st.incTotal;
+        totalExp += st.expTotal;
+        if (!st.isComplete) pendingCount++;
+      });
+
+      document.getElementById('statTotalCount').textContent = `${appState.projects.length}건`;
+      document.getElementById('statTotalIncome').textContent = `₩ ${formatNumber(totalInc)}`;
+      document.getElementById('statTotalExpense').textContent = `₩ ${formatNumber(totalExp)}`;
+      document.getElementById('statTotalBalance').textContent = `₩ ${formatNumber(totalInc - totalExp)}`;
+      document.getElementById('statPendingCount').textContent = `${pendingCount}건`;
+    }
+
+    // 목록에서 특정 프로젝트 삭제
+    function deleteProjectItem(id, event) {
+      if (event) event.stopPropagation();
+      const proj = appState.projects.find(p => p.id === id);
+      if (!proj) return;
+
+      openConfirmModal(
+        '결의서 건 삭제',
+        `'${proj.income.projectName || proj.income.docNo}' 수입·지출 결의서 데이터를 삭제하시겠습니까?`,
+        () => {
+          appState.projects = appState.projects.filter(p => p.id !== id);
+          if (appState.selectedId === id) {
+            appState.selectedId = appState.projects.length > 0 ? appState.projects[0].id : null;
+          }
+          saveState();
+          renderAll();
+          showToast('삭제되었습니다.');
+        }
+      );
+    }
+
+    // 좌측 프로젝트 목록 렌더링
+    function renderProjectList() {
+      const container = document.getElementById('projectListContainer');
+      const filter = document.getElementById('filterStatus').value;
+      const keyword = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+
+      const filtered = appState.projects.filter(p => {
+        const st = evaluateProjectStatus(p);
+        if (filter === 'COMPLETE' && !st.isComplete) return false;
+        if (filter === 'PENDING' && st.isComplete) return false;
+        if (filter === 'INTEREST' && p.incomeCategory !== 'INTEREST') return false;
+
+        if (keyword) {
+          const hay = `${p.income.projectName} ${p.income.docNo} ${p.expense.docNo} ${p.income.summary}`.toLowerCase();
+          if (!hay.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">조건에 맞는 결의서 내역이 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(p => {
+        const st = evaluateProjectStatus(p);
+        const isSelected = p.id === appState.selectedId;
+        return `
+          <div onclick="selectProject('${p.id}')" class="p-3 cursor-pointer transition ${isSelected ? 'bg-blue-50/90 border-l-4 border-l-blue-600' : 'hover:bg-slate-50'}">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="text-[11px] font-mono text-slate-500">${escapeHtml(p.income.docNo)}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${st.badgeClass}">${st.label}</span>
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">
+              ${escapeHtml(p.income.projectName || '(사업명 미입력)')}
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-600 mt-1.5">
+              <span>수입: <strong class="text-blue-700">₩${formatNumber(st.incTotal)}</strong></span>
+              <span>지출: <strong class="text-emerald-700">₩${formatNumber(st.expTotal)}</strong></span>
+            </div>
+            <div class="flex items-center justify-end gap-1.5 mt-2 pt-1.5 border-t border-slate-100">
+              <button type="button" onclick="event.stopPropagation(); selectProject('${p.id}');" class="px-2 py-0.5 text-[11px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded transition">
+                수정
+              </button>
+              <button type="button" onclick="deleteProjectItem('${p.id}', event);" class="px-2 py-0.5 text-[11px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded transition">
+                삭제
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 프로젝트 선택
+    function selectProject(id) {
+      appState.selectedId = id;
+      saveState();
+      renderAll();
+    }
+
+    // 신규 수입(사업) 생성 (일련번호 2자리 '01' 적용)
+    function createNewProject() {
+      const today = new Date().toISOString().slice(0, 10);
+      const compactDate = today.replace(/-/g, '');
+      const sameDateCount = appState.projects.filter(p => p.income.accDate === today).length;
+      const nextSeq = String(sameDateCount + 1).padStart(2, '0');
+      const newId = 'proj_' + Date.now();
+
+      const newProject = {
+        id: newId,
+        incomeCategory: 'GENERAL',
+        createdAt: today,
+        resolution: {
+          meetingName: '',
+          meetingDate: today,
+          reason: '',
+          printOnDoc: true
+        },
+        income: {
+          docNo: `${compactDate}-${nextSeq}`,
+          draftDate: today,
+          accDate: today,
+          seqNo: nextSeq,
+          projectName: '',
+          dept: '',
+          summary: '',
+          rows: [
+            {
+              category: '예입',
+              upperAccount: '',
+              account: '',
+              amount: 0,
+              target: '국민건강보험노동조합',
+              method: '강인규(국민)'
+            }
+          ]
+        },
+        expense: {
+          docNo: `${compactDate}-${nextSeq}`,
+          draftDate: today,
+          accDate: today,
+          seqNo: nextSeq,
+          projectName: '',
+          dept: '',
+          summary: '',
+          mergeMethod: true,
+          mergedMethodText: '강인규(국민)\n925401-00-073***',
+          rows: []
+        }
+      };
+
+      appState.projects.unshift(newProject);
+      appState.selectedId = newId;
+      appState.activeTab = 'INCOME';
+      saveState();
+      renderAll();
+      showToast('신규 특별회계 수입결의서(일련번호 2자리)가 생성되었습니다.');
+    }
+
+    // 현재 프로젝트 삭제
+    function deleteCurrentProject() {
+      const proj = getCurrentProject();
+      if (!proj) return;
+
+      openConfirmModal(
+        '결의서 건 삭제',
+        `'${proj.income.projectName || proj.income.docNo}' 수입·지출 결의서 데이터를 삭제하시겠습니까?`,
+        () => {
+          appState.projects = appState.projects.filter(p => p.id !== proj.id);
+          appState.selectedId = appState.projects.length > 0 ? appState.projects[0].id : null;
+          saveState();
+          renderAll();
+          showToast('삭제되었습니다.');
+        }
+      );
+    }
+
+    // 샘플 초기화
+    function resetToDefaultSample() {
+      openConfirmModal(
+        '샘플 데이터 초기화',
+        '현재 저장된 데이터를 초기화하고 기본 샘플 데이터(2026년 여성의날 행사비 21개 지부 배분 내역)로 복원하시겠습니까?',
+        () => {
+          appState.projects = createInitialSampleProjects();
+          appState.selectedId = appState.projects[0].id;
+          appState.activeTab = 'EXPENSE';
+          saveState();
+          renderAll();
+          showToast('기본 샘플 데이터로 초기화되었습니다.');
+        }
+      );
+    }
+
+    // 탭 전환 (INCOME / EXPENSE)
+    function switchDocTab(tab) {
+      appState.activeTab = tab;
+      saveState();
+      renderEditor();
+      renderPreview();
+    }
+
+    // 수입 유형 변경 (GENERAL vs INTEREST)
+    function handleIncomeCategoryChange(val) {
+      const proj = getCurrentProject();
+      if (!proj) return;
+      proj.incomeCategory = val;
+      if (val === 'INTEREST' && !proj.income.projectName) {
+        proj.income.projectName = '특별회계 예금이자 수입';
+        proj.income.summary = '특별회계 계좌 결산 이자 입금';
+      }
+      saveState();
+      renderAll();
+    }
+
+    // 잔액 의결 사유 필드 업데이트
+    function updateResolutionField(field, value) {
+      const proj = getCurrentProject();
+      if (!proj) return;
+      if (!proj.resolution) {
+        proj.resolution = { meetingName: '', meetingDate: '', reason: '', printOnDoc: true };
+      }
+      proj.resolution[field] = value;
+      saveState();
+      updateDashboardStats();
+      renderProjectList();
+      updateStatusSectionOnly();
+      renderPreview();
+    }
+
+    // 기본 문서 필드 업데이트
+    function updateDocField(docType, field, value) {
+      const proj = getCurrentProject();
+      if (!proj) return;
+      proj[docType][field] = value;
+
+      // 수입결의서 사업명 입력 시 지출결의서가 비어있다면 자동 동기화
+      if (docType === 'income' && field === 'projectName' && !proj.expense.projectName) {
+        proj.expense.projectName = value;
+      }
+
+      if (docType === 'expense' && field === 'mergeMethod') {
+        document.getElementById('expMergedMethodInputWrap').classList.toggle('hidden', !value);
+        renderRowsEditor('expense');
+      }
+
+      saveState();
+      updateDashboardStats();
+      renderProjectList();
+      renderPreview();
+    }
+
+    // 회계일자 변경 시 문서번호 앞부분(YYYYMMDD-XX) 자동 연동
+    function handleAccDateChange(docType, dateVal) {
+      const proj = getCurrentProject();
+      if (!proj) return;
+      proj[docType].accDate = dateVal;
+      if (dateVal) {
+        const compact = dateVal.replace(/-/g, '');
+        const seq = proj[docType].seqNo || '01';
+        proj[docType].docNo = `${compact}-${seq}`;
+        document.getElementById(docType === 'income' ? 'incDocNo' : 'expDocNo').value = proj[docType].docNo;
+      }
+      saveState();
+      renderProjectList();
+      renderPreview();
+    }
+
+    // 회계 일련번호(2자리) 변경 시 문서번호 뒷부분(YYYYMMDD-XX) 자동 연동
+    function handleSeqNoChange(docType, seqVal) {
+      const proj = getCurrentProject();
+      if (!proj) return;
+      proj[docType].seqNo = seqVal;
+      const accDate = proj[docType].accDate;
+      if (accDate && seqVal) {
+        const compact = accDate.replace(/-/g, '');
+        proj[docType].docNo = `${compact}-${seqVal}`;
+        document.getElementById(docType === 'income' ? 'incDocNo' : 'expDocNo').value = proj[docType].docNo;
+      }
+      saveState();
+      renderProjectList();
+      renderPreview();
+    }
+
+    // 수입결의서 정보를 바탕으로 지출결의서 즉시 생성/이동
+    function syncAndGoToExpense() {
+      const proj = getCurrentProject();
+      if (!proj) return;
+
+      proj.expense.projectName = proj.income.projectName;
+      proj.expense.dept = proj.income.dept;
+      if (!proj.expense.summary) {
+        proj.expense.summary = proj.income.summary;
+      }
+
+      // 지출 행이 비어 있으면 기본 1행 추가
+      if (proj.expense.rows.length === 0) {
+        const incTotal = getDocTotal(proj.income);
+        proj.expense.rows.push({
+          category: '예출',
+          upperAccount: '',
+          account: '',
+          amount: incTotal,
+          target: '',
+          method: ''
+        });
+      }
+
+      appState.activeTab = 'EXPENSE';
+      saveState();
+      renderAll();
+      showToast('수입 내역과 연동된 지출결의서 화면으로 이동했습니다.');
+    }
+
+    // 지출결의서에서 수입결의서 사업명/적요 복사
+    function copyBasicFromIncome() {
+      const proj = getCurrentProject();
+      if (!proj) return;
+      proj.expense.projectName = proj.income.projectName;
+      proj.expense.dept = proj.income.dept;
+      proj.expense.summary = proj.income.summary;
+      saveState();
+      renderAll();
+      showToast('수입결의서의 사업명·부서·적요를 불러왔습니다.');
+    }
+
+    // 단일 건 지출 / 일반회계 보전 원클릭 프리셋
+    function loadSingleGeneralAccountPreset() {
+      const proj = getCurrentProject();
+      if (!proj) return;
+      const incTotal = getDocTotal(proj.income);
+
+      const applySinglePreset = () => {
+        proj.expense.rows = [
+          {
+            category: '예출',
+            upperAccount: '',
+            account: '',
+            amount: incTotal,
+            target: '일반회계 계좌 (선지출분 보전)',
+            method: ''
+          }
+        ];
+        if (!proj.expense.summary && proj.income.summary) {
+          proj.expense.summary = `${proj.income.summary} - 일반회계 선지출분 보전`;
+        }
+        saveState();
+        renderAll();
+        showToast('단일 건 지출(일반회계 계좌 선지출분 보전) 내역이 입력되었습니다.');
+      };
+
+      if (proj.expense.rows.length > 1) {
+        openConfirmModal(
+          '단일 건 지출 전환',
+          '기존 다건 지출 내역을 1건(일반회계 계좌 선지출분 보전)으로 정리하고 수입 전액을 채우시겠습니까?',
+          applySinglePreset
+        );
+      } else {
+        applySinglePreset();
+      }
+    }
+
+    // 첫 번째 지출 행에 수입 금액 전액 채우기
+    function fillIncomeAmountToFirstRow() {
+      const proj = getCurrentProject();
+      if (!proj) return;
+      const incTotal = getDocTotal(proj.income);
+      if (proj.expense.rows.length === 0) {
+        proj.expense.rows.push({
+          category: '예출',
+          upperAccount: '',
+          account: '',
+          amount: incTotal,
+          target: '일반회계 계좌 (선지출분 보전)',
+          method: ''
+        });
+      } else {
+        proj.expense.rows[0].amount = incTotal;
+      }
+      saveState();
+      renderAll();
+      showToast(`수입 전액(₩ ${formatNumber(incTotal)})이 반영되었습니다.`);
+    }
+
+    // 21개 지부 프리셋 불러오기
+    function load21BranchesPreset() {
+      const proj = getCurrentProject();
+      if (!proj) return;
+
+      const applyPreset = () => {
+        proj.expense.rows = BRANCH_PRESET_21.map(branch => ({
+          category: '예출',
+          upperAccount: '',
+          account: '',
+          amount: 0,
+          target: branch,
+          method: ''
+        }));
+        saveState();
+        renderAll();
+        showToast('대전충남본부 21개 지부(계룡~홍성) 목록이 추가되었습니다.');
+      };
+
+      if (proj.expense.rows.length > 0) {
+        openConfirmModal(
+          '21개 지부 프리셋 적용',
+          '기존에 입력된 지출 내역을 지우고 21개 지부 목록으로 교체하시겠습니까?',
+          applyPreset
+        );
+      } else {
+        applyPreset();
+      }
+    }
+
+    // 지출 행 전체 비우기
+    function clearExpenseRows() {
+      const proj = getCurrentProject();
+      if (!proj) return;
+      proj.expense.rows = [];
+      saveState();
+      renderAll();
+    }
+
+    // 내역 행 추가
+    function addRow(docType) {
+      const proj = getCurrentProject();
+      if (!proj) return;
+      proj[docType].rows.push({
+        category: docType === 'income' ? '예입' : '예출',
+        upperAccount: '',
+        account: '',
+        amount: 0,
+        target: '',
+        method: ''
+      });
+      const newIdx = proj[docType].rows.length - 1;
+      saveState();
+      renderAll();
+      // 새로 추가된 행의 수입처/지출처 입력란으로 자동 포커스
+      setTimeout(() => {
+        const targetInput = document.querySelector(`input[data-row-target="${docType}-${newIdx}"]`);
+        if (targetInput) {
+          targetInput.focus();
+        }
+      }, 0);
+    }
+
+    // 내역 행 삭제
+    function removeRow(docType, index) {
+      const proj = getCurrentProject();
+      if (!proj) return;
+      proj[docType].rows.splice(index, 1);
+      saveState();
+      renderAll();
+    }
+
+    // 금액 입력 처리 (type="number" 미사용으로 한글 IME 영문 전환 방지)
+    function handleAmountInput(el, docType, index) {
+      const cleaned = String(el.value).replace(/[^0-9-]/g, '');
+      if (el.value !== cleaned) {
+        el.value = cleaned;
+      }
+      updateRowField(docType, index, 'amount', cleaned);
+    }
+
+    // 내역 행 값 변경
+    function updateRowField(docType, index, field, value) {
+      const proj = getCurrentProject();
+      if (!proj) return;
+      if (field === 'amount') {
+        const numVal = Number(String(value).replace(/[^0-9-]/g, '')) || 0;
+        proj[docType].rows[index][field] = numVal;
+      } else {
+        proj[docType].rows[index][field] = value;
+      }
+      saveState();
+      updateDashboardStats();
+      renderProjectList();
+      updateStatusSectionOnly();
+      renderPreview();
+    }
+
+    // 상태 배너 및 비교 수치만 빠르게 갱신 (입력 포커스 유지용)
+    function updateStatusSectionOnly() {
+      const proj = getCurrentProject();
+      if (!proj) return;
+      const st = evaluateProjectStatus(proj);
+
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = st.label;
+      badge.className = `px-2.5 py-1 rounded-full text-xs font-bold ${st.badgeClass}`;
+
+      document.getElementById('compareIncomeAmt').textContent = `₩ ${formatNumber(st.incTotal)}`;
+      document.getElementById('compareExpenseAmt').textContent = `₩ ${formatNumber(st.expTotal)}`;
+
+      const diffEl = document.getElementById('compareDiffAmt');
+      diffEl.textContent = `₩ ${formatNumber(st.diff)}`;
+      diffEl.className = `text-sm font-bold mt-0.5 ${st.diff === 0 ? 'text-emerald-700' : st.diff > 0 ? 'text-amber-700' : 'text-rose-700'}`;
+
+      // 차액(수입 > 지출) 사유 입력 박스 표시 여부 (예금이자 제외)
+      const showVarianceBox = proj.incomeCategory !== 'INTEREST' && st.diff > 0;
+      const varianceBox = document.getElementById('varianceResolutionBox');
+      varianceBox.classList.toggle('hidden', !showVarianceBox);
+
+      if (showVarianceBox) {
+        const res = proj.resolution || {};
+        const isValid = Boolean((res.meetingName || '').trim() && (res.reason || '').trim());
+        const tag = document.getElementById('resValidationTag');
+        tag.textContent = isValid ? '✅ 의결 사유 입력 완료' : '⚠️ 회의체명 및 사유 입력 필요';
+        tag.className = isValid ? 'text-[11px] font-bold text-emerald-700' : 'text-[11px] font-bold text-rose-600';
+      }
+
+      // 초과 지출 경고
+      document.getElementById('overExpenseWarningBox').classList.toggle('hidden', st.diff >= 0);
+
+      // 지출 탭 배지
+      const expBadge = document.getElementById('expenseTabBadge');
+      if (proj.incomeCategory === 'INTEREST' && proj.expense.rows.length === 0) {
+        expBadge.textContent = '해당없음(이자)';
+        expBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700';
+      } else if (proj.expense.rows.length > 0) {
+        expBadge.textContent = `${proj.expense.rows.length}건`;
+        expBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800';
+      } else {
+        expBadge.textContent = '미작성';
+        expBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800';
+      }
+    }
+
+    // 내역 행 에디터 렌더링
+    function renderRowsEditor(docType) {
+      const proj = getCurrentProject();
+      if (!proj) return;
+      const container = document.getElementById(docType === 'income' ? 'incomeRowsEditor' : 'expenseRowsEditor');
+      const rows = proj[docType].rows;
+      const isMergedMethod = docType === 'expense' && proj.expense.mergeMethod;
+
+      if (rows.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-400 text-center py-4 bg-slate-50 rounded-lg border border-dashed border-slate-300">등록된 내역 행이 없습니다. 상단 [+ 행 추가] 버튼을 눌러 입력하세요.</div>`;
+        return;
+      }
+
+      container.innerHTML = rows.map((row, idx) => `
+        <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg space-y-2">
+          <div class="grid grid-cols-12 gap-1.5 items-center">
+            <div class="col-span-3 sm:col-span-2">
+              <label class="block text-[10px] text-slate-500">구분</label>
+              <input type="text" lang="ko" autocomplete="off" spellcheck="false" value="${escapeHtml(row.category)}" oninput="updateRowField('${docType}', ${idx}, 'category', this.value)" class="w-full text-xs px-2 py-1 bg-white border border-slate-300 rounded ime-ko" />
+            </div>
+            <div class="col-span-4 sm:col-span-4">
+              <label class="block text-[10px] text-slate-500">${docType === 'income' ? '수입처' : '지출처(지부 등)'}</label>
+              <input type="text" lang="ko" autocomplete="off" spellcheck="false" data-row-target="${docType}-${idx}" value="${escapeHtml(row.target)}" oninput="updateRowField('${docType}', ${idx}, 'target', this.value)" class="w-full text-xs px-2 py-1 bg-white border border-slate-300 rounded font-medium ime-ko" />
+            </div>
+            <div class="col-span-4 sm:col-span-5">
+              <label class="block text-[10px] text-slate-500">금액 (원)</label>
+              <input type="text" inputmode="numeric" lang="ko" autocomplete="off" value="${row.amount}" onfocus="if(this.value==='0') this.select();" oninput="handleAmountInput(this, '${docType}', ${idx})" onblur="if(this.value==='') this.value='0';" class="w-full text-xs px-2 py-1 bg-white border border-slate-300 rounded text-right font-bold text-slate-900 ime-ko" />
+            </div>
+            <div class="col-span-1 flex justify-end pt-3.5">
+              <button onclick="removeRow('${docType}', ${idx})" class="text-slate-400 hover:text-rose-600 text-sm font-bold px-1" title="행 삭제">✕</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+            <div>
+              <input type="text" lang="ko" autocomplete="off" spellcheck="false" value="${escapeHtml(row.upperAccount)}" oninput="updateRowField('${docType}', ${idx}, 'upperAccount', this.value)" placeholder="상위계정과목 (선택)" class="w-full text-[11px] px-2 py-1 bg-white border border-slate-200 rounded ime-ko" />
+            </div>
+            <div>
+              <input type="text" lang="ko" autocomplete="off" spellcheck="false" value="${escapeHtml(row.account)}" oninput="updateRowField('${docType}', ${idx}, 'account', this.value)" placeholder="계정과목 (선택)" class="w-full text-[11px] px-2 py-1 bg-white border border-slate-200 rounded ime-ko" />
+            </div>
+            <div>
+              <input type="text" lang="ko" autocomplete="off" spellcheck="false" value="${escapeHtml(row.method)}" oninput="updateRowField('${docType}', ${idx}, 'method', this.value)" placeholder="${isMergedMethod ? '우측 병합 사용중' : (docType === 'income' ? '수입형식(계좌)' : '지출형식(계좌)')}" ${isMergedMethod ? 'disabled' : ''} class="w-full text-[11px] px-2 py-1 ${isMergedMethod ? 'bg-slate-100 text-slate-400' : 'bg-white'} border border-slate-200 rounded ime-ko" />
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 중앙 에디터 전체 렌더링
+    function renderEditor() {
+      const proj = getCurrentProject();
+      const emptyEl = document.getElementById('editorEmptyState');
+      const mainEl = document.getElementById('editorMainContent');
+
+      if (!proj) {
+        emptyEl.classList.remove('hidden');
+        mainEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      mainEl.classList.remove('hidden');
+
+      document.getElementById('projectMetaDate').textContent = `${proj.createdAt || ''} 기준`;
+
+      // 수입 유형 라디오 동기화
+      const radios = document.querySelectorAll('input[name="incomeCategory"]');
+      radios.forEach(r => {
+        r.checked = r.value === proj.incomeCategory;
+      });
+
+      // 잔액 의결 사유 입력값 동기화
+      const res = proj.resolution || {};
+      document.getElementById('resMeetingName').value = res.meetingName || '';
+      document.getElementById('resMeetingDate').value = res.meetingDate || '';
+      document.getElementById('resReason').value = res.reason || '';
+      document.getElementById('resPrintOnDoc').checked = res.printOnDoc !== false;
+
+      // 탭 버튼 UI
+      const isIncTab = appState.activeTab === 'INCOME';
+      const tabIncBtn = document.getElementById('tabIncomeBtn');
+      const tabExpBtn = document.getElementById('tabExpenseBtn');
+
+      tabIncBtn.className = isIncTab
+        ? 'flex-1 py-3 text-sm font-bold border-b-2 border-blue-600 bg-white text-blue-700 transition'
+        : 'flex-1 py-3 text-sm font-bold border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition';
+
+      tabExpBtn.className = !isIncTab
+        ? 'flex-1 py-3 text-sm font-bold border-b-2 border-emerald-600 bg-white text-emerald-700 transition flex items-center justify-center gap-1.5'
+        : 'flex-1 py-3 text-sm font-bold border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
+
+      document.getElementById('incomeFormPanel').classList.toggle('hidden', !isIncTab);
+      document.getElementById('expenseFormPanel').classList.toggle('hidden', isIncTab);
+
+      // 수입결의서 폼 값
+      document.getElementById('incDocNo').value = proj.income.docNo || '';
+      document.getElementById('incDraftDate').value = proj.income.draftDate || '';
+      document.getElementById('incAccDate').value = proj.income.accDate || '';
+      document.getElementById('incSeqNo').value = proj.income.seqNo || '';
+      document.getElementById('incProjectName').value = proj.income.projectName || '';
+      document.getElementById('incDept').value = proj.income.dept || '';
+      document.getElementById('incSummary').value = proj.income.summary || '';
+
+      // 지출결의서 폼 값
+      document.getElementById('expDocNo').value = proj.expense.docNo || '';
+      document.getElementById('expDraftDate').value = proj.expense.draftDate || '';
+      document.getElementById('expAccDate').value = proj.expense.accDate || '';
+      document.getElementById('expSeqNo').value = proj.expense.seqNo || '';
+      document.getElementById('expProjectName').value = proj.expense.projectName || '';
+      document.getElementById('expDept').value = proj.expense.dept || '';
+      document.getElementById('expSummary').value = proj.expense.summary || '';
+      document.getElementById('expMergeMethod').checked = Boolean(proj.expense.mergeMethod);
+      document.getElementById('expMergedMethodText').value = proj.expense.mergedMethodText || '';
+      document.getElementById('expMergedMethodInputWrap').classList.toggle('hidden', !proj.expense.mergeMethod);
+
+      document.getElementById('expenseInterestNotice').classList.toggle('hidden', proj.incomeCategory !== 'INTEREST');
+
+      renderRowsEditor('income');
+      renderRowsEditor('expense');
+      updateStatusSectionOnly();
+    }
+
+    /**
+     * HWP 원본 양식과 동일한 HTML 테이블 마크업 생성
+     * @param {Object} project - 전체 프로젝트 객체
+     * @param {'INCOME'|'EXPENSE'} docType - 수입 또는 지출
+     */
+    function generateHwpSheetHTML(project, docType) {
+      const isIncome = docType === 'INCOME';
+      const doc = isIncome ? project.income : project.expense;
+      const titleText = isIncome ? '수 입 결 의 서' : '지 출 결 의 서';
+      const targetColHeader = isIncome ? '수입처' : '지출처';
+      const methodColHeader = isIncome ? '수입형식' : '지출형식';
+
+      const totalAmt = getDocTotal(doc);
+      const korAmt = numberToKoreanCurrency(totalAmt);
+      const formattedAccDate = doc.accDate
+        ? `${formatKoreanDate(doc.accDate)}${doc.seqNo ? ` [${escapeHtml(doc.seqNo)}]` : ''}`
+        : '';
+
+      // 최소 21행 고정 확보 (21개 지부 기준 HWP 원본 양식과 동일한 격자 높이 유지)
+      const minRowCount = 21;
+      const actualRows = doc.rows || [];
+      const totalDisplayRows = Math.max(minRowCount, actualRows.length);
+
+      // 구분 열(예입 / 예출) 병합 여부: 첫 행의 구분 텍스트를 기준으로 전체 병합 표시 (첨부 이미지 스타일)
+      const firstCategory = actualRows.length > 0 ? (actualRows[0].category || '') : '';
+      const allSameCategory = actualRows.length > 0 && actualRows.every(r => (r.category || '') === firstCategory);
+
+      // 지출형식 우측 전체 병합 여부
+      const useMergedMethod = !isIncome && Boolean(doc.mergeMethod);
+      const mergedMethodHtml = escapeHtml(doc.mergedMethodText || '').replace(/\n/g, '<br/>');
+
+      let bodyRowsHtml = '';
+      for (let i = 0; i < totalDisplayRows; i++) {
+        const row = actualRows[i] || null;
+        const amtText = row && row.amount !== null && row.amount !== undefined && row.amount !== ''
+          ? formatNumber(row.amount)
+          : '';
+        const accountText = row
+          ? [row.upperAccount, row.account].filter(Boolean).join(' / ')
+          : '';
+
+        bodyRowsHtml += '<tr>';
+
+        // 1열: 구분 (전체 행 병합)
+        if (i === 0) {
+          const catDisplay = allSameCategory ? escapeHtml(firstCategory) : escapeHtml(row ? row.category : '');
+          bodyRowsHtml += `<td rowspan="${totalDisplayRows}" style="text-align: center; font-weight: 500;">${catDisplay}</td>`;
+        }
+
+        // 2열: 상위계정과목 / 계정과목
+        bodyRowsHtml += `<td style="text-align: center; font-size: 9pt;">${escapeHtml(accountText)}</td>`;
+
+        // 3열: 금액 (우측 정렬)
+        bodyRowsHtml += `<td style="text-align: right; padding-right: 10px; font-variant-numeric: tabular-nums;">${amtText}</td>`;
+
+        // 4열: 수입처 / 지출처 (가운데 정렬)
+        bodyRowsHtml += `<td style="text-align: center;">${escapeHtml(row ? row.target : '')}</td>`;
+
+        // 5열: 수입형식 / 지출형식
+        if (useMergedMethod) {
+          if (i === 0) {
+            bodyRowsHtml += `<td rowspan="${totalDisplayRows}" style="text-align: left; padding-left: 10px; line-height: 1.5; vertical-align: middle;">${mergedMethodHtml}</td>`;
+          }
+        } else {
+          bodyRowsHtml += `<td style="text-align: left; padding-left: 8px; font-size: 9.5pt;">${escapeHtml(row ? row.method : '')}</td>`;
+        }
+
+        bodyRowsHtml += '</tr>';
+      }
+
+      // 차액 의결 사유 비고 표시 (지출결의서이고 차액이 있으며 인쇄 옵션이 켜진 경우)
+      const st = evaluateProjectStatus(project);
+      const res = project.resolution || {};
+      const showResolutionNote = !isIncome && project.incomeCategory !== 'INTEREST' && st.diff > 0 && res.printOnDoc !== false && (res.meetingName || res.reason);
+
+      let resolutionFooterHtml = '';
+      if (showResolutionNote) {
+        resolutionFooterHtml = `
+          <div style="margin-top: 8px; border: 1px solid #000000; padding: 6px 10px; font-size: 9pt; background-color: #f9fafb;">
+            <strong>[차액(${formatNumber(st.diff)}원) 발생 사유 및 의결 근거]</strong>
+            ${res.meetingDate ? `일자: ${escapeHtml(formatKoreanDate(res.meetingDate))} / ` : ''}
+            ${res.meetingName ? `의결기구: ${escapeHtml(res.meetingName)} / ` : ''}
+            사유: ${escapeHtml(res.reason)}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="hwp-sheet">
+          <div>
+            <!-- 상단 타이틀 및 결재란 테이블 -->
+            <table class="hwp-table">
+              <colgroup>
+                <col style="width: 11%;" />
+                <col style="width: 16%;" />
+                <col style="width: 9%;" />
+                <col style="width: 24%;" />
+                <col style="width: 6%;" />
+                <col style="width: 17%;" />
+                <col style="width: 17%;" />
+              </colgroup>
+              <tbody>
+                <tr>
+                  <td colspan="4" rowspan="2" style="text-align: center; padding: 14px 8px;">
+                    <div class="hwp-title">${titleText}</div>
+                    <div class="hwp-subtitle">(국민건강보험노동조합 대전충남본부 특별회계)</div>
+                  </td>
+                  <td rowspan="2" class="hwp-header-bg" style="line-height: 2.2;">결<br/>재</td>
+                  <td class="hwp-header-bg" style="height: 26px;">사무국장</td>
+                  <td class="hwp-header-bg" style="height: 26px;">본부장</td>
+                </tr>
+                <tr>
+                  <td style="height: 62px;"></td>
+                  <td style="height: 62px;"></td>
+                </tr>
+
+                <!-- 문서번호 / 발의일자 / 회계일자 -->
+                <tr>
+                  <td class="hwp-header-bg">문서번호</td>
+                  <td style="text-align: center;">${escapeHtml(doc.docNo)}</td>
+                  <td class="hwp-header-bg" style="line-height: 1.2;">발의<br/>일자</td>
+                  <td style="text-align: center;">${escapeHtml(formatKoreanDate(doc.draftDate))}</td>
+                  <td class="hwp-header-bg" style="line-height: 1.2;">회계<br/>일자</td>
+                  <td colspan="2" style="text-align: center;">${formattedAccDate}</td>
+                </tr>
+
+                <!-- 사업명 / 부서 -->
+                <tr>
+                  <td class="hwp-header-bg">사업명</td>
+                  <td colspan="3" style="padding-left: 8px;">${escapeHtml(doc.projectName)}</td>
+                  <td class="hwp-header-bg">부서</td>
+                  <td colspan="2" style="padding-left: 8px;">${escapeHtml(doc.dept)}</td>
+                </tr>
+
+                <!-- 금액 (한글 + 숫자) -->
+                <tr>
+                  <td class="hwp-header-bg">금 &nbsp; 액</td>
+                  <td colspan="6" style="padding: 6px 10px; font-weight: 700; font-size: 11pt;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; max-width: 82%;">
+                      <span>금 &nbsp; ${korAmt} &nbsp; 원정</span>
+                      <span>￦ &nbsp;&nbsp; ${formatNumber(totalAmt)}</span>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- 적요 -->
+                <tr>
+                  <td class="hwp-header-bg" style="height: 44px;">적 &nbsp; 요</td>
+                  <td colspan="6" style="padding-left: 8px;">${escapeHtml(doc.summary)}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- 내역 표 (상단 테두리 연결) -->
+            <table class="hwp-table hwp-rows-table" style="border-top: none;">
+              <colgroup>
+                <col style="width: 11%;" />
+                <col style="width: 16%;" />
+                <col style="width: 21%;" />
+                <col style="width: 24%;" />
+                <col style="width: 28%;" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th rowspan="2" class="hwp-header-bg">구분</th>
+                  <th class="hwp-header-bg" style="font-size: 9pt; padding: 2px;">상위계정과목</th>
+                  <th rowspan="2" class="hwp-header-bg">금액</th>
+                  <th rowspan="2" class="hwp-header-bg">${targetColHeader}</th>
+                  <th rowspan="2" class="hwp-header-bg">${methodColHeader}</th>
+                </tr>
+                <tr>
+                  <th class="hwp-header-bg" style="font-size: 9pt; padding: 2px;">계정과목</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${bodyRowsHtml}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="2" class="hwp-header-bg" style="font-weight: 700; letter-spacing: 6px; padding-left: 6px; height: 30px;">합 계</td>
+                  <td style="font-weight: 700; padding: 4px 10px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <span>￦</span>
+                      <span>${formatNumber(totalAmt)}</span>
+                    </div>
+                  </td>
+                  <td></td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+
+            ${resolutionFooterHtml}
+          </div>
+
+          <!-- 하단 기관명 표기 -->
+          <div style="text-align: center; padding-top: 10px; font-size: 12pt; font-weight: 500; letter-spacing: 0.5px;">
+            국민건강보험노동조합 대전충남본부
+          </div>
+        </div>
+      `;
+    }
+
+    // 우측 A4 미리보기 렌더링 및 화면 폭 맞춤 스케일링
+    function renderPreview() {
+      const proj = getCurrentProject();
+      const target = document.getElementById('screenPreviewTarget');
+      const label = document.getElementById('previewDocTypeLabel');
+
+      if (!proj) {
+        target.innerHTML = '';
+        return;
+      }
+
+      const isInc = appState.activeTab === 'INCOME';
+      label.textContent = isInc ? '수입결의서' : '지출결의서';
+      label.className = isInc
+        ? 'text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800'
+        : 'text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
+
+      target.innerHTML = generateHwpSheetHTML(proj, appState.activeTab);
+      adjustPreviewScale();
+    }
+
+    // 미리보기 창 크기에 따라 A4 용지 비율 자동 축소
+    function adjustPreviewScale() {
+      const scaler = document.getElementById('screenPreviewScaler');
+      if (!scaler || !scaler.parentElement) return;
+      const parentWidth = scaler.parentElement.clientWidth - 24;
+      const a4PixelWidth = 794; // 210mm at 96dpi
+      const scale = Math.min(1, Math.max(0.38, parentWidth / a4PixelWidth));
+      scaler.style.transform = `scale(${scale})`;
+      scaler.style.height = `${1123 * scale}px`;
+    }
+
+    // 현재 보고 있는 결의서 1장 인쇄
+    function printSingleCurrentDoc() {
+      const proj = getCurrentProject();
+      if (!proj) return;
+      const printContainer = document.getElementById('printOnlyContainer');
+      printContainer.innerHTML = generateHwpSheetHTML(proj, appState.activeTab);
+      window.print();
+    }
+
+    // 수입결의서 + 지출결의서 연속 2장 인쇄
+    function printBothDocs() {
+      const proj = getCurrentProject();
+      if (!proj) return;
+      const printContainer = document.getElementById('printOnlyContainer');
+      printContainer.innerHTML =
+        generateHwpSheetHTML(proj, 'INCOME') +
+        generateHwpSheetHTML(proj, 'EXPENSE');
+      window.print();
+    }
+
+    // JSON 백업 내보내기
+    function exportBackupJSON() {
+      const dataStr = JSON.stringify(appState.projects, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const today = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `건보노조_대전충남본부_특별회계_${today}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSON 백업 파일이 다운로드되었습니다.');
+    }
+
+    // JSON 백업 불러오기
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported) && imported.length > 0) {
+            appState.projects = imported;
+            appState.selectedId = imported[0].id;
+            saveState();
+            renderAll();
+            showToast(`총 ${imported.length}건의 특별회계 데이터를 복원했습니다.`);
+          } else {
+            showToast('올바른 형식의 백업 파일이 아닙니다.');
+          }
+        } catch (err) {
+          showToast('파일을 읽는 중 오류가 발생했습니다.');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    // 토스트 알림
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastMessage');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 3000);
+    }
+
+    // 커스텀 확인 모달 제어
+    function openConfirmModal(title, desc, onConfirm) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalDesc').textContent = desc;
+      confirmCallback = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirmModalOkBtn').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') {
+        confirmCallback();
+      }
+      closeConfirmModal();
+    });
+
+    // 전체 화면 일괄 갱신
+    function renderAll() {
+      updateDashboardStats();
+      renderProjectList();
+      renderEditor();
+      renderPreview();
+    }
+
+    // 초기화 및 창 리사이즈 대응
+    window.addEventListener('resize', adjustPreviewScale);
+    window.onload = function() {
+      loadState();
+      renderAll();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>대전충남본부 중앙·본부대의원 배정 계산기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#0b172a',
+              900: '#0f2342',
+              800: '#16335e',
+              700: '#1e447a',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* 인쇄: 배정표만 A4 세로 한 페이지 출력 (빈 2페이지 방지) */
+    @page {
+      size: A4 portrait;
+      margin: 7mm 6mm;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        color: #0f172a !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: hidden !important;
+      }
+      main {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #printTableSection {
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        width: 100% !important;
+        max-height: 278mm !important;
+        overflow: hidden !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+      #printTableSection > div:first-child {
+        padding: 8px 6px 10px !important;
+      }
+      #printTableSection > div:first-child h2 {
+        font-size: 12pt !important;
+        line-height: 1.3 !important;
+        text-align: center !important;
+        width: 100% !important;
+      }
+      #printTableSection > div {
+        overflow: visible !important;
+      }
+      #printTableSection table {
+        width: 100% !important;
+        min-width: 0 !important;
+        table-layout: fixed !important;
+        font-size: 8.5pt !important;
+        line-height: 1.25 !important;
+        border-collapse: collapse !important;
+      }
+      #printTableSection th {
+        padding: 6px 3px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-align: center !important;
+        vertical-align: middle !important;
+        font-size: 8.5pt !important;
+        border: 0.75px solid #cbd5e1 !important;
+      }
+      #printTableSection td {
+        padding: 5.5px 3px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        vertical-align: middle !important;
+        font-size: 8.5pt !important;
+        border: 0.75px solid #cbd5e1 !important;
+      }
+      #printTableSection td span,
+      #printTableSection tfoot th,
+      #printTableSection tfoot td {
+        font-size: 8.5pt !important;
+      }
+      #printTableSection input,
+      #printTableSection select {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        font-size: 8.5pt !important;
+        line-height: 1.25 !important;
+        text-align: inherit !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+      }
+      #printTableSection tfoot {
+        display: table-footer-group !important;
+      }
+      #printTableSection tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased selection:bg-blue-100 selection:text-navy-900">
+  <!-- 상단 헤더 -->
+  <header class="bg-navy-900 text-white border-b border-navy-800 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-200 border border-blue-400/30">
+            규약·규정집 2026.9.7 개정본 기준
+          </span>
+          <span class="text-xs text-slate-300">대전·충남본부 전용</span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-1">
+          대전충남본부 중앙·본부대의원 배정 계산기
+        </h1>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btnSampleData" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-navy-800 hover:bg-navy-700 text-slate-100 border border-slate-600/50 transition">
+          샘플 복원
+        </button>
+        <button id="btnExportCsv" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white transition">
+          CSV 저장
+        </button>
+        <button id="btnCopySummary" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-slate-100 hover:bg-white text-navy-900 transition">
+          요약 복사
+        </button>
+        <button id="btnPrint" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition">
+          인쇄(A4 세로)
+        </button>
+        <button id="btnExportDocx" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-amber-600 hover:bg-amber-500 text-white transition">
+          DOCX 저장
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 알림 메시지 -->
+  <div id="toastBox" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 hidden no-print" role="status" aria-live="polite">
+    <div id="toastInner" class="rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3">
+      <span id="toastText"></span>
+      <button id="btnCloseToast" type="button" class="text-xs opacity-70 hover:opacity-100">닫기</button>
+    </div>
+  </div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- 요약 KPI -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 no-print">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
+          <p class="text-xs font-medium text-slate-500">총 조합원</p>
+          <p id="kpiMembers" class="text-2xl font-bold text-navy-900 mt-1 tabular-nums">0</p>
+          <p id="kpiGenderSplit" class="text-xs text-slate-500 mt-1 tabular-nums">남 0 · 여 0</p>
+        </div>
+        <div class="rounded-xl bg-blue-50/70 border border-blue-200/80 p-3.5">
+          <p class="text-xs font-medium text-blue-900">중앙대의원 총원</p>
+          <p id="kpiCentralTotal" class="text-2xl font-bold text-blue-900 mt-1 tabular-nums">0</p>
+          <p id="kpiCentralSub" class="text-xs text-blue-700 mt-1 tabular-nums">일반 0 · 여 0</p>
+        </div>
+        <div class="rounded-xl bg-indigo-50/70 border border-indigo-200/80 p-3.5">
+          <p class="text-xs font-medium text-indigo-900">중앙 배분 합계</p>
+          <p id="kpiCentralDist" class="text-2xl font-bold text-indigo-900 mt-1 tabular-nums">0</p>
+          <p id="kpiCentralValid" class="text-xs text-indigo-700 mt-1">검증 대기</p>
+        </div>
+        <div class="rounded-xl bg-emerald-50/70 border border-emerald-200/80 p-3.5">
+          <p class="text-xs font-medium text-emerald-900">본부대의원 합계</p>
+          <p id="kpiHqTotal" class="text-2xl font-bold text-emerald-900 mt-1 tabular-nums">0</p>
+          <p id="kpiHqSub" class="text-xs text-emerald-700 mt-1 tabular-nums">일반 0 · 여 0</p>
+        </div>
+        <div class="rounded-xl bg-teal-50/70 border border-teal-200/80 p-3.5">
+          <p class="text-xs font-medium text-teal-900">여성비율 30% 충족</p>
+          <p id="kpiMet30" class="text-2xl font-bold text-teal-900 mt-1 tabular-nums">0/0</p>
+          <p class="text-xs text-teal-700 mt-1">지부별 기준</p>
+        </div>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200/80 p-3.5">
+          <p class="text-xs font-medium text-amber-900">본부 기본 기준</p>
+          <p id="kpiHqDivisor" class="text-2xl font-bold text-amber-900 mt-1 tabular-nums">20:1</p>
+          <p class="text-xs text-amber-700 mt-1">10~30명 탄력</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 설정 패널 -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-5 no-print">
+      <!-- 중앙대의원 배정 인원 구분 입력 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-navy-900">1. 중앙대의원 배정 인원</h2>
+          <span class="text-xs font-medium px-2 py-0.5 rounded bg-blue-100 text-blue-800">일반/여성할당</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5 text-sm">
+          <div>
+            <label for="centralTotalInput" class="block text-xs font-semibold text-slate-600 mb-1">총 배정</label>
+            <input id="centralTotalInput" type="number" min="0" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-right font-semibold tabular-nums" />
+          </div>
+          <div>
+            <label for="centralGeneralInput" class="block text-xs font-semibold text-slate-600 mb-1">일반(남·여)</label>
+            <input id="centralGeneralInput" type="number" min="0" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-right font-semibold tabular-nums" />
+          </div>
+          <div>
+            <label for="centralFemaleInput" class="block text-xs font-semibold text-slate-600 mb-1">여성할당</label>
+            <input id="centralFemaleInput" type="number" min="0" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-right font-semibold tabular-nums" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span id="centralValidationMsg" class="font-medium text-slate-600"></span>
+          <button id="btnAutoCentralBy40" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">
+            40:1 자동산출
+          </button>
+        </div>
+        <div class="pt-2 border-t border-slate-100 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-700">선택 지부 중앙배정 여부</span>
+            <div class="flex items-center gap-1.5">
+              <button id="btnOptionalAllOn" type="button" class="px-2 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-800 font-medium">전체포함</button>
+              <button id="btnOptionalAllOff" type="button" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">전체제외</button>
+            </div>
+          </div>
+          <div id="optionalCentralToggles" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- 본부대의원 기준(10~30명당 1명) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-navy-900">2. 본부대의원 기준</h2>
+          <span class="text-xs font-medium px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">제10조 10~30:1</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 text-sm">
+          <div>
+            <label for="hqDivisorInput" class="block text-xs font-semibold text-slate-600 mb-1">기본 기준(10~30)</label>
+            <input id="hqDivisorInput" type="number" min="10" max="30" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-right font-semibold tabular-nums" />
+          </div>
+          <div>
+            <label for="hqRoundModeSelect" class="block text-xs font-semibold text-slate-600 mb-1">단수 처리</label>
+            <select id="hqRoundModeSelect" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm">
+              <option value="round">반올림</option>
+              <option value="ceil">올림</option>
+              <option value="floor">내림</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <span>지부별 개별 기준 지정 가능</span>
+          <button id="btnClearBranchDivisors" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">
+            개별기준 초기화
+          </button>
+        </div>
+      </div>
+
+      <!-- 지부 추가 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-navy-900">3. 지부 추가</h2>
+          <span class="text-xs text-slate-500">가나다순 정렬</span>
+        </div>
+        <form id="addBranchForm" class="space-y-2.5 text-sm">
+          <div class="grid grid-cols-3 gap-2">
+            <input id="newBranchName" type="text" required placeholder="지부명" class="col-span-3 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <input id="newBranchMembers" type="number" min="0" value="120" required placeholder="총원" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" />
+            <input id="newBranchMale" type="number" min="0" value="50" required placeholder="남성" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" />
+            <input id="newBranchFemale" type="number" min="0" value="70" required placeholder="여성" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-right tabular-nums" />
+          </div>
+          <button type="submit" class="w-full py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-semibold text-sm transition">
+            + 지부 추가
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 지부별 배정표 (인쇄 대상) -->
+    <section id="printTableSection" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-navy-900">대전·충남본부 지부별 중앙·본부대의원 배정표</h2>
+          <p class="text-xs text-slate-500 no-print">중앙대의원·본부대의원 각각 일반(남·여)과 여성할당을 구분해 표시합니다.</p>
+        </div>
+        <span id="branchCountBadge" class="text-xs font-semibold text-slate-600 tabular-nums">0개 지부</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs sm:text-sm text-left border-collapse min-w-[980px]">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+              <th rowspan="2" class="py-2.5 px-3 font-semibold whitespace-nowrap border-r border-slate-200">지부명</th>
+              <th rowspan="2" class="py-2.5 px-2 font-semibold text-right whitespace-nowrap">총조합원</th>
+              <th rowspan="2" class="py-2.5 px-2 font-semibold text-right whitespace-nowrap">남성</th>
+              <th rowspan="2" class="py-2.5 px-2 font-semibold text-right whitespace-nowrap">여성</th>
+              <th rowspan="2" class="py-2.5 px-2 font-semibold text-right whitespace-nowrap">여비율</th>
+              <th rowspan="2" class="py-2.5 px-2 font-semibold text-center whitespace-nowrap border-r border-slate-200">본부기준</th>
+              <th colspan="2" class="py-1.5 px-2 font-semibold text-center bg-blue-50 text-blue-950 border-b border-r border-blue-200">중앙대의원</th>
+              <th colspan="2" class="py-1.5 px-2 font-semibold text-center bg-emerald-50 text-emerald-950 border-b border-r border-emerald-200">본부대의원</th>
+              <th rowspan="2" class="py-2.5 px-2 font-semibold text-center whitespace-nowrap">30%충족</th>
+              <th rowspan="2" class="py-2.5 px-2 font-semibold text-center whitespace-nowrap no-print">관리</th>
+            </tr>
+            <tr class="bg-slate-50 text-slate-600 text-xs border-b border-slate-200">
+              <th class="py-1.5 px-2 font-semibold text-right bg-blue-50/70 text-blue-900 whitespace-nowrap">일반</th>
+              <th class="py-1.5 px-2 font-semibold text-right bg-blue-50/70 text-blue-900 border-r border-blue-200 whitespace-nowrap">여성할당</th>
+              <th class="py-1.5 px-2 font-semibold text-right bg-emerald-50/70 text-emerald-900 whitespace-nowrap">일반</th>
+              <th class="py-1.5 px-2 font-semibold text-right bg-emerald-50/70 text-emerald-900 border-r border-emerald-200 whitespace-nowrap">여성할당</th>
+            </tr>
+          </thead>
+          <tbody id="branchTableBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          <tfoot id="branchTableFoot" class="bg-navy-900 text-white font-semibold tabular-nums"></tfoot>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'nhiu_djcn_delegate_calc_v4';
+
+    function normalizeBranchName(name) {
+      return String(name || '')
+        .trim()
+        .replace(/출장소/g, '지부')
+        .replace(/지사/g, '지부');
+    }
+
+    const OPTIONAL_CENTRAL_BRANCHES = new Set([
+      '계룡지부',
+      '금산지부',
+      '서천지부',
+      '청양지부',
+      '태안지부'
+    ]);
+
+    const DEFAULT_BRANCHES = [
+      { id: 'b-01', name: '대전서부지부', members: 148, male: 62, female: 86, hqDivisorOverride: null, centralEligible: true },
+      { id: 'b-02', name: '대전동부지부', members: 132, male: 54, female: 78, hqDivisorOverride: null, centralEligible: true },
+      { id: 'b-03', name: '대전중부지부', members: 121, male: 50, female: 71, hqDivisorOverride: null, centralEligible: true },
+      { id: 'b-04', name: '대전유성지부', members: 136, male: 57, female: 79, hqDivisorOverride: null, centralEligible: true },
+      { id: 'b-05', name: '대전지역본부지부', members: 84, male: 35, female: 49, hqDivisorOverride: null, centralEligible: true },
+      { id: 'b-06', name: '천안지부', members: 164, male: 66, female: 98, hqDivisorOverride: null, centralEligible: true },
+      { id: 'b-07', name: '아산지부', members: 118, male: 47, female: 71, hqDivisorOverride: null, centralEligible: true },
+      { id: 'b-08', name: '공주지부', members: 76, male: 32, female: 44, hqDivisorOverride: null, centralEligible: true },
+      { id: 'b-09', name: '보령지부', members: 68, male: 29, female: 39, hqDivisorOverride: null, centralEligible: true },
+      { id: 'b-10', name: '서산지부', members: 92, male: 38, female: 54, hqDivisorOverride: null, centralEligible: true },
+      { id: 'b-11', name: '논산지부', members: 81, male: 34, female: 47, hqDivisorOverride: null, centralEligible: true },
+      { id: 'b-12', name: '계룡지부', members: 42, male: 17, female: 25, hqDivisorOverride: null, centralEligible: false },
+      { id: 'b-13', name: '당진지부', members: 88, male: 36, female: 52, hqDivisorOverride: null, centralEligible: true },
+      { id: 'b-14', name: '금산지부', members: 46, male: 19, female: 27, hqDivisorOverride: null, centralEligible: false },
+      { id: 'b-15', name: '부여지부', members: 54, male: 22, female: 32, hqDivisorOverride: null, centralEligible: true },
+      { id: 'b-16', name: '서천지부', members: 49, male: 20, female: 29, hqDivisorOverride: null, centralEligible: false },
+      { id: 'b-17', name: '청양지부', members: 38, male: 16, female: 22, hqDivisorOverride: null, centralEligible: false },
+      { id: 'b-18', name: '홍성지부', members: 72, male: 30, female: 42, hqDivisorOverride: null, centralEligible: true },
+      { id: 'b-19', name: '예산지부', members: 61, male: 25, female: 36, hqDivisorOverride: null, centralEligible: true },
+      { id: 'b-20', name: '태안지부', members: 45, male: 18, female: 27, hqDivisorOverride: null, centralEligible: false },
+      { id: 'b-21', name: '세종지부', members: 112, male: 44, female: 68, hqDivisorOverride: null, centralEligible: true }
+    ];
+
+    let state = {
+      branches: JSON.parse(JSON.stringify(DEFAULT_BRANCHES)),
+      centralTotalTarget: 45,
+      centralGeneralTarget: 31,
+      centralFemaleTarget: 14,
+      hqDivisor: 20,
+      hqRoundMode: 'round'
+    };
+
+    function sortBranchesByName(list) {
+      return [...list].sort((a, b) =>
+        normalizeBranchName(a.name).localeCompare(normalizeBranchName(b.name), 'ko')
+      );
+    }
+
+    function normalizeBranches(list) {
+      const cleaned = (Array.isArray(list) ? list : [])
+        .filter(b => b && normalizeBranchName(b.name) !== '대전대덕지부')
+        .map((b, idx) => {
+          const female = Math.max(0, Number(b.female) || 0);
+          const male = Math.max(0, Number(b.male) || 0);
+          const members = male + female;
+          const override = b.hqDivisorOverride === null || b.hqDivisorOverride === undefined || b.hqDivisorOverride === ''
+            ? null
+            : Math.min(30, Math.max(10, Number(b.hqDivisorOverride) || 20));
+          const normalizedName = normalizeBranchName(b.name || '지부');
+          const defaultEligible = !OPTIONAL_CENTRAL_BRANCHES.has(normalizedName);
+          const centralEligible = typeof b.centralEligible === 'boolean' ? b.centralEligible : defaultEligible;
+          return {
+            id: b.id || `b-${idx + 1}`,
+            name: normalizedName,
+            members,
+            male,
+            female,
+            hqDivisorOverride: override,
+            centralEligible
+          };
+        });
+
+      const hasHqBranch = cleaned.some(b => normalizeBranchName(b.name) === '대전지역본부지부');
+      if (!hasHqBranch) {
+        cleaned.push({ id: 'b-hq', name: '대전지역본부지부', members: 84, male: 35, female: 49, hqDivisorOverride: null });
+      }
+      return sortBranchesByName(cleaned);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('저장 실패:', err);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          state.branches = normalizeBranches(DEFAULT_BRANCHES);
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        state = {
+          ...state,
+          ...parsed,
+          hqDivisor: Math.min(30, Math.max(10, Number(parsed.hqDivisor) || 20)),
+          centralTotalTarget: Math.max(0, Number(parsed.centralTotalTarget) || 0),
+          centralGeneralTarget: Math.max(0, Number(parsed.centralGeneralTarget) || 0),
+          centralFemaleTarget: Math.max(0, Number(parsed.centralFemaleTarget) || 0),
+          branches: normalizeBranches(parsed.branches || DEFAULT_BRANCHES)
+        };
+      } catch (err) {
+        console.warn('복원 실패:', err);
+        state.branches = normalizeBranches(DEFAULT_BRANCHES);
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastBox');
+      const inner = document.getElementById('toastInner');
+      const text = document.getElementById('toastText');
+      if (!box || !inner || !text) return;
+      inner.className = 'rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3 ' + (
+        type === 'error'
+          ? 'bg-red-50 text-red-900 border-red-200'
+          : type === 'success'
+            ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
+            : 'bg-blue-50 text-blue-900 border-blue-200'
+      );
+      text.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function hareNiemeyer(weights, totalSeats, minEach = 0) {
+      const n = weights.length;
+      if (n === 0 || totalSeats <= 0) return new Array(n).fill(0);
+      const base = new Array(n).fill(minEach);
+      let remaining = totalSeats - minEach * n;
+      if (remaining <= 0) {
+        return weights.map((w, i) => i === 0 ? totalSeats : 0);
+      }
+      const sumW = weights.reduce((a, b) => a + b, 0);
+      if (sumW <= 0) {
+        for (let i = 0; i < remaining; i++) base[i % n] += 1;
+        return base;
+      }
+      const quotas = weights.map((w, idx) => {
+        const exact = (w * remaining) / sumW;
+        const floor = Math.floor(exact);
+        return { idx, floor, rem: exact - floor };
+      });
+      let used = 0;
+      quotas.forEach(q => {
+        base[q.idx] += q.floor;
+        used += q.floor;
+      });
+      let left = remaining - used;
+      quotas.sort((a, b) => b.rem - a.rem || weights[b.idx] - weights[a.idx]);
+      for (let i = 0; i < left; i++) {
+        base[quotas[i % n].idx] += 1;
+      }
+      return base;
+    }
+
+    function roundByMode(val, mode) {
+      if (mode === 'ceil') return Math.ceil(val);
+      if (mode === 'floor') return Math.floor(val);
+      return Math.round(val);
+    }
+
+    function computeModel() {
+      const branches = normalizeBranches(state.branches);
+      const n = branches.length;
+
+      const eligibleFlags = branches.map(b => Boolean(b.centralEligible));
+      const eligibleWeightsMembers = branches.map(b => (b.centralEligible ? b.members : 0));
+      const eligibleWeightsFemale = branches.map(b => (b.centralEligible ? b.female : 0));
+      const eligibleCount = eligibleFlags.filter(Boolean).length;
+
+      // 대상 지부당 중앙대의원 1명 기본 배정 (총 배정 목표가 대상 지부 수 이상일 때)
+      const baseCentralPerEligible = (state.centralTotalTarget >= eligibleCount && eligibleCount > 0) ? 1 : 0;
+      const baseTotal = baseCentralPerEligible * eligibleCount;
+      const remainingCentralTotal = Math.max(0, state.centralTotalTarget - baseTotal);
+
+      // 기본 1명은 일반(남·여) 석으로 우선 배정하고, 잔여 중앙대의원 석을 일반/여성할당 비율로 배분
+      const baseCentralGen = eligibleFlags.map(f => (f ? baseCentralPerEligible : 0));
+      const baseCentralFem = new Array(n).fill(0);
+
+      let extraGeneralTarget = 0;
+      let extraFemaleTarget = 0;
+      if (state.centralTotalTarget >= baseTotal) {
+        const targetSum = state.centralGeneralTarget + state.centralFemaleTarget;
+        if (targetSum > 0) {
+          const femRatio = state.centralFemaleTarget / targetSum;
+          extraFemaleTarget = Math.min(remainingCentralTotal, Math.round(remainingCentralTotal * femRatio));
+          extraGeneralTarget = Math.max(0, remainingCentralTotal - extraFemaleTarget);
+        } else {
+          extraGeneralTarget = remainingCentralTotal;
+        }
+      } else {
+        extraGeneralTarget = state.centralGeneralTarget;
+        extraFemaleTarget = state.centralFemaleTarget;
+      }
+
+      const extraGenAlloc = hareNiemeyer(eligibleWeightsMembers, extraGeneralTarget, 0);
+      const extraFemAlloc = hareNiemeyer(eligibleWeightsFemale, extraFemaleTarget, 0);
+
+      let hqTotal = 0;
+      const rows = branches.map((b, idx) => {
+        const effectiveHqDivisor = b.hqDivisorOverride || state.hqDivisor;
+        const hqSeats = Math.max(1, roundByMode(b.members / effectiveHqDivisor, state.hqRoundMode));
+        const hqFem = Math.min(hqSeats, Math.max(0, Math.round(hqSeats * 0.3)));
+        const hqGen = Math.max(0, hqSeats - hqFem);
+        hqTotal += hqSeats;
+
+        const centralGen = b.centralEligible ? (baseCentralGen[idx] + (extraGenAlloc[idx] || 0)) : 0;
+        const centralFem = b.centralEligible ? (baseCentralFem[idx] + (extraFemAlloc[idx] || 0)) : 0;
+        const totalSeats = centralGen + centralFem + hqGen + hqFem;
+        const femaleSeats = centralFem + hqFem;
+        const met30 = totalSeats === 0 ? true : (femaleSeats / totalSeats) >= 0.3;
+
+        return {
+          ...b,
+          effectiveHqDivisor,
+          centralGen,
+          centralFem,
+          hqGen,
+          hqFem,
+          met30
+        };
+      });
+
+      const sumMembers = rows.reduce((s, r) => s + r.members, 0);
+      const sumMale = rows.reduce((s, r) => s + r.male, 0);
+      const sumFemale = rows.reduce((s, r) => s + r.female, 0);
+      const sumCentralGen = rows.reduce((s, r) => s + r.centralGen, 0);
+      const sumCentralFem = rows.reduce((s, r) => s + r.centralFem, 0);
+      const sumHqGen = rows.reduce((s, r) => s + r.hqGen, 0);
+      const sumHqFem = rows.reduce((s, r) => s + r.hqFem, 0);
+      const met30Count = rows.filter(r => r.met30).length;
+
+      return {
+        rows,
+        n,
+        sumMembers,
+        sumMale,
+        sumFemale,
+        sumCentralGen,
+        sumCentralFem,
+        sumHqGen,
+        sumHqFem,
+        hqTotal,
+        met30Count
+      };
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render() {
+      const m = computeModel();
+      const targetSum = state.centralGeneralTarget + state.centralFemaleTarget;
+      const isValidCentral = targetSum === state.centralTotalTarget;
+
+      document.getElementById('kpiMembers').textContent = m.sumMembers.toLocaleString();
+      document.getElementById('kpiGenderSplit').textContent = `남 ${m.sumMale.toLocaleString()} · 여 ${m.sumFemale.toLocaleString()}`;
+      document.getElementById('kpiCentralTotal').textContent = state.centralTotalTarget.toLocaleString();
+      document.getElementById('kpiCentralSub').textContent = `일반 ${state.centralGeneralTarget} · 여 ${state.centralFemaleTarget}`;
+      document.getElementById('kpiCentralDist').textContent = (m.sumCentralGen + m.sumCentralFem).toLocaleString();
+      document.getElementById('kpiCentralValid').textContent = isValidCentral ? '합계 일치' : `차이 ${targetSum - state.centralTotalTarget}`;
+      document.getElementById('kpiHqTotal').textContent = m.hqTotal.toLocaleString();
+      document.getElementById('kpiHqSub').textContent = `일반 ${m.sumHqGen} · 여 ${m.sumHqFem}`;
+      document.getElementById('kpiMet30').textContent = `${m.met30Count}/${m.n}`;
+      document.getElementById('kpiHqDivisor').textContent = `${state.hqDivisor}:1`;
+      document.getElementById('branchCountBadge').textContent = `${m.n}개 지부 (가나다순)`;
+
+      document.getElementById('centralTotalInput').value = state.centralTotalTarget;
+      document.getElementById('centralGeneralInput').value = state.centralGeneralTarget;
+      document.getElementById('centralFemaleInput').value = state.centralFemaleTarget;
+      document.getElementById('hqDivisorInput').value = state.hqDivisor;
+      document.getElementById('hqRoundModeSelect').value = state.hqRoundMode;
+
+      const msgEl = document.getElementById('centralValidationMsg');
+      const eligibleCount = m.rows.filter(r => r.centralEligible).length;
+      if (isValidCentral) {
+        msgEl.textContent = `대상 ${eligibleCount}개 지부 · 1명 기본배정 후 규모비례`;
+        msgEl.className = 'font-medium text-emerald-700';
+      } else {
+        msgEl.textContent = `불일치: 일반+여성(${targetSum}) ≠ 총(${state.centralTotalTarget})`;
+        msgEl.className = 'font-medium text-rose-600';
+      }
+
+      const toggleContainer = document.getElementById('optionalCentralToggles');
+      if (toggleContainer) {
+        const optRows = m.rows.filter(r => OPTIONAL_CENTRAL_BRANCHES.has(r.name));
+        toggleContainer.innerHTML = optRows.map(r => {
+          const active = Boolean(r.centralEligible);
+          return `
+            <button type="button" data-opt-id="${r.id}"
+              class="px-2 py-1 rounded-lg text-xs font-medium border transition ${
+                active
+                  ? 'bg-blue-600 text-white border-blue-600'
+                  : 'bg-slate-50 text-slate-600 border-slate-300 hover:bg-slate-100'
+              }">
+              ${escapeHtml(r.name.replace('지부', ''))} ${active ? '포함' : '제외'}
+            </button>
+          `;
+        }).join('');
+      }
+
+      const divisorOptions = Array.from({ length: 21 }, (_, i) => i + 10)
+        .map(d => `<option value="${d}">${d}:1</option>`)
+        .join('');
+
+      const tbody = document.getElementById('branchTableBody');
+      tbody.innerHTML = m.rows.map(r => {
+        const ratio = r.members > 0 ? ((r.female / r.members) * 100).toFixed(1) : '0.0';
+        const overrideVal = r.hqDivisorOverride === null ? '' : String(r.hqDivisorOverride);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3 font-semibold text-navy-900 border-r border-slate-100">
+              <div class="flex items-center justify-between gap-1.5">
+                <span>${escapeHtml(r.name)}</span>
+                ${OPTIONAL_CENTRAL_BRANCHES.has(r.name) ? `
+                  <button type="button" data-opt-id="${r.id}" class="no-print px-1.5 py-0.5 rounded text-[11px] font-medium border ${
+                    r.centralEligible
+                      ? 'bg-blue-50 text-blue-800 border-blue-200'
+                      : 'bg-slate-100 text-slate-500 border-slate-200'
+                  }">${r.centralEligible ? '중앙O' : '중앙X'}</button>
+                ` : ''}
+              </div>
+            </td>
+            <td class="py-2 px-2 text-right font-semibold text-navy-900">
+              <input type="number" min="0" data-id="${r.id}" data-field="members" value="${r.members}" readonly title="남성 + 여성 자동 합산" class="w-16 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-right text-slate-700 cursor-default" />
+            </td>
+            <td class="py-2 px-2 text-right">
+              <input type="number" min="0" data-id="${r.id}" data-field="male" value="${r.male}" class="w-16 rounded border border-slate-200 px-1.5 py-0.5 text-right" />
+            </td>
+            <td class="py-2 px-2 text-right">
+              <input type="number" min="0" data-id="${r.id}" data-field="female" value="${r.female}" class="w-16 rounded border border-slate-200 px-1.5 py-0.5 text-right" />
+            </td>
+            <td class="py-2 px-2 text-right text-slate-600">${ratio}%</td>
+            <td class="py-2 px-2 text-center border-r border-slate-100">
+              <select data-id="${r.id}" data-field="hqDivisorOverride" class="rounded border border-slate-200 px-1.5 py-0.5 text-xs">
+                <option value="" ${overrideVal === '' ? 'selected' : ''}>기본(${state.hqDivisor}:1)</option>
+                ${divisorOptions.replace(`value="${overrideVal}"`, `value="${overrideVal}" selected`)}
+              </select>
+            </td>
+            <td class="py-2 px-2 text-right font-semibold bg-blue-50/40 text-blue-950">${r.centralGen}</td>
+            <td class="py-2 px-2 text-right font-semibold bg-blue-50/40 text-blue-950 border-r border-blue-100">${r.centralFem}</td>
+            <td class="py-2 px-2 text-right font-semibold bg-emerald-50/40 text-emerald-950">${r.hqGen}</td>
+            <td class="py-2 px-2 text-right font-semibold bg-emerald-50/40 text-emerald-950 border-r border-emerald-100">${r.hqFem}</td>
+            <td class="py-2 px-2 text-center">
+              <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${r.met30 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                ${r.met30 ? '충족' : '미달'}
+              </span>
+            </td>
+            <td class="py-2 px-2 text-center no-print">
+              <button type="button" data-delete-id="${r.id}" class="text-xs text-rose-600 hover:underline">삭제</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const totalRatio = m.sumMembers > 0 ? ((m.sumFemale / m.sumMembers) * 100).toFixed(1) : '0.0';
+      document.getElementById('branchTableFoot').innerHTML = `
+        <tr>
+          <td class="py-2.5 px-3">합계 (${m.n}개 지부)</td>
+          <td class="py-2.5 px-2 text-right">${m.sumMembers.toLocaleString()}</td>
+          <td class="py-2.5 px-2 text-right">${m.sumMale.toLocaleString()}</td>
+          <td class="py-2.5 px-2 text-right">${m.sumFemale.toLocaleString()}</td>
+          <td class="py-2.5 px-2 text-right">${totalRatio}%</td>
+          <td class="py-2.5 px-2 text-center">기본 ${state.hqDivisor}:1</td>
+          <td class="py-2.5 px-2 text-right text-blue-200">${m.sumCentralGen}</td>
+          <td class="py-2.5 px-2 text-right text-blue-200">${m.sumCentralFem}</td>
+          <td class="py-2.5 px-2 text-right text-emerald-200">${m.sumHqGen}</td>
+          <td class="py-2.5 px-2 text-right text-emerald-200">${m.sumHqFem}</td>
+          <td class="py-2.5 px-2 text-center">${m.met30Count}/${m.n}</td>
+          <td class="py-2.5 px-2 text-center no-print">-</td>
+        </tr>
+      `;
+    }
+
+    async function exportDocx() {
+      if (typeof window.docx === 'undefined') {
+        showToast('DOCX 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.', 'error');
+        return;
+      }
+
+      const {
+        Document,
+        Packer,
+        Paragraph,
+        TextRun,
+        Table,
+        TableRow,
+        TableCell,
+        WidthType,
+        TableLayoutType,
+        AlignmentType,
+        BorderStyle,
+        ShadingType,
+        PageOrientation,
+        VerticalAlign
+      } = window.docx;
+
+      const m = computeModel();
+      const mmToTwip = (mm) => Math.round(mm * 56.6929133858);
+
+      // A4 세로 (210mm x 297mm), 여백 위 25mm(2.5cm), 좌우 및 아래 20mm(2.0cm) -> 본문 폭 170mm
+      const contentWidthTwip = mmToTwip(170);
+      // 11개 열 비율: 지부명(잘림 방지용 여유 폭) + 총조합원 + 남성 + 여성 + 여비율 + 본부기준 + 중앙(일반, 여성할당) + 본부(일반, 여성할당) + 30%충족
+      const colRatios = [0.185, 0.082, 0.065, 0.065, 0.072, 0.105, 0.070, 0.095, 0.070, 0.095, 0.096];
+      const colWidthsTwip = colRatios.map((r) => Math.round(contentWidthTwip * r));
+      const widthSum = colWidthsTwip.reduce((a, b) => a + b, 0);
+      colWidthsTwip[colWidthsTwip.length - 1] += (contentWidthTwip - widthSum);
+
+      const borderLine = { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1' }; // 0.5pt 슬레이트 실선
+      const cellBorders = {
+        top: borderLine,
+        bottom: borderLine,
+        left: borderLine,
+        right: borderLine
+      };
+      const tableBorders = {
+        top: borderLine,
+        bottom: borderLine,
+        left: borderLine,
+        right: borderLine,
+        insideHorizontal: borderLine,
+        insideVertical: borderLine
+      };
+      const noBorders = {
+        top: { style: BorderStyle.NONE, size: 0, color: 'auto' },
+        bottom: { style: BorderStyle.NONE, size: 0, color: 'auto' },
+        left: { style: BorderStyle.NONE, size: 0, color: 'auto' },
+        right: { style: BorderStyle.NONE, size: 0, color: 'auto' },
+        insideHorizontal: { style: BorderStyle.NONE, size: 0, color: 'auto' },
+        insideVertical: { style: BorderStyle.NONE, size: 0, color: 'auto' }
+      };
+      const cellNoBorders = {
+        top: { style: BorderStyle.NONE, size: 0, color: 'auto' },
+        bottom: { style: BorderStyle.NONE, size: 0, color: 'auto' },
+        left: { style: BorderStyle.NONE, size: 0, color: 'auto' },
+        right: { style: BorderStyle.NONE, size: 0, color: 'auto' }
+      };
+
+      function makeCell(text, widthTwip, opts = {}) {
+        const {
+          bold = false,
+          fill = null,
+          align = AlignmentType.CENTER,
+          font = 'Noto Sans KR',
+          size = 16, // 8pt (좌우 2.0cm 여백 내 11열 한 페이지 맞춤)
+          color = '0F172A',
+          rowSpan = undefined,
+          columnSpan = undefined,
+          margins = { top: 55, bottom: 55, left: 45, right: 45 }
+        } = opts;
+
+        return new TableCell({
+          width: { size: widthTwip, type: WidthType.DXA },
+          rowSpan,
+          columnSpan,
+          verticalAlign: VerticalAlign.CENTER,
+          borders: cellBorders,
+          shading: fill ? { type: ShadingType.CLEAR, color: 'auto', fill } : undefined,
+          margins,
+          children: [
+            new Paragraph({
+              alignment: align,
+              spacing: { before: 0, after: 0 },
+              children: [new TextRun({ text: String(text), font, size, bold, color })]
+            })
+          ]
+        });
+      }
+
+      // 상단 배정 기준 요약 콜아웃 박스 (테두리 없는 연회색 배경 표)
+      const roundLabel = state.hqRoundMode === 'ceil' ? '올림' : state.hqRoundMode === 'floor' ? '내림' : '반올림';
+      const calloutTable = new Table({
+        width: { size: contentWidthTwip, type: WidthType.DXA },
+        layout: TableLayoutType.FIXED,
+        columnWidths: [contentWidthTwip],
+        borders: noBorders,
+        rows: [
+          new TableRow({
+            cantSplit: true,
+            children: [
+              new TableCell({
+                width: { size: contentWidthTwip, type: WidthType.DXA },
+                borders: cellNoBorders,
+                shading: { type: ShadingType.CLEAR, color: 'auto', fill: 'F2F2F2' },
+                margins: { top: 90, bottom: 90, left: 140, right: 140 },
+                children: [
+                  new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    spacing: { before: 0, after: 0 },
+                    children: [
+                      new TextRun({
+                        text: '배정 기준 요약: ',
+                        font: 'Noto Sans KR',
+                        size: 18, // 9pt
+                        bold: true,
+                        color: '000000'
+                      }),
+                      new TextRun({
+                        text: `중앙대의원 총 ${state.centralTotalTarget}명(대상 ${m.rows.filter(r => r.centralEligible).length}개 지부 1명 기본배정 후 규모비례, 일반 ${state.centralGeneralTarget}명·여성할당 ${state.centralFemaleTarget}명) / 본부대의원 합계 ${m.hqTotal}명(기본 ${state.hqDivisor}:1, ${roundLabel}) / 여성 30% 충족 ${m.met30Count}/${m.n}개 지부`,
+                        font: 'Noto Serif KR',
+                        size: 18,
+                        color: '111111'
+                      })
+                    ]
+                  })
+                ]
+              })
+            ]
+          })
+        ]
+      });
+
+      // 표 상단 소제목 바 (좌: 소제목 / 우: N개 지부 (가나다순))
+      const subTitleTable = new Table({
+        width: { size: contentWidthTwip, type: WidthType.DXA },
+        layout: TableLayoutType.FIXED,
+        columnWidths: [Math.round(contentWidthTwip * 0.72), contentWidthTwip - Math.round(contentWidthTwip * 0.72)],
+        borders: noBorders,
+        rows: [
+          new TableRow({
+            cantSplit: true,
+            children: [
+              new TableCell({
+                width: { size: Math.round(contentWidthTwip * 0.72), type: WidthType.DXA },
+                borders: cellNoBorders,
+                verticalAlign: VerticalAlign.BOTTOM,
+                margins: { top: 100, bottom: 60, left: 0, right: 0 },
+                children: [
+                  new Paragraph({
+                    alignment: AlignmentType.LEFT,
+                    spacing: { before: 0, after: 0 },
+                    children: [
+                      new TextRun({
+                        text: '지부별 중앙·본부대의원 배정 현황',
+                        font: 'Noto Sans KR',
+                        size: 20, // 10pt
+                        bold: true,
+                        color: '0F2342'
+                      })
+                    ]
+                  })
+                ]
+              }),
+              new TableCell({
+                width: { size: contentWidthTwip - Math.round(contentWidthTwip * 0.72), type: WidthType.DXA },
+                borders: cellNoBorders,
+                verticalAlign: VerticalAlign.BOTTOM,
+                margins: { top: 100, bottom: 60, left: 0, right: 0 },
+                children: [
+                  new Paragraph({
+                    alignment: AlignmentType.RIGHT,
+                    spacing: { before: 0, after: 0 },
+                    children: [
+                      new TextRun({
+                        text: `${m.n}개 지부 (가나다순)`,
+                        font: 'Noto Sans KR',
+                        size: 16, // 8pt
+                        bold: true,
+                        color: '475569'
+                      })
+                    ]
+                  })
+                ]
+              })
+            ]
+          })
+        ]
+      });
+
+      // 2단 병합 헤더 행 (인쇄 표와 동일한 구조)
+      const headerRow1 = new TableRow({
+        tableHeader: true,
+        cantSplit: true,
+        children: [
+          makeCell('지부명', colWidthsTwip[0], { bold: true, color: '334155', rowSpan: 2 }),
+          makeCell('총조합원', colWidthsTwip[1], { bold: true, color: '334155', rowSpan: 2 }),
+          makeCell('남성', colWidthsTwip[2], { bold: true, color: '334155', rowSpan: 2 }),
+          makeCell('여성', colWidthsTwip[3], { bold: true, color: '334155', rowSpan: 2 }),
+          makeCell('여비율', colWidthsTwip[4], { bold: true, color: '334155', rowSpan: 2 }),
+          makeCell('본부기준', colWidthsTwip[5], { bold: true, color: '334155', rowSpan: 2 }),
+          makeCell('중앙대의원', colWidthsTwip[6] + colWidthsTwip[7], { bold: true, color: '172554', columnSpan: 2 }),
+          makeCell('본부대의원', colWidthsTwip[8] + colWidthsTwip[9], { bold: true, color: '064E3B', columnSpan: 2 }),
+          makeCell('30%충족', colWidthsTwip[10], { bold: true, color: '334155', rowSpan: 2 })
+        ]
+      });
+
+      const headerRow2 = new TableRow({
+        tableHeader: true,
+        cantSplit: true,
+        children: [
+          makeCell('일반', colWidthsTwip[6], { bold: true, color: '1E3A8A' }),
+          makeCell('여성할당', colWidthsTwip[7], { bold: true, color: '1E3A8A' }),
+          makeCell('일반', colWidthsTwip[8], { bold: true, color: '065F46' }),
+          makeCell('여성할당', colWidthsTwip[9], { bold: true, color: '065F46' })
+        ]
+      });
+
+      // 본문 행 (지부명/수치 색상 및 정렬 인쇄본과 동일)
+      const bodyRows = m.rows.map((r) => {
+        const ratio = r.members > 0 ? `${((r.female / r.members) * 100).toFixed(1)}%` : '0.0%';
+        const divisorLabel = r.hqDivisorOverride === null
+          ? `기본(${state.hqDivisor}:1)`
+          : `${r.hqDivisorOverride}:1`;
+        return new TableRow({
+          cantSplit: true,
+          children: [
+            makeCell(r.name, colWidthsTwip[0], { bold: true, color: '0F2342', align: AlignmentType.LEFT }),
+            makeCell(r.members.toLocaleString(), colWidthsTwip[1], { color: '0F172A', align: AlignmentType.RIGHT }),
+            makeCell(r.male.toLocaleString(), colWidthsTwip[2], { color: '0F172A', align: AlignmentType.RIGHT }),
+            makeCell(r.female.toLocaleString(), colWidthsTwip[3], { color: '0F172A', align: AlignmentType.RIGHT }),
+            makeCell(ratio, colWidthsTwip[4], { color: '475569', align: AlignmentType.RIGHT }),
+            makeCell(divisorLabel, colWidthsTwip[5], { color: '0F172A', align: AlignmentType.CENTER }),
+            makeCell(String(r.centralGen), colWidthsTwip[6], { bold: true, color: '172554', align: AlignmentType.RIGHT }),
+            makeCell(String(r.centralFem), colWidthsTwip[7], { bold: true, color: '172554', align: AlignmentType.RIGHT }),
+            makeCell(String(r.hqGen), colWidthsTwip[8], { bold: true, color: '064E3B', align: AlignmentType.RIGHT }),
+            makeCell(String(r.hqFem), colWidthsTwip[9], { bold: true, color: '064E3B', align: AlignmentType.RIGHT }),
+            makeCell(r.met30 ? '충족' : '미달', colWidthsTwip[10], {
+              bold: true,
+              color: r.met30 ? '065F46' : '9F1239',
+              align: AlignmentType.CENTER
+            })
+          ]
+        });
+      });
+
+      // 합계 행
+      const totalRatio = m.sumMembers > 0 ? `${((m.sumFemale / m.sumMembers) * 100).toFixed(1)}%` : '0.0%';
+      const totalRow = new TableRow({
+        cantSplit: true,
+        children: [
+          makeCell(`합계 (${m.n}개 지부)`, colWidthsTwip[0], { bold: true, fill: 'F8FAFC', color: '0F2342', align: AlignmentType.LEFT }),
+          makeCell(m.sumMembers.toLocaleString(), colWidthsTwip[1], { bold: true, fill: 'F8FAFC', color: '0F2342', align: AlignmentType.RIGHT }),
+          makeCell(m.sumMale.toLocaleString(), colWidthsTwip[2], { bold: true, fill: 'F8FAFC', color: '0F2342', align: AlignmentType.RIGHT }),
+          makeCell(m.sumFemale.toLocaleString(), colWidthsTwip[3], { bold: true, fill: 'F8FAFC', color: '0F2342', align: AlignmentType.RIGHT }),
+          makeCell(totalRatio, colWidthsTwip[4], { bold: true, fill: 'F8FAFC', color: '475569', align: AlignmentType.RIGHT }),
+          makeCell(`기본 ${state.hqDivisor}:1`, colWidthsTwip[5], { bold: true, fill: 'F8FAFC', color: '0F2342', align: AlignmentType.CENTER }),
+          makeCell(String(m.sumCentralGen), colWidthsTwip[6], { bold: true, fill: 'F8FAFC', color: '1E3A8A', align: AlignmentType.RIGHT }),
+          makeCell(String(m.sumCentralFem), colWidthsTwip[7], { bold: true, fill: 'F8FAFC', color: '1E3A8A', align: AlignmentType.RIGHT }),
+          makeCell(String(m.sumHqGen), colWidthsTwip[8], { bold: true, fill: 'F8FAFC', color: '065F46', align: AlignmentType.RIGHT }),
+          makeCell(String(m.sumHqFem), colWidthsTwip[9], { bold: true, fill: 'F8FAFC', color: '065F46', align: AlignmentType.RIGHT }),
+          makeCell(`${m.met30Count}/${m.n}`, colWidthsTwip[10], { bold: true, fill: 'F8FAFC', color: '0F2342', align: AlignmentType.CENTER })
+        ]
+      });
+
+      const table = new Table({
+        width: { size: contentWidthTwip, type: WidthType.DXA },
+        layout: TableLayoutType.FIXED,
+        columnWidths: colWidthsTwip,
+        borders: tableBorders,
+        rows: [headerRow1, headerRow2, ...bodyRows, totalRow]
+      });
+
+      const doc = new Document({
+        sections: [
+          {
+            properties: {
+              page: {
+                size: {
+                  width: mmToTwip(210),
+                  height: mmToTwip(297),
+                  orientation: PageOrientation.PORTRAIT
+                },
+                margin: {
+                  top: mmToTwip(25),    // 위 2.5cm
+                  bottom: mmToTwip(20), // 아래 2.0cm
+                  left: mmToTwip(20),   // 좌 2.0cm
+                  right: mmToTwip(20)   // 우 2.0cm
+                }
+              }
+            },
+            children: [
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { before: 0, after: 60 },
+                children: [
+                  new TextRun({
+                    text: '대전·충남본부 중앙·본부대의원 배정표',
+                    font: 'Noto Sans KR',
+                    size: 32, // 16pt 제목
+                    bold: true,
+                    color: '000000'
+                  })
+                ]
+              }),
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { before: 0, after: 120 },
+                children: [
+                  new TextRun({
+                    text: '규약·규정집 2026.9.7 개정본 기준',
+                    font: 'Noto Serif KR',
+                    size: 20, // 10pt 부제
+                    color: '333333'
+                  })
+                ]
+              }),
+              calloutTable,
+              subTitleTable,
+              table
+            ]
+          }
+        ]
+      });
+
+      const blob = await Packer.toBlob(doc);
+      const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const fileName = `대전충남본부_대의원배정표_${today}.docx`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      showToast(`${fileName} 파일이 생성되어 다운로드되었습니다.`, 'success');
+    }
+
+    function initEvents() {
+      document.getElementById('centralTotalInput').addEventListener('change', (e) => {
+        state.centralTotalTarget = Math.max(0, Number(e.target.value) || 0);
+        saveState();
+        render();
+      });
+      document.getElementById('centralGeneralInput').addEventListener('change', (e) => {
+        state.centralGeneralTarget = Math.max(0, Number(e.target.value) || 0);
+        saveState();
+        render();
+      });
+      document.getElementById('centralFemaleInput').addEventListener('change', (e) => {
+        state.centralFemaleTarget = Math.max(0, Number(e.target.value) || 0);
+        saveState();
+        render();
+      });
+      document.getElementById('btnAutoCentralBy40').addEventListener('click', () => {
+        const m = computeModel();
+        const total = Math.floor(m.sumMembers / 40) + (m.sumMembers % 40 >= 21 ? 1 : 0);
+        const female = Math.round(total * 0.3);
+        const general = Math.max(0, total - female);
+        state.centralTotalTarget = total;
+        state.centralGeneralTarget = general;
+        state.centralFemaleTarget = female;
+        saveState();
+        render();
+        showToast(`40:1 기준 총 ${total}명(일반 ${general}, 여성할당 ${female})으로 산출했습니다.`, 'info');
+      });
+
+      document.getElementById('hqDivisorInput').addEventListener('change', (e) => {
+        state.hqDivisor = Math.min(30, Math.max(10, Number(e.target.value) || 20));
+        saveState();
+        render();
+      });
+      document.getElementById('hqRoundModeSelect').addEventListener('change', (e) => {
+        state.hqRoundMode = e.target.value;
+        saveState();
+        render();
+      });
+      document.getElementById('btnClearBranchDivisors').addEventListener('click', () => {
+        state.branches = state.branches.map(b => ({ ...b, hqDivisorOverride: null }));
+        saveState();
+        render();
+        showToast('지부별 개별 본부기준이 초기화되었습니다.', 'info');
+      });
+
+      document.getElementById('addBranchForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('newBranchName').value.trim();
+        const male = Math.max(0, Number(document.getElementById('newBranchMale').value) || 0);
+        const female = Math.max(0, Number(document.getElementById('newBranchFemale').value) || 0);
+        const members = male + female;
+        if (!name || name === '대전대덕지부') return;
+
+        state.branches = normalizeBranches([
+          ...state.branches,
+          { id: `b-${Date.now()}`, name, members, male, female, hqDivisorOverride: null, centralEligible: !OPTIONAL_CENTRAL_BRANCHES.has(normalizeBranchName(name)) }
+        ]);
+        saveState();
+        render();
+        e.target.reset();
+        document.getElementById('newBranchMembers').value = 120;
+        document.getElementById('newBranchMale').value = 50;
+        document.getElementById('newBranchFemale').value = 70;
+        showToast(`'${name}' 지부가 추가되었습니다.`, 'success');
+      });
+
+      const tbody = document.getElementById('branchTableBody');
+      tbody.addEventListener('change', (e) => {
+        const target = e.target;
+        const id = target.dataset.id;
+        const field = target.dataset.field;
+        if (!id || !field) return;
+        const branch = state.branches.find(b => b.id === id);
+        if (!branch) return;
+
+        if (field === 'hqDivisorOverride') {
+          branch.hqDivisorOverride = target.value === '' ? null : Math.min(30, Math.max(10, Number(target.value) || 20));
+        } else {
+          branch[field] = Math.max(0, Number(target.value) || 0);
+          if (field === 'male' || field === 'female') {
+            branch.members = branch.male + branch.female;
+          }
+        }
+        saveState();
+        render();
+      });
+
+      tbody.addEventListener('click', (e) => {
+        const delId = e.target.dataset.deleteId;
+        if (!delId) return;
+        state.branches = state.branches.filter(b => b.id !== delId);
+        saveState();
+        render();
+        showToast('지부가 삭제되었습니다.', 'info');
+      });
+
+      document.getElementById('btnSampleData').addEventListener('click', () => {
+        state.branches = normalizeBranches(DEFAULT_BRANCHES);
+        saveState();
+        render();
+        showToast('기본 지부 데이터를 복원했습니다.', 'success');
+      });
+
+      document.getElementById('btnExportCsv').addEventListener('click', () => {
+        const m = computeModel();
+        const headers = [
+          '지부명', '총조합원', '남성', '여성', '여비율', '본부기준',
+          '중앙일반', '중앙여성할당', '본부일반', '본부여성할당', '30%충족'
+        ];
+        const lines = [headers.join(',')];
+        m.rows.forEach(r => {
+          const ratio = r.members > 0 ? ((r.female / r.members) * 100).toFixed(1) : '0.0';
+          lines.push([
+            `"${r.name.replace(/"/g, '""')}"`, r.members, r.male, r.female, `${ratio}%`,
+            `${r.effectiveHqDivisor}:1`, r.centralGen, r.centralFem, r.hqGen, r.hqFem,
+            r.met30 ? '충족' : '미달'
+          ].join(','));
+        });
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '대전충남본부_대의원배정표.csv';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('CSV 파일이 다운로드되었습니다.', 'success');
+      });
+
+      document.getElementById('btnCopySummary').addEventListener('click', () => {
+        const m = computeModel();
+        const text = [
+          '[대전·충남본부 대의원 배정 요약]',
+          `- 총 조합원: ${m.sumMembers}명 (남 ${m.sumMale}, 여 ${m.sumFemale})`,
+          `- 중앙대의원: 총 ${state.centralTotalTarget}명 (일반 ${state.centralGeneralTarget}, 여성할당 ${state.centralFemaleTarget})`,
+          `- 본부대의원 합계: ${m.hqTotal}명 (일반 ${m.sumHqGen}, 여성할당 ${m.sumHqFem})`,
+          `- 여성 30% 충족: ${m.met30Count}/${m.n}개 지부`
+        ].join('\n');
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('요약이 클립보드에 복사되었습니다.', 'success');
+      });
+
+      document.getElementById('btnPrint').addEventListener('click', () => {
+        try {
+          window.print();
+        } catch (err) {
+          console.error('인쇄 오류:', err);
+          showToast('인쇄 창을 여는 중 오류가 발생했습니다.', 'error');
+        }
+      });
+
+      document.getElementById('btnExportDocx').addEventListener('click', async () => {
+        try {
+          await exportDocx();
+        } catch (err) {
+          console.error('DOCX 생성 오류:', err);
+          showToast('DOCX 파일 생성 중 오류가 발생했습니다.', 'error');
+        }
+      });
+
+      document.getElementById('btnCloseToast').addEventListener('click', () => {
+        document.getElementById('toastBox').classList.add('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        const optBtn = e.target.closest('[data-opt-id]');
+        if (!optBtn) return;
+        const id = optBtn.dataset.optId;
+        const branch = state.branches.find(b => b.id === id);
+        if (!branch) return;
+        branch.centralEligible = !branch.centralEligible;
+        saveState();
+        render();
+        showToast(`${branch.name} 중앙대의원 배정이 ${branch.centralEligible ? '포함' : '제외'}되었습니다.`, 'info');
+      });
+
+      document.getElementById('btnOptionalAllOn').addEventListener('click', () => {
+        state.branches = state.branches.map(b =>
+          OPTIONAL_CENTRAL_BRANCHES.has(normalizeBranchName(b.name))
+            ? { ...b, centralEligible: true }
+            : b
+        );
+        saveState();
+        render();
+        showToast('계룡·금산·서천·청양·태안 지부가 중앙대의원 배정에 모두 포함되었습니다.', 'success');
+      });
+
+      document.getElementById('btnOptionalAllOff').addEventListener('click', () => {
+        state.branches = state.branches.map(b =>
+          OPTIONAL_CENTRAL_BRANCHES.has(normalizeBranchName(b.name))
+            ? { ...b, centralEligible: false }
+            : b
+        );
+        saveState();
+        render();
+        showToast('계룡·금산·서천·청양·태안 지부가 중앙대의원 배정에서 모두 제외되었습니다.', 'info');
+      });
+    }
+
+    loadState();
+    initEvents();
+    render();
+  </script>
+</body>
+</html>

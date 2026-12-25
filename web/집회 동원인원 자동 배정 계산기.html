@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>대전충남본부 행사동원 자동배정 계산기</title>
+<style>
+  :root {
+    --navy: #1f3864;
+    --steel: #2f5597;
+    --ice: #edf4ff;
+    --sub: #e9eff8;
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --input-bg: #fff9db;
+    --warn-bg: #fef3c7;
+    --warn-tx: #92400e;
+    --ok-bg: #dcfce7;
+    --ok-tx: #166534;
+    --err-bg: #fee2e2;
+    --err-tx: #991b1b;
+    --danger: #c0504d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    background: linear-gradient(135deg, var(--navy), var(--steel));
+    color: #fff;
+    padding: 18px 24px 16px;
+    box-shadow: 0 2px 10px rgba(31,56,100,0.18);
+  }
+  .header-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  header h1 { margin: 0 0 4px; font-size: 21px; letter-spacing: -0.3px; }
+  header p { margin: 0; font-size: 13px; color: #dbeafe; }
+  .roster-pill {
+    display: inline-block;
+    margin-top: 7px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    font-size: 12px;
+    color: #f8fafc;
+    font-weight: 700;
+  }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .container { max-width: 1280px; margin: 18px auto 40px; padding: 0 16px; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 2px solid var(--navy);
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    border-bottom: none;
+    background: #e2e8f0;
+    color: var(--text);
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .tab-btn:hover { background: #cbd5e1; }
+  .tab-btn.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Cards & Controls */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.05);
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+    border-left: 4px solid var(--navy);
+    padding-left: 10px;
+    margin: 0 0 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .title-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--steel);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .kpi .label { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .kpi .val { font-size: 24px; font-weight: 800; color: var(--navy); margin-top: 4px; }
+  .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .kpi.status-ok { border-top-color: #16a34a; background: #f0fdf4; }
+  .kpi.status-ok .val { color: var(--ok-tx); font-size: 16px; margin-top: 8px; }
+  .kpi.status-err { border-top-color: #dc2626; background: var(--err-bg); }
+  .kpi.status-err .val { color: var(--err-tx); font-size: 16px; margin-top: 8px; }
+
+  .control-grid {
+    display: grid;
+    grid-template-columns: minmax(340px, 1.55fr) minmax(200px, 0.9fr) minmax(240px, 1.1fr);
+    gap: 14px;
+    align-items: end;
+  }
+  @media (max-width: 920px) {
+    .control-grid { grid-template-columns: 1fr; }
+  }
+  .field { display: flex; flex-direction: column; }
+  .label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 28px;
+    margin-bottom: 6px;
+  }
+  .field label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 0;
+    white-space: nowrap;
+  }
+  .quick-btns {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .btn-chip {
+    border: 1.5px solid #94a3b8;
+    background: #fff;
+    color: var(--navy);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s;
+  }
+  .btn-chip:hover { background: var(--ice); border-color: var(--steel); }
+  .btn-chip.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+  input[type="number"], input[type="text"], select {
+    width: 100%;
+    height: 44px;
+    padding: 8px 11px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    background: var(--input-bg);
+    color: #003399;
+    font-weight: 700;
+  }
+  input.target-input {
+    font-size: 19px;
+    border-color: var(--navy);
+    text-align: center;
+  }
+
+  .btn {
+    border: 1px solid var(--navy);
+    background: var(--navy);
+    color: #fff;
+    padding: 7px 13px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+  .btn:hover { background: var(--steel); border-color: var(--steel); }
+  .btn-outline { background: #fff; color: var(--navy); }
+  .btn-outline:hover { background: var(--ice); color: var(--navy); }
+  .btn-sm { padding: 4px 10px; font-size: 12px; }
+  .btn-amber { background: #b45309; border-color: #b45309; }
+  .btn-amber:hover { background: #92400e; border-color: #92400e; }
+  .btn-green { background: #15803d; border-color: #15803d; }
+  .btn-green:hover { background: #166534; border-color: #166534; }
+
+  /* Upload dropzone */
+  .dropzone {
+    border: 2px dashed var(--steel);
+    background: #f8fbff;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    background: var(--ice);
+    border-color: var(--navy);
+  }
+  .dropzone strong { color: var(--navy); font-size: 15px; display: block; margin-bottom: 4px; }
+  .dropzone span { font-size: 12.5px; color: var(--muted); }
+  .upload-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12.5px;
+  }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 7px 8px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  th { background: var(--navy); color: #fff; text-align: center; font-weight: 700; }
+  td.c { text-align: center; }
+  td.l { text-align: left; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tr.subtotal-row td {
+    background: var(--sub) !important;
+    font-weight: 700;
+    color: var(--navy);
+    border-top: 1.5px solid var(--steel);
+    border-bottom: 1.5px solid var(--navy);
+  }
+  tr.total-row td {
+    background: var(--navy) !important;
+    color: #fff !important;
+    font-weight: 800;
+  }
+  td.final-cell {
+    background: var(--ice);
+    color: var(--navy);
+    font-weight: 800;
+    font-size: 13.5px;
+  }
+  td.zero-cell {
+    background: var(--warn-bg) !important;
+    color: var(--warn-tx) !important;
+    font-weight: 800;
+  }
+  .inline-num {
+    width: 68px !important;
+    height: 30px !important;
+    padding: 3px 6px !important;
+    font-size: 13px !important;
+    text-align: right;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .badge-warn { background: var(--warn-bg); color: var(--warn-tx); }
+  .badge-ok { background: var(--ok-bg); color: var(--ok-tx); }
+  .badge-err { background: var(--err-bg); color: var(--err-tx); }
+  .badge-muted { background: #e2e8f0; color: #475569; }
+  .diff-plus { color: #166534; font-weight: 800; }
+  .diff-minus { color: #b91c1c; font-weight: 800; }
+
+  /* Visual Bars */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+  }
+  .bar-row { margin-bottom: 12px; }
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .bar-track {
+    background: #e2e8f0;
+    border-radius: 6px;
+    height: 16px;
+    overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 6px; transition: width 0.25s ease; }
+  .bar-navy { background: var(--navy); }
+  .bar-steel { background: #6495ed; }
+  .bar-danger { background: var(--danger); }
+
+  .note-box {
+    background: #f8fafc;
+    border-left: 4px solid var(--steel);
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: #334155;
+    border-radius: 0 6px 6px 0;
+    margin-top: 10px;
+  }
+  .warn-box {
+    background: var(--warn-bg);
+    border-left: 4px solid #d97706;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: var(--warn-tx);
+    border-radius: 0 6px 6px 0;
+    margin-top: 10px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.58);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: #fff;
+    width: 100%;
+    max-width: 920px;
+    max-height: 92vh;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.3);
+  }
+  .modal-header {
+    background: var(--navy);
+    color: #fff;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .modal-header h2 { margin: 0; font-size: 16px; }
+  .modal-close {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 22px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+  .modal-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .modal-controls label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .modal-controls select, .modal-controls input {
+    height: 34px;
+    font-size: 13px;
+    padding: 4px 8px;
+    background: #fff;
+    color: var(--text);
+  }
+  .modal-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 12px 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .modal-options label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .modal-footer {
+    border-top: 1px solid var(--border);
+    padding: 12px 18px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    background: #f8fafc;
+  }
+
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    background: var(--navy);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    z-index: 1200;
+  }
+  .toast.show { opacity: 1; }
+
+  @media print {
+    header .header-actions, .tabs, .quick-btns, .no-print, .modal-backdrop { display: none !important; }
+    body { background: #fff; }
+    .container { max-width: 100%; margin: 0; padding: 0; }
+    .card { box-shadow: none; break-inside: avoid; }
+    input, select { border: none !important; background: transparent !important; color: #000 !important; padding: 0 !important; height: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<input type="file" id="rosterFileInput" accept=".xlsx,.csv,.tsv" style="display:none" />
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>대전충남본부 조합활동·행사 동원인원 자동 배정 계산기</h1>
+      <p>「조합활동 및 행사 참여에 관한 규칙(안)」 제16조 확정안 (대전 30% · 북부 43% · 서부 15% · 남부 12%) | 대전지역본부 북부권역 유지</p>
+      <div class="roster-pill" id="headerRosterPill">기본 명부 · 1,132명 (21개 지부)</div>
+    </div>
+    <div class="header-actions no-print">
+      <button class="btn btn-green" onclick="triggerUpload()">엑셀 명부 업로드</button>
+      <button class="btn btn-outline" onclick="copyAllocationText()">결과 복사</button>
+      <button class="btn btn-outline" onclick="exportCSV()">CSV 다운로드</button>
+      <button class="btn btn-amber" onclick="window.print()">인쇄 / PDF 저장</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs no-print">
+    <button class="tab-btn active" data-tab="calc">1. 자동배정 계산기</button>
+    <button class="tab-btn" data-tab="ref">2. 규모별 기준표 ([별표 2])</button>
+    <button class="tab-btn" data-tab="cmp">3. 현행안 비교 · 윤번 관리</button>
+    <button class="tab-btn" data-tab="base">4. 조합원 현황 · 명부 업로드 · 제외 관리</button>
+  </div>
+
+  <!-- ================= TAB 1: 자동배정 계산기 ================= -->
+  <section id="tab-calc" class="tab-panel active">
+    <div class="card">
+      <div class="control-grid">
+        <div class="field">
+          <div class="label-row">
+            <label for="targetInput">목표 동원 인원 (명)</label>
+            <div class="quick-btns no-print">
+              <button type="button" class="btn-chip" data-n="20" onclick="setTarget(20)">20명</button>
+              <button type="button" class="btn-chip" data-n="30" onclick="setTarget(30)">30명</button>
+              <button type="button" class="btn-chip active" data-n="50" onclick="setTarget(50)">50명</button>
+              <button type="button" class="btn-chip" data-n="100" onclick="setTarget(100)">100명</button>
+              <button type="button" class="btn-chip" data-n="200" onclick="setTarget(200)">200명</button>
+            </div>
+          </div>
+          <input id="targetInput" class="target-input" type="number" min="1" max="1132" value="50" />
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label for="eventType">행사 구분</label>
+          </div>
+          <select id="eventType">
+            <option>관내(본부) 집회</option>
+            <option>관외(서울 등) 집회</option>
+            <option>본부 총회·교육</option>
+            <option>긴급 지부장회의 결의행사</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label for="eventTitle">행사 일자 / 명칭</label>
+          </div>
+          <input id="eventTitle" type="text" value="2027-00-00 본부 결의대회" />
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">목표 동원 인원</div>
+        <div class="val" id="kpiTarget">50명</div>
+        <div class="sub" id="kpiEventSub">관내(본부) 집회</div>
+      </div>
+      <div class="kpi">
+        <div class="label">현재 가용 조합원 (21개 지부)</div>
+        <div class="val" id="kpiAvail">1,132명</div>
+        <div class="sub" id="kpiExclSub">명부 1,132명 · 제외 0명</div>
+      </div>
+      <div class="kpi">
+        <div class="label">전체 대비 동원율</div>
+        <div class="val" id="kpiRate">4.42%</div>
+        <div class="sub" id="kpiGapSub">권역 간 부담 격차 1.03배</div>
+      </div>
+      <div class="kpi status-ok" id="kpiCheckBox">
+        <div class="label">자동 검산 상태</div>
+        <div class="val" id="kpiCheckText">정상 (권역·지부 합계 100% 일치)</div>
+        <div class="sub" id="kpiRatioSum">배정 비율 합계: 100.0%</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>1단계. 권역별 자동 배정 결과 (제16조 확정 비율 · 최대잔여법)</span>
+        <div class="title-actions no-print">
+          <button class="btn btn-outline btn-sm" onclick="fitRatiosToCurrentRoster()">현재 인원비중으로 자동 맞춤</button>
+          <button class="btn btn-outline btn-sm" onclick="resetRatios()">확정안(30/43/15/12%) 복원</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>권역</th><th>지부수</th><th>가용 조합원</th><th>실제 비중</th>
+              <th>배정 비율(%)</th><th>정확 배정</th><th>기본 정수</th><th>잔여 소수</th>
+              <th>추가(+1)</th><th>최종 배정(명)</th><th>실배정 부담지수</th>
+            </tr>
+          </thead>
+          <tbody id="regionCalcBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>권역별 배정 시각화</span></div>
+      <div class="chart-grid">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:10px;">실제 인원비중(연파랑) vs 규칙 배정비율(남색)</div>
+          <div id="chartRatioCompare"></div>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:10px;">권역별 최종 배정 인원 (목표 인원 연동)</div>
+          <div id="chartRegionSeats"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>2단계. 21개 지부별 세부 자동 배정 결과</span>
+        <button class="btn btn-amber btn-sm no-print" onclick="recordZeroRemainders()">0명 배정 지부 잔여소수 → 윤번대장 자동 기록</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>권역</th><th>지부명</th><th>가용 조합원</th><th>권역 내 비중</th>
+              <th>권역 배정</th><th>정확 배정</th><th>기본 정수</th><th>잔여 소수</th>
+              <th>추가(+1)</th><th>최종 배정(명)</th><th>비고 (윤번·누적 관리)</th>
+            </tr>
+          </thead>
+          <tbody id="branchCalcBody"></tbody>
+        </table>
+      </div>
+      <div class="note-box">
+        ※ 황색 음영(0명 배정) 지부는 소규모 지부로, 상단의 <strong>[윤번대장 자동 기록]</strong> 버튼을 누르면 미배정 소수점이 <strong>3번 탭(윤번 관리 대장)</strong>의 다음 회차에 자동 기입됩니다.
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2: 규모별 기준표 ([별표 2]) ================= -->
+  <section id="tab-ref" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>[별표 2-1] 권역별 동원 규모별 배정 기준표 (실시간 연동)</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>권역</th><th>지부수</th><th>가용 조합원</th><th>실제 비중</th><th>배정 비율</th>
+              <th>20명</th><th>30명</th><th>50명</th><th>100명</th><th>200명</th>
+            </tr>
+          </thead>
+          <tbody id="refRegionBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>[별표 2-2] 21개 지부별 세부 동원 배정 기준표 (2단계 최대잔여법)</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>권역</th><th>지부명</th><th>가용 조합원</th><th>전체 비중</th><th>권역 내 비중</th>
+              <th>20명</th><th>30명</th><th>50명</th><th>100명</th><th>200명</th>
+            </tr>
+          </thead>
+          <tbody id="refBranchBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 3: 현행안 비교 · 윤번 관리 ================= -->
+  <section id="tab-cmp" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>1. 현행 초안(50/25/12.5/12.5%) vs 확정안 비율 형평성 비교</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>권역</th><th>가용 조합원</th><th>실제 비중</th>
+              <th>현행 초안</th><th>현행 편차</th><th>현행 부담지수</th>
+              <th>현재 적용안</th><th>적용 편차</th><th>적용 부담지수</th><th>편차 개선폭</th>
+            </tr>
+          </thead>
+          <tbody id="cmpBody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:16px;">
+        <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:10px;">1인당 동원 부담지수 비교 (1.00배 = 완전 형평 | 빨강: 현행 초안 / 남색: 현재 적용안)</div>
+        <div id="chartBurdenCompare"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>2. 지부별 미배정 소수점 누적 윤번 관리 대장 (브라우저 자동 저장)</span>
+        <button class="btn btn-outline btn-sm no-print" onclick="clearRotation()">윤번 대장 초기화</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>권역</th><th>지부명</th><th>가용</th>
+              <th>1회</th><th>2회</th><th>3회</th><th>4회</th><th>5회</th>
+              <th>6회</th><th>7회</th><th>8회</th><th>9회</th><th>10회</th>
+              <th>누적 소수</th><th>차기 우선배정 판정</th>
+            </tr>
+          </thead>
+          <tbody id="rotBody"></tbody>
+        </table>
+      </div>
+      <div class="note-box">
+        ※ 누적 소수가 <strong>1.00 이상</strong>에 도달하면 <strong>[★ 차기 1명 우선배정]</strong> 배지가 표시됩니다. 우선배정을 실행한 뒤에는 차기 회차 칸에 <code>-1.00</code>을 입력해 누적분을 차감하세요.
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 4: 조합원 현황 · 명부 업로드 · 제외 관리 ================= -->
+  <section id="tab-base" class="tab-panel">
+    <div class="card no-print">
+      <div class="card-title">
+        <span>엑셀 조합원 명부 업로드 (.xlsx / .csv / .tsv)</span>
+        <div class="title-actions">
+          <button class="btn btn-outline btn-sm" onclick="downloadTemplateCSV()">샘플 양식(.csv) 다운로드</button>
+          <button class="btn btn-outline btn-sm" onclick="exportBaseCSV()">현재 현황(.csv) 다운로드</button>
+          <button class="btn btn-outline btn-sm" onclick="resetDefaultRoster()">기본 명부(1,132명)로 복원</button>
+        </div>
+      </div>
+      <div class="dropzone" id="dropzone" onclick="triggerUpload()">
+        <strong>클릭하거나 엑셀(.xlsx) · CSV 파일을 여기에 끌어다 놓으세요</strong>
+        <span>개별 명부형(예: [지부, 성명] 행별 집계)과 지부별 집계표형(예: [지부명, 조합원수]) 모두 자동 인식 · 외부 서버 전송 없음(PC 내부 처리)</span>
+      </div>
+      <div class="upload-meta-row" id="rosterMetaBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>21개 지부별 조합원 현황 및 제12조 제외 대상자 관리</span>
+        <button class="btn btn-outline btn-sm no-print" onclick="resetExclusions()">제외 인원 전체 초기화(0명)</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>순번</th><th>권역</th><th>지부명</th><th>명부 조합원</th>
+              <th>공로연수</th><th>휴직자</th><th>임산부</th>
+              <th>제외 합계</th><th>가용 조합원</th><th>전체 비중</th><th>권역 내 비중</th>
+            </tr>
+          </thead>
+          <tbody id="baseBody"></tbody>
+        </table>
+      </div>
+      <div class="note-box">
+        ※ 수시 변동되는 명부를 업로드하거나 매년 1월 1일 기준 제12조 제외 대상자(공로연수·휴직자·임산부) 수를 입력하면 가용 조합원 수와 1~3번 탭의 모든 배정 수치가 실시간으로 자동 반영되며 브라우저에 저장됩니다.<br />
+        ※ 구버전 <code>.xls</code> 파일이나 암호가 설정된 파일은 엑셀에서 <strong>[다른 이름으로 저장 → Excel 통합 문서(.xlsx) 또는 CSV UTF-8]</strong>으로 저장 후 업로드해 주세요.
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= UPLOAD PREVIEW MODAL ================= -->
+<div class="modal-backdrop" id="uploadModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">엑셀 명부 업로드 미리보기 및 검증</h2>
+      <button class="modal-close" onclick="closeUploadModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-controls">
+        <div>
+          <label for="pvSheet">시트 선택</label>
+          <select id="pvSheet" onchange="onSheetChange()"></select>
+        </div>
+        <div>
+          <label for="pvHeaderRow">제목(헤더) 행 번호</label>
+          <input id="pvHeaderRow" type="number" min="1" value="1" onchange="onHeaderRowChange()" />
+        </div>
+        <div>
+          <label for="pvMode">집계 방식</label>
+          <select id="pvMode" onchange="recomputeUploadPreview()">
+            <option value="individual">개별 명부형 (행 수 집계)</option>
+            <option value="aggregate">지부별 집계표형 (인원수 합산)</option>
+          </select>
+        </div>
+        <div>
+          <label for="pvBranchCol">지부명 컬럼</label>
+          <select id="pvBranchCol" onchange="recomputeUploadPreview()"></select>
+        </div>
+        <div id="pvCountColWrap" style="display:none;">
+          <label for="pvCountCol">인원수 컬럼</label>
+          <select id="pvCountCol" onchange="recomputeUploadPreview()"></select>
+        </div>
+        <div id="pvNameColWrap">
+          <label for="pvNameCol">성명 컬럼 (중복 점검용)</label>
+          <select id="pvNameCol" onchange="recomputeUploadPreview()"></select>
+        </div>
+      </div>
+
+      <div id="pvSummary" style="margin-bottom:10px;font-size:13px;font-weight:700;color:var(--navy);"></div>
+      <div id="pvWarnings"></div>
+
+      <div class="table-wrap" style="max-height:300px;overflow-y:auto;margin-top:10px;">
+        <table>
+          <thead>
+            <tr>
+              <th>권역</th><th>지부명</th><th>기존 인원</th><th>업로드 인원</th><th>증감</th><th>비고</th>
+            </tr>
+          </thead>
+          <tbody id="pvDiffBody"></tbody>
+        </table>
+      </div>
+
+      <div class="modal-options">
+        <label><input type="checkbox" id="optResetExcl" /> 제12조 제외 인원(공로연수·휴직·임산부) 0명으로 초기화</label>
+        <label><input type="checkbox" id="optRefitRatios" /> 신규 명부 비중에 맞춰 권역 배정 비율(합계 100%) 자동 재산정</label>
+      </div>
+      <div style="font-size:12px;color:var(--muted);">
+        ※ '제외 인원 초기화'를 체크하지 않으면 기존 제외 인원을 유지하되, 신규 명부 인원을 초과하지 않도록 자동 조정합니다.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeUploadModal()">취소</button>
+      <button class="btn btn-green" id="btnApplyUpload" onclick="applyUpload()">이 명부 적용하기</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const DEFAULT_COUNTS = {
+  "계룡": 7, "금산": 9, "대전동부": 94, "대전서부": 90, "대전유성": 73, "대전중부": 70,
+  "공주": 47, "대전지역본부": 209, "세종": 59, "아산": 66, "천안": 107,
+  "당진": 42, "서산": 49, "예산": 34, "태안": 12, "홍성": 30,
+  "논산": 46, "보령": 35, "부여": 28, "서천": 14, "청양": 11
+};
+
+const REGIONS_DEF = [
+  { id: "대전권역", defaultRatio: 30, oldRatio: 50.0, branches: ["계룡","금산","대전동부","대전서부","대전유성","대전중부"] },
+  { id: "북부권역", defaultRatio: 43, oldRatio: 25.0, branches: ["공주","대전지역본부","세종","아산","천안"] },
+  { id: "서부권역", defaultRatio: 15, oldRatio: 12.5, branches: ["당진","서산","예산","태안","홍성"] },
+  { id: "남부권역", defaultRatio: 12, oldRatio: 12.5, branches: ["논산","보령","부여","서천","청양"] }
+];
+
+const ALL_BRANCHES = REGIONS_DEF.flatMap(r => r.branches);
+const BRANCH_SET = new Set(ALL_BRANCHES);
+const SCALES = [20, 30, 50, 100, 200];
+const STORAGE_KEY = "dc_union_allocator_v2";
+const LEGACY_KEY = "dc_union_allocator_v1";
+
+let state = {
+  target: 50,
+  ratios: { "대전권역": 30, "북부권역": 43, "서부권역": 15, "남부권역": 12 },
+  branchCounts: { ...DEFAULT_COUNTS },
+  rosterMeta: { source: "기본 명부", fileName: "조합원명부.xlsx (내장)", uploadedAt: "", modeLabel: "개별 명부형", dupCount: 7 },
+  exclusions: {},
+  rotation: {}
+};
+
+let lastComputed = null;
+let uploadSession = null;
+
+function escHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+  }[ch]));
+}
+
+function initDefaultState() {
+  if (!state.branchCounts) state.branchCounts = { ...DEFAULT_COUNTS };
+  if (!state.rosterMeta) state.rosterMeta = { source: "기본 명부", fileName: "조합원명부.xlsx (내장)", uploadedAt: "", modeLabel: "개별 명부형", dupCount: 0 };
+  ALL_BRANCHES.forEach(b => {
+    if (typeof state.branchCounts[b] !== "number" || isNaN(state.branchCounts[b])) {
+      state.branchCounts[b] = DEFAULT_COUNTS[b];
+    }
+    if (!state.exclusions[b]) state.exclusions[b] = { retire: 0, leave: 0, preg: 0 };
+    if (!Array.isArray(state.rotation[b]) || state.rotation[b].length !== 10) state.rotation[b] = Array(10).fill("");
+  });
+}
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      state = { ...state, ...parsed };
+      if (parsed.ratios) state.ratios = { ...state.ratios, ...parsed.ratios };
+      if (parsed.branchCounts) state.branchCounts = { ...DEFAULT_COUNTS, ...parsed.branchCounts };
+    }
+  } catch (e) {}
+  initDefaultState();
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+// Largest Remainder Method (ties broken by larger available headcount)
+function largestRemainder(totalSeats, items) {
+  const sumW = items.reduce((acc, it) => acc + Math.max(0, it.weight), 0);
+  if (sumW <= 0 || totalSeats <= 0) {
+    return items.map(() => ({ exact: 0, base: 0, rem: 0, add: 0, final: 0 }));
+  }
+  const rows = items.map((it, idx) => {
+    const exact = totalSeats * (Math.max(0, it.weight) / sumW);
+    const base = Math.floor(exact);
+    const rem = Math.round((exact - base) * 1e8) / 1e8;
+    return { idx, exact, base, rem, tiebreak: it.tiebreak, add: 0 };
+  });
+  const baseSum = rows.reduce((a, b) => a + b.base, 0);
+  const diff = Math.round(totalSeats - baseSum);
+  const sorted = [...rows].sort((a, b) => (b.rem - a.rem) || (b.tiebreak - a.tiebreak) || (a.idx - b.idx));
+  for (let i = 0; i < diff && i < sorted.length; i++) {
+    rows[sorted[i].idx].add = 1;
+  }
+  return rows.map(r => ({ ...r, final: r.base + r.add }));
+}
+
+function getAvailData() {
+  let totalRaw = 0, totalExcl = 0, totalAvail = 0;
+  const regions = REGIONS_DEF.map(r => {
+    let regRaw = 0, regExcl = 0, regAvail = 0;
+    const branches = r.branches.map(name => {
+      const raw = Math.max(0, Math.round(Number(state.branchCounts[name]) || 0));
+      const ex = state.exclusions[name] || { retire: 0, leave: 0, preg: 0 };
+      const exclSum = (Number(ex.retire)||0) + (Number(ex.leave)||0) + (Number(ex.preg)||0);
+      const avail = Math.max(0, raw - exclSum);
+      regRaw += raw; regExcl += exclSum; regAvail += avail;
+      return { name, region: r.id, raw, ...ex, exclSum, avail };
+    });
+    totalRaw += regRaw; totalExcl += regExcl; totalAvail += regAvail;
+    return {
+      id: r.id,
+      oldRatio: r.oldRatio,
+      ratio: Number(state.ratios[r.id]) || 0,
+      raw: regRaw, excl: regExcl, avail: regAvail,
+      branches
+    };
+  });
+  return { regions, totalRaw, totalExcl, totalAvail };
+}
+
+function computeAllocation(targetSeats, data) {
+  const ratioSum = data.regions.reduce((a, r) => a + r.ratio, 0);
+  const ratioExact100 = Math.abs(ratioSum - 100) < 0.001;
+  const regAlloc = largestRemainder(
+    targetSeats,
+    data.regions.map(r => ({ weight: r.ratio, tiebreak: r.avail }))
+  );
+  const regionResults = data.regions.map((r, ri) => {
+    const alloc = regAlloc[ri];
+    const displayExact = ratioExact100 ? alloc.exact : targetSeats * (r.ratio / 100);
+    const bAlloc = largestRemainder(
+      alloc.final,
+      r.branches.map(b => ({ weight: b.avail, tiebreak: b.avail }))
+    );
+    const branchResults = r.branches.map((b, bi) => ({
+      ...b,
+      regShare: r.avail > 0 ? b.avail / r.avail : 0,
+      regSeats: alloc.final,
+      ...bAlloc[bi]
+    }));
+    const actualShare = data.totalAvail > 0 ? r.avail / data.totalAvail : 0;
+    const seatShare = targetSeats > 0 ? alloc.final / targetSeats : 0;
+    const burden = actualShare > 0 ? seatShare / actualShare : 0;
+    return { ...r, actualShare, burden, ...alloc, displayExact, branchResults };
+  });
+  return { ratioSum, ratioExact100, regionResults };
+}
+
+function syncQuickChips(target) {
+  document.querySelectorAll(".btn-chip").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.n) === target);
+  });
+}
+
+function renderAll() {
+  const data = getAvailData();
+  const maxTarget = Math.max(1, data.totalAvail);
+  const target = Math.max(1, Math.min(maxTarget, Math.round(Number(state.target) || 1)));
+  state.target = target;
+  const tInp = document.getElementById("targetInput");
+  tInp.max = maxTarget;
+  if (Number(tInp.value) !== target) tInp.value = target;
+  syncQuickChips(target);
+
+  const meta = state.rosterMeta;
+  const pillText = meta.source === "기본 명부"
+    ? `기본 명부 · ${data.totalRaw.toLocaleString()}명 (21개 지부)`
+    : `업로드: ${meta.fileName} · ${data.totalRaw.toLocaleString()}명 (${meta.uploadedAt} 반영)`;
+  document.getElementById("headerRosterPill").textContent = pillText;
+
+  const calc = computeAllocation(target, data);
+  lastComputed = { data, calc };
+
+  renderCalcTab(data, calc, target);
+  renderRefTab(data);
+  renderCmpTab(data);
+  renderBaseTab(data);
+  saveState();
+}
+
+function renderCalcTab(data, calc, target) {
+  document.getElementById("kpiTarget").textContent = target.toLocaleString() + "명";
+  document.getElementById("kpiEventSub").textContent = document.getElementById("eventType").value;
+  document.getElementById("kpiAvail").textContent = data.totalAvail.toLocaleString() + "명";
+  document.getElementById("kpiExclSub").textContent = `명부 ${data.totalRaw.toLocaleString()}명 · 제외 ${data.totalExcl.toLocaleString()}명`;
+  const rate = data.totalAvail > 0 ? (target / data.totalAvail * 100) : 0;
+  document.getElementById("kpiRate").textContent = rate.toFixed(2) + "%";
+
+  const burdens = calc.regionResults.map(r => r.burden).filter(v => v > 0);
+  const gap = burdens.length ? Math.max(...burdens) / Math.min(...burdens) : 0;
+  document.getElementById("kpiGapSub").textContent = `실배정 권역 간 부담 격차 ${gap.toFixed(2)}배`;
+
+  const regFinalSum = calc.regionResults.reduce((a, r) => a + r.final, 0);
+  const branchFinalSum = calc.regionResults.reduce((a, r) => a + r.branchResults.reduce((x, b) => x + b.final, 0), 0);
+  const allOk = calc.ratioExact100 && regFinalSum === target && branchFinalSum === target;
+
+  const chkBox = document.getElementById("kpiCheckBox");
+  chkBox.className = "kpi " + (allOk ? "status-ok" : "status-err");
+  document.getElementById("kpiCheckText").textContent = allOk ? "정상 (권역·지부 합계 100% 일치)" : "확인 필요 (배정 비율 합계 100% 점검)";
+  document.getElementById("kpiRatioSum").textContent = calc.ratioExact100
+    ? `배정 비율 합계: ${calc.ratioSum.toFixed(1)}%`
+    : `현재 비율 합계: ${calc.ratioSum.toFixed(1)}% (100%로 조정 필요)`;
+
+  const rBody = document.getElementById("regionCalcBody");
+  let rHtml = "";
+  let sumExact = 0, sumBase = 0, sumAdd = 0;
+  calc.regionResults.forEach(r => {
+    sumExact += r.displayExact; sumBase += r.base; sumAdd += r.add;
+    rHtml += `<tr>
+      <td class="c"><strong>${r.id}</strong></td>
+      <td class="c">${r.branches.length}개</td>
+      <td>${r.avail.toLocaleString()}</td>
+      <td>${(r.actualShare * 100).toFixed(2)}%</td>
+      <td class="c"><input type="number" class="inline-num" step="0.5" min="0" max="100" value="${r.ratio}" onchange="updateRatio('${r.id}', this.value)" /></td>
+      <td>${r.displayExact.toFixed(2)}</td>
+      <td>${r.base}</td>
+      <td>${r.rem.toFixed(2)}</td>
+      <td class="c">${r.add ? "+1" : "-"}</td>
+      <td class="final-cell">${r.final.toLocaleString()}명</td>
+      <td>${r.burden.toFixed(2)}배</td>
+    </tr>`;
+  });
+  rHtml += `<tr class="total-row">
+    <td class="c">합계 / 격차</td>
+    <td class="c">21개</td>
+    <td>${data.totalAvail.toLocaleString()}</td>
+    <td>100.00%</td>
+    <td class="c">${calc.ratioSum.toFixed(1)}%</td>
+    <td>${sumExact.toFixed(2)}</td>
+    <td>${sumBase}</td>
+    <td class="c">-</td>
+    <td class="c">${sumAdd}</td>
+    <td>${regFinalSum.toLocaleString()}명</td>
+    <td>격차 ${gap.toFixed(2)}배</td>
+  </tr>`;
+  rBody.innerHTML = rHtml;
+
+  const maxPct = Math.max(50, ...calc.regionResults.map(r => Math.max(r.actualShare * 100, r.ratio)));
+  document.getElementById("chartRatioCompare").innerHTML = calc.regionResults.map(r => `
+    <div class="bar-row">
+      <div class="bar-meta">
+        <span>${r.id}</span>
+        <span>실제 ${(r.actualShare*100).toFixed(1)}% / 배정 ${r.ratio.toFixed(1)}%</span>
+      </div>
+      <div class="bar-track" style="height:10px;margin-bottom:3px;">
+        <div class="bar-fill bar-steel" style="width:${(r.actualShare*100/maxPct*100).toFixed(1)}%"></div>
+      </div>
+      <div class="bar-track" style="height:10px;">
+        <div class="bar-fill bar-navy" style="width:${(r.ratio/maxPct*100).toFixed(1)}%"></div>
+      </div>
+    </div>`).join("");
+
+  const maxSeats = Math.max(1, ...calc.regionResults.map(r => r.final));
+  document.getElementById("chartRegionSeats").innerHTML = calc.regionResults.map(r => `
+    <div class="bar-row">
+      <div class="bar-meta">
+        <span>${r.id} (${r.branches.length}개 지부)</span>
+        <span>${r.final}명 (${target>0?(r.final/target*100).toFixed(1):0}%)</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill bar-navy" style="width:${(r.final/maxSeats*100).toFixed(1)}%"></div>
+      </div>
+    </div>`).join("");
+
+  let bHtml = "", gExact = 0, gBase = 0, gAdd = 0;
+  calc.regionResults.forEach(r => {
+    let sExact = 0, sBase = 0, sAdd = 0, sFinal = 0;
+    r.branchResults.forEach(b => {
+      sExact += b.exact; sBase += b.base; sAdd += b.add; sFinal += b.final;
+      const isZero = b.final === 0;
+      const note = isZero ? `<span class="badge badge-warn">0명 배정 (소수 ${b.rem.toFixed(2)} 누적)</span>` : "";
+      bHtml += `<tr>
+        <td class="c">${r.id}</td>
+        <td class="l"><strong>${b.name}</strong></td>
+        <td>${b.avail.toLocaleString()}</td>
+        <td>${(b.regShare * 100).toFixed(2)}%</td>
+        <td class="c" style="color:var(--muted)">${r.final}명</td>
+        <td>${b.exact.toFixed(2)}</td>
+        <td>${b.base}</td>
+        <td>${b.rem.toFixed(2)}</td>
+        <td class="c">${b.add ? "+1" : "-"}</td>
+        <td class="${isZero ? 'zero-cell' : 'final-cell'}">${b.final}명</td>
+        <td class="l">${note}</td>
+      </tr>`;
+    });
+    gExact += sExact; gBase += sBase; gAdd += sAdd;
+    bHtml += `<tr class="subtotal-row">
+      <td class="c">${r.id} 소계</td>
+      <td class="c">${r.branches.length}개 지부</td>
+      <td>${r.avail.toLocaleString()}</td>
+      <td>100.00%</td>
+      <td class="c">${r.final}명</td>
+      <td>${sExact.toFixed(2)}</td>
+      <td>${sBase}</td>
+      <td class="c">-</td>
+      <td class="c">${sAdd}</td>
+      <td>${sFinal}명</td>
+      <td class="c">${sFinal === r.final ? "배정 일치" : "확인 필요"}</td>
+    </tr>`;
+  });
+  bHtml += `<tr class="total-row">
+    <td class="c">전체 합계</td>
+    <td class="c">21개 지부</td>
+    <td>${data.totalAvail.toLocaleString()}</td>
+    <td class="c">-</td>
+    <td class="c">${regFinalSum}명</td>
+    <td>${gExact.toFixed(2)}</td>
+    <td>${gBase}</td>
+    <td class="c">-</td>
+    <td class="c">${gAdd}</td>
+    <td>${branchFinalSum}명</td>
+    <td class="c">${branchFinalSum === target ? "목표 인원 일치" : "오류"}</td>
+  </tr>`;
+  document.getElementById("branchCalcBody").innerHTML = bHtml;
+}
+
+function renderRefTab(data) {
+  const scaleCalcs = SCALES.map(sc => computeAllocation(sc, data));
+  let rHtml = "";
+  data.regions.forEach((r, ri) => {
+    const share = data.totalAvail > 0 ? r.avail / data.totalAvail * 100 : 0;
+    const cols = scaleCalcs.map(sc => `<td class="final-cell">${sc.regionResults[ri].final}</td>`).join("");
+    rHtml += `<tr>
+      <td class="c"><strong>${r.id}</strong></td>
+      <td class="c">${r.branches.length}개</td>
+      <td>${r.avail.toLocaleString()}</td>
+      <td>${share.toFixed(2)}%</td>
+      <td class="c"><strong>${r.ratio.toFixed(1)}%</strong></td>
+      ${cols}
+    </tr>`;
+  });
+  const ratioSum = data.regions.reduce((a, r) => a + r.ratio, 0);
+  rHtml += `<tr class="total-row">
+    <td class="c">합계</td><td class="c">21개</td>
+    <td>${data.totalAvail.toLocaleString()}</td><td>100.00%</td>
+    <td class="c">${ratioSum.toFixed(1)}%</td>
+    ${SCALES.map(s => `<td>${s}</td>`).join("")}
+  </tr>`;
+  document.getElementById("refRegionBody").innerHTML = rHtml;
+
+  let bHtml = "";
+  data.regions.forEach((r, ri) => {
+    r.branches.forEach((b, bi) => {
+      const totShare = data.totalAvail > 0 ? b.avail / data.totalAvail * 100 : 0;
+      const regShare = r.avail > 0 ? b.avail / r.avail * 100 : 0;
+      const cols = scaleCalcs.map(sc => {
+        const v = sc.regionResults[ri].branchResults[bi].final;
+        return `<td class="${v === 0 ? 'zero-cell' : 'final-cell'}">${v}</td>`;
+      }).join("");
+      bHtml += `<tr>
+        <td class="c">${bi === 0 ? `<strong>${r.id}</strong>` : ""}</td>
+        <td class="l"><strong>${b.name}</strong></td>
+        <td>${b.avail.toLocaleString()}</td>
+        <td>${totShare.toFixed(2)}%</td>
+        <td>${regShare.toFixed(2)}%</td>
+        ${cols}
+      </tr>`;
+    });
+    const rTotShare = data.totalAvail > 0 ? r.avail / data.totalAvail * 100 : 0;
+    const sCols = scaleCalcs.map(sc => `<td>${sc.regionResults[ri].final}</td>`).join("");
+    bHtml += `<tr class="subtotal-row">
+      <td class="c">${r.id} 소계</td><td class="c">${r.branches.length}개 지부</td>
+      <td>${r.avail.toLocaleString()}</td><td>${rTotShare.toFixed(2)}%</td><td>100.00%</td>
+      ${sCols}
+    </tr>`;
+  });
+  bHtml += `<tr class="total-row">
+    <td class="c">전체 합계</td><td class="c">21개 지부</td>
+    <td>${data.totalAvail.toLocaleString()}</td><td>100.00%</td><td class="c">-</td>
+    ${SCALES.map(s => `<td>${s}</td>`).join("")}
+  </tr>`;
+  document.getElementById("refBranchBody").innerHTML = bHtml;
+}
+
+function renderCmpTab(data) {
+  let html = "", oldBurdens = [], newBurdens = [], oldDiffs = [], newDiffs = [];
+  const rowsData = data.regions.map(r => {
+    const act = data.totalAvail > 0 ? r.avail / data.totalAvail * 100 : 0;
+    const dOld = r.oldRatio - act;
+    const dNew = r.ratio - act;
+    const bOld = act > 0 ? r.oldRatio / act : 0;
+    const bNew = act > 0 ? r.ratio / act : 0;
+    oldBurdens.push(bOld); newBurdens.push(bNew);
+    oldDiffs.push(Math.abs(dOld)); newDiffs.push(Math.abs(dNew));
+    return { r, act, dOld, dNew, bOld, bNew, imp: Math.abs(dOld) - Math.abs(dNew) };
+  });
+
+  const maxB = Math.max(1.8, ...oldBurdens, ...newBurdens) * 1.05;
+  let chartHtml = "";
+  rowsData.forEach(({ r, act, dOld, dNew, bOld, bNew, imp }) => {
+    html += `<tr>
+      <td class="c"><strong>${r.id}</strong></td>
+      <td>${r.avail.toLocaleString()}</td>
+      <td>${act.toFixed(2)}%</td>
+      <td>${r.oldRatio.toFixed(1)}%</td>
+      <td>${dOld >= 0 ? "+" : ""}${dOld.toFixed(2)}%p</td>
+      <td>${bOld.toFixed(2)}배</td>
+      <td class="final-cell">${r.ratio.toFixed(1)}%</td>
+      <td>${dNew >= 0 ? "+" : ""}${dNew.toFixed(2)}%p</td>
+      <td class="final-cell">${bNew.toFixed(2)}배</td>
+      <td>${imp >= 0 ? "+" : ""}${imp.toFixed(2)}%p</td>
+    </tr>`;
+    chartHtml += `<div class="bar-row">
+      <div class="bar-meta">
+        <span>${r.id}</span>
+        <span>현행 초안 ${bOld.toFixed(2)}배 → 적용안 ${bNew.toFixed(2)}배</span>
+      </div>
+      <div class="bar-track" style="height:11px;margin-bottom:3px;">
+        <div class="bar-fill bar-danger" style="width:${Math.min(100, bOld / maxB * 100).toFixed(1)}%"></div>
+      </div>
+      <div class="bar-track" style="height:11px;">
+        <div class="bar-fill bar-navy" style="width:${Math.min(100, bNew / maxB * 100).toFixed(1)}%"></div>
+      </div>
+    </div>`;
+  });
+
+  const validOld = oldBurdens.filter(v => v > 0);
+  const validNew = newBurdens.filter(v => v > 0);
+  const oldGap = validOld.length ? Math.max(...validOld) / Math.min(...validOld) : 0;
+  const newGap = validNew.length ? Math.max(...validNew) / Math.min(...validNew) : 0;
+  const maeOld = oldDiffs.reduce((a, b) => a + b, 0) / oldDiffs.length;
+  const maeNew = newDiffs.reduce((a, b) => a + b, 0) / newDiffs.length;
+  const ratioSum = data.regions.reduce((a, r) => a + r.ratio, 0);
+
+  html += `<tr class="total-row">
+    <td class="c">합계 / 격차</td>
+    <td>${data.totalAvail.toLocaleString()}</td>
+    <td>100.00%</td>
+    <td>100.0%</td>
+    <td>평균 ${maeOld.toFixed(2)}%p</td>
+    <td>격차 ${oldGap.toFixed(2)}배</td>
+    <td>${ratioSum.toFixed(1)}%</td>
+    <td>평균 ${maeNew.toFixed(2)}%p</td>
+    <td>격차 ${newGap.toFixed(2)}배</td>
+    <td>격차 ${(oldGap - newGap) >= 0 ? "-" : "+"}${Math.abs(oldGap - newGap).toFixed(2)}배</td>
+  </tr>`;
+  document.getElementById("cmpBody").innerHTML = html;
+  document.getElementById("chartBurdenCompare").innerHTML = chartHtml;
+
+  let rotHtml = "";
+  data.regions.forEach(r => {
+    r.branches.forEach(b => {
+      const arr = state.rotation[b.name] || Array(10).fill("");
+      const sum = arr.reduce((acc, v) => acc + (parseFloat(v) || 0), 0);
+      const isSmall = b.raw < 20;
+      let status = `<span class="badge badge-muted">-</span>`;
+      if (sum >= 1.0 - 1e-9) status = `<span class="badge badge-ok">★ 차기 1명 우선배정</span>`;
+      else if (sum >= 0.7) status = `<span class="badge badge-warn">누적 임박</span>`;
+      const cells = arr.map((v, idx) =>
+        `<td class="c"><input type="number" step="0.01" class="inline-num" style="width:52px!important;" value="${v}" onchange="updateRotation('${b.name}', ${idx}, this.value)" /></td>`
+      ).join("");
+      rotHtml += `<tr style="${isSmall ? 'background:#fffbeb;' : ''}">
+        <td class="c">${r.id}</td>
+        <td class="l"><strong>${b.name}</strong>${isSmall ? ' <span class="badge badge-warn">소규모</span>' : ''}</td>
+        <td>${b.avail}</td>
+        ${cells}
+        <td class="final-cell">${sum.toFixed(2)}</td>
+        <td class="c">${status}</td>
+      </tr>`;
+    });
+  });
+  document.getElementById("rotBody").innerHTML = rotHtml;
+}
+
+function renderBaseTab(data) {
+  const m = state.rosterMeta;
+  document.getElementById("rosterMetaBox").innerHTML = `
+    <div>
+      <strong>현재 적용 명부:</strong> ${escHtml(m.source)} — <code>${escHtml(m.fileName)}</code>
+      ${m.uploadedAt ? ` · <span style="color:var(--muted)">반영 시각: ${escHtml(m.uploadedAt)}</span>` : ""}
+    </div>
+    <div>
+      <span class="badge badge-ok">총 ${data.totalRaw.toLocaleString()}명 / 21개 지부</span>
+      <span class="badge badge-muted">${escHtml(m.modeLabel || "개별 명부형")}</span>
+      ${m.dupCount > 0 ? `<span class="badge badge-warn">동일(지부·성명) 참고 ${m.dupCount}건</span>` : ""}
+    </div>`;
+
+  let html = "", seq = 1, sRet = 0, sLv = 0, sPr = 0;
+  data.regions.forEach(r => {
+    r.branches.forEach(b => {
+      sRet += Number(b.retire)||0; sLv += Number(b.leave)||0; sPr += Number(b.preg)||0;
+      const totShare = data.totalAvail > 0 ? b.avail / data.totalAvail * 100 : 0;
+      const regShare = r.avail > 0 ? b.avail / r.avail * 100 : 0;
+      html += `<tr>
+        <td class="c">${seq++}</td>
+        <td class="c">${r.id}</td>
+        <td class="l"><strong>${b.name}</strong></td>
+        <td>${b.raw.toLocaleString()}</td>
+        <td class="c"><input type="number" min="0" max="${b.raw}" class="inline-num" value="${b.retire}" onchange="updateExcl('${b.name}','retire',this.value)" /></td>
+        <td class="c"><input type="number" min="0" max="${b.raw}" class="inline-num" value="${b.leave}" onchange="updateExcl('${b.name}','leave',this.value)" /></td>
+        <td class="c"><input type="number" min="0" max="${b.raw}" class="inline-num" value="${b.preg}" onchange="updateExcl('${b.name}','preg',this.value)" /></td>
+        <td>${b.exclSum.toLocaleString()}</td>
+        <td class="final-cell">${b.avail.toLocaleString()}</td>
+        <td>${totShare.toFixed(2)}%</td>
+        <td>${regShare.toFixed(2)}%</td>
+      </tr>`;
+    });
+  });
+  html += `<tr class="total-row">
+    <td class="c" colspan="3">전체 합계 (21개 지부)</td>
+    <td>${data.totalRaw.toLocaleString()}</td>
+    <td>${sRet.toLocaleString()}</td><td>${sLv.toLocaleString()}</td><td>${sPr.toLocaleString()}</td>
+    <td>${data.totalExcl.toLocaleString()}</td>
+    <td>${data.totalAvail.toLocaleString()}</td>
+    <td>100.00%</td><td class="c">-</td>
+  </tr>`;
+  document.getElementById("baseBody").innerHTML = html;
+}
+
+// ============================================================================
+// Pure-JS Offline File Parsers: ZIP + XLSX (OOXML) + CSV/TSV
+// ============================================================================
+function normalizeZipPath(p) {
+  let s = String(p || "").replace(/\\/g, "/").trim();
+  if (s.startsWith("/")) s = s.slice(1);
+  else if (!s.toLowerCase().startsWith("xl/")) s = "xl/" + s;
+  const parts = [];
+  s.split("/").forEach(seg => {
+    if (!seg || seg === ".") return;
+    if (seg === "..") parts.pop();
+    else parts.push(seg);
+  });
+  return parts.join("/");
+}
+
+async function readZipEntries(buffer) {
+  const bytes = new Uint8Array(buffer);
+  const dv = new DataView(buffer);
+
+  // Check OLE2 Compound File (.xls legacy or password-protected .xlsx)
+  if (bytes.length >= 8 && bytes[0] === 0xD0 && bytes[1] === 0xCF && bytes[2] === 0x11 && bytes[3] === 0xE0) {
+    throw new Error("구버전 엑셀(.xls) 또는 암호가 걸린 파일입니다. 엑셀에서 [다른 이름으로 저장 → Excel 통합 문서(.xlsx) 또는 CSV(UTF-8)]로 저장해 업로드해 주세요.");
+  }
+
+  let eocd = -1;
+  const minPos = Math.max(0, bytes.length - 65557);
+  for (let i = bytes.length - 22; i >= minPos; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd === -1) {
+    throw new Error("올바른 .xlsx(ZIP) 형식이 아닙니다. 엑셀에서 다시 저장하거나 CSV 형식으로 업로드해 주세요.");
+  }
+
+  const totalEntries = dv.getUint16(eocd + 10, true);
+  const cdOffset = dv.getUint32(eocd + 16, true);
+  if (cdOffset === 0xFFFFFFFF) {
+    throw new Error("대용량 ZIP64 형식은 지원하지 않습니다. 명부 시트만 별도 .xlsx 또는 .csv로 저장해 주세요.");
+  }
+
+  const utf8 = new TextDecoder("utf-8");
+  const utf8Fatal = new TextDecoder("utf-8", { fatal: true });
+  let eucKr = null;
+  try { eucKr = new TextDecoder("euc-kr"); } catch (e) {}
+
+  const entries = new Map();
+  const entriesLower = new Map();
+  let off = cdOffset;
+
+  for (let i = 0; i < totalEntries; i++) {
+    if (dv.getUint32(off, true) !== 0x02014b50) break;
+    const flags = dv.getUint16(off + 8, true);
+    const method = dv.getUint16(off + 10, true);
+    const compSize = dv.getUint32(off + 20, true);
+    const nameLen = dv.getUint16(off + 28, true);
+    const extraLen = dv.getUint16(off + 30, true);
+    const commentLen = dv.getUint16(off + 32, true);
+    const lhOff = dv.getUint32(off + 42, true);
+    const nameBytes = bytes.subarray(off + 46, off + 46 + nameLen);
+    let name;
+    if ((flags & 0x0800) !== 0) name = utf8.decode(nameBytes);
+    else {
+      try { name = utf8Fatal.decode(nameBytes); }
+      catch (e) { name = eucKr ? eucKr.decode(nameBytes) : utf8.decode(nameBytes); }
+    }
+    name = name.replace(/\\/g, "/");
+    const entry = { name, method, compSize, lhOff };
+    entries.set(name, entry);
+    entriesLower.set(name.toLowerCase(), entry);
+    off += 46 + nameLen + extraLen + commentLen;
+  }
+
+  async function getText(path) {
+    const clean = path.replace(/^\//, "");
+    const entry = entries.get(clean) || entriesLower.get(clean.toLowerCase());
+    if (!entry) return null;
+    if (dv.getUint32(entry.lhOff, true) !== 0x04034b50) {
+      throw new Error("손상된 압축 항목입니다: " + entry.name);
+    }
+    const lfNameLen = dv.getUint16(entry.lhOff + 26, true);
+    const lfExtraLen = dv.getUint16(entry.lhOff + 28, true);
+    const dataStart = entry.lhOff + 30 + lfNameLen + lfExtraLen;
+    const slice = bytes.subarray(dataStart, dataStart + entry.compSize);
+    let rawBytes;
+    if (entry.method === 0) {
+      rawBytes = slice;
+    } else if (entry.method === 8) {
+      if (typeof DecompressionStream === "undefined") {
+        throw new Error("이 브라우저는 내장 압축 해제를 지원하지 않습니다. 최신 크롬/엣지를 사용하거나 CSV 파일로 업로드해 주세요.");
+      }
+      const stream = new Blob([slice]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      rawBytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    } else {
+      throw new Error(`지원하지 않는 압축 방식(${entry.method})입니다. CSV 형식으로 저장해 업로드해 주세요.`);
+    }
+    return utf8.decode(rawBytes);
+  }
+
+  return { entries, getText };
+}
+
+function parseXml(xmlText) {
+  const doc = new DOMParser().parseFromString(xmlText, "application/xml");
+  if (doc.getElementsByTagName("parsererror").length > 0) {
+    throw new Error("엑셀 내부 XML 구조를 해석하지 못했습니다.");
+  }
+  return doc;
+}
+
+function extractRichText(container) {
+  let out = "";
+  function walk(node) {
+    if (node.nodeType !== 1) return;
+    if (node.localName === "rPh") return; // skip phonetic ruby
+    if (node.localName === "t") { out += node.textContent || ""; return; }
+    for (let i = 0; i < node.childNodes.length; i++) walk(node.childNodes[i]);
+  }
+  walk(container);
+  return out;
+}
+
+function colLettersToIndex(ref) {
+  const m = /^[A-Z]+/i.exec(ref || "");
+  if (!m) return -1;
+  const s = m[0].toUpperCase();
+  let idx = 0;
+  for (let i = 0; i < s.length; i++) idx = idx * 26 + (s.charCodeAt(i) - 64);
+  return idx - 1;
+}
+
+async function parseXlsxBuffer(buffer) {
+  const zip = await readZipEntries(buffer);
+  const wbXml = await zip.getText("xl/workbook.xml");
+  const relsXml = await zip.getText("xl/_rels/workbook.xml.rels");
+  if (!wbXml || !relsXml) {
+    throw new Error("엑셀 통합 문서 정보(workbook.xml)를 찾을 수 없습니다.");
+  }
+
+  const relDoc = parseXml(relsXml);
+  const relMap = {};
+  const relNodes = relDoc.getElementsByTagNameNS("*", "Relationship");
+  for (let i = 0; i < relNodes.length; i++) {
+    const id = relNodes[i].getAttribute("Id");
+    const target = relNodes[i].getAttribute("Target");
+    if (id && target) relMap[id] = normalizeZipPath(target);
+  }
+
+  const sharedStrings = [];
+  const ssXml = await zip.getText("xl/sharedStrings.xml");
+  if (ssXml) {
+    const ssDoc = parseXml(ssXml);
+    const siNodes = ssDoc.getElementsByTagNameNS("*", "si");
+    for (let i = 0; i < siNodes.length; i++) sharedStrings.push(extractRichText(siNodes[i]));
+  }
+
+  const wbDoc = parseXml(wbXml);
+  const sheetNodes = wbDoc.getElementsByTagNameNS("*", "sheet");
+  const sheets = [];
+  for (let i = 0; i < sheetNodes.length; i++) {
+    const sn = sheetNodes[i];
+    const name = sn.getAttribute("name") || `Sheet${i + 1}`;
+    const rId = sn.getAttribute("r:id") ||
+      sn.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id") ||
+      sn.getAttribute("id");
+    const targetPath = relMap[rId];
+    if (!targetPath) continue;
+    const sheetXml = await zip.getText(targetPath);
+    if (!sheetXml) continue;
+
+    const sDoc = parseXml(sheetXml);
+    const rowNodes = sDoc.getElementsByTagNameNS("*", "row");
+    const rawRows = [];
+    let maxCol = 0;
+    for (let r = 0; r < rowNodes.length; r++) {
+      const cells = [];
+      let lastCol = -1;
+      const cNodes = rowNodes[r].getElementsByTagNameNS("*", "c");
+      let hasVal = false;
+      for (let c = 0; c < cNodes.length; c++) {
+        const cn = cNodes[c];
+        const ref = cn.getAttribute("r");
+        let ci = colLettersToIndex(ref);
+        if (ci < 0) ci = lastCol + 1;
+        lastCol = ci;
+
+        const t = cn.getAttribute("t") || "";
+        let val = "";
+        if (t === "s") {
+          const vNode = cn.getElementsByTagNameNS("*", "v")[0];
+          const idx = vNode ? parseInt(vNode.textContent, 10) : NaN;
+          val = (!isNaN(idx) && sharedStrings[idx] !== undefined) ? sharedStrings[idx] : "";
+        } else if (t === "inlineStr") {
+          const isNode = cn.getElementsByTagNameNS("*", "is")[0];
+          val = isNode ? extractRichText(isNode) : "";
+        } else if (t === "e") {
+          val = "";
+        } else {
+          const vNode = cn.getElementsByTagNameNS("*", "v")[0];
+          val = vNode ? (vNode.textContent || "") : "";
+        }
+        val = String(val).replace(/\uFEFF/g, "").trim();
+        if (val !== "") hasVal = true;
+        cells[ci] = val;
+        if (ci + 1 > maxCol) maxCol = ci + 1;
+      }
+      if (hasVal) rawRows.push(cells);
+    }
+    const rows = rawRows.map(arr => {
+      const out = new Array(maxCol).fill("");
+      for (let k = 0; k < arr.length; k++) if (arr[k] !== undefined) out[k] = arr[k];
+      return out;
+    });
+    sheets.push({ name, rows });
+  }
+  if (!sheets.length) throw new Error("읽을 수 있는 워크시트가 없습니다.");
+  return sheets;
+}
+
+function parseCsvBuffer(buffer, fileName) {
+  const bytes = new Uint8Array(buffer);
+  let text;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch (e) {
+    try { text = new TextDecoder("euc-kr").decode(bytes); }
+    catch (e2) { text = new TextDecoder("utf-8").decode(bytes); }
+  }
+  text = text.replace(/^\uFEFF/, "");
+  const firstLine = text.split(/\r?\n/).find(l => l.trim() !== "") || "";
+  const isTab = /\.tsv$/i.test(fileName) || ((firstLine.match(/\t/g) || []).length > (firstLine.match(/,/g) || []).length);
+  const delim = isTab ? "\t" : ",";
+
+  const rows = [];
+  let row = [], cell = "", inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === "\"") {
+        if (text[i + 1] === "\"") { cell += "\""; i++; }
+        else inQuotes = false;
+      } else cell += ch;
+    } else {
+      if (ch === "\"") inQuotes = true;
+      else if (ch === delim) { row.push(cell.trim()); cell = ""; }
+      else if (ch === "\r" || ch === "\n") {
+        if (ch === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell.trim()); cell = "";
+        if (row.some(v => v !== "")) rows.push(row);
+        row = [];
+      } else cell += ch;
+    }
+  }
+  if (cell !== "" || row.length > 0) {
+    row.push(cell.trim());
+    if (row.some(v => v !== "")) rows.push(row);
+  }
+  const maxCol = rows.reduce((m, r) => Math.max(m, r.length), 0);
+  const padded = rows.map(r => {
+    const out = r.slice();
+    while (out.length < maxCol) out.push("");
+    return out;
+  });
+  return [{ name: fileName, rows: padded }];
+}
+
+// Branch Normalization & Smart Sheet/Column Detection
+function normalizeBranch(raw) {
+  let s = String(raw || "").replace(/[\uFEFF\u200B\u00A0\s"']/g, "").trim();
+  if (!s) return { matched: null, skip: true };
+  if (/^(합계|계|총계|소계|전체합계|전체|지부|지부명|소속|소속지부|권역)$/.test(s) || /(소계|합계)$/.test(s)) {
+    return { matched: null, skip: true };
+  }
+  if (BRANCH_SET.has(s)) return { matched: s, skip: false };
+  const noParen = s.replace(/\(.*?\)/g, "");
+  if (BRANCH_SET.has(noParen)) return { matched: noParen, skip: false };
+  const stripped = noParen.replace(/지부$/, "");
+  if (BRANCH_SET.has(stripped)) return { matched: stripped, skip: false };
+  if (stripped === "대전본부") return { matched: "대전지역본부", skip: false };
+  return { matched: null, skip: false, rawLabel: s };
+}
+
+function detectHeaderAndCols(rows) {
+  const limit = Math.min(rows.length, 15);
+  let bestRow = 0, bestScore = -1;
+  for (let r = 0; r < limit; r++) {
+    let sc = 0;
+    const joined = rows[r].map(v => String(v || "").replace(/\s+/g, ""));
+    if (joined.some(h => /^(지부|지부명|소속지부|소속|branch)$/i.test(h) || /지부/.test(h))) sc += 5;
+    if (joined.some(h => /^(성명|이름|조합원명|명부)$/.test(h))) sc += 3;
+    if (joined.some(h => /(조합원수|인원수|명부조합원|가용조합원|인원)/.test(h))) sc += 3;
+    if (sc > bestScore) { bestScore = sc; bestRow = r; }
+  }
+  if (bestScore <= 0) bestRow = 0;
+
+  const headers = (rows[bestRow] || []).map(v => String(v || "").trim());
+  const hNorm = headers.map(h => h.replace(/\s+/g, ""));
+
+  let branchCol = hNorm.findIndex(h => /^(지부|지부명|소속지부|소속|branch)$/i.test(h));
+  if (branchCol < 0) branchCol = hNorm.findIndex(h => h.includes("지부"));
+  if (branchCol < 0) {
+    // Score columns by matching known branch names in body rows
+    const sample = rows.slice(bestRow + 1, bestRow + 60);
+    let maxMatches = 0;
+    for (let c = 0; c < headers.length; c++) {
+      let m = 0;
+      sample.forEach(rw => { if (normalizeBranch(rw[c]).matched) m++; });
+      if (m > maxMatches) { maxMatches = m; branchCol = c; }
+    }
+    if (branchCol < 0) branchCol = 0;
+  }
+
+  let countCol = hNorm.findIndex(h => /(명부조합원|조합원수|인원수|총원|인원)/.test(h) && !/비중|비율|배정|제외|가용/.test(h));
+  if (countCol < 0) countCol = hNorm.findIndex(h => /(가용조합원|조합원|인원|수)/.test(h) && !/비중|비율|순번|지부/.test(h));
+
+  let nameCol = hNorm.findIndex(h => /^(성명|이름|조합원명|직원명)$/.test(h));
+  if (nameCol < 0) nameCol = hNorm.findIndex(h => /(성명|이름)/.test(h));
+
+  // Detect mode: if body rows are <= 35 AND countCol exists with numeric values in most matched rows -> aggregate
+  const dataRows = rows.slice(bestRow + 1);
+  let matchedRows = 0, numericInCount = 0;
+  dataRows.forEach(rw => {
+    if (normalizeBranch(rw[branchCol]).matched) {
+      matchedRows++;
+      if (countCol >= 0) {
+        const num = parseFloat(String(rw[countCol] || "").replace(/[,명\s]/g, ""));
+        if (!isNaN(num) && num >= 0) numericInCount++;
+      }
+    }
+  });
+  const mode = (matchedRows > 0 && matchedRows <= 35 && countCol >= 0 && numericInCount >= Math.max(1, Math.floor(matchedRows * 0.7)))
+    ? "aggregate" : "individual";
+
+  return { headerRow: bestRow, branchCol, countCol: countCol >= 0 ? countCol : 0, nameCol, mode, matchedRows };
+}
+
+function scoreSheet(sheet) {
+  if (!sheet.rows.length) return -1;
+  const det = detectHeaderAndCols(sheet.rows);
+  let sc = det.matchedRows * 2;
+  if (/명부/.test(sheet.name)) sc += 500;
+  if (/조합원/.test(sheet.name) && det.matchedRows >= 15) sc += 200;
+  if (det.mode === "individual" && det.matchedRows >= 50) sc += 400;
+  return sc;
+}
+
+// Upload Handlers & Modal UI
+function triggerUpload() {
+  const inp = document.getElementById("rosterFileInput");
+  inp.value = "";
+  inp.click();
+}
+
+async function handleRosterFile(file) {
+  if (!file) return;
+  try {
+    const ext = (file.name.split(".").pop() || "").toLowerCase();
+    if (ext === "xls") {
+      throw new Error("구버전 엑셀(.xls) 파일은 지원하지 않습니다. 엑셀에서 [다른 이름으로 저장 → Excel 통합 문서(.xlsx) 또는 CSV(UTF-8)]로 저장한 뒤 업로드해 주세요.");
+    }
+    const buf = await file.arrayBuffer();
+    const sheets = (ext === "csv" || ext === "tsv")
+      ? parseCsvBuffer(buf, file.name)
+      : await parseXlsxBuffer(buf);
+
+    let bestIdx = 0, bestSc = -1;
+    sheets.forEach((sh, idx) => {
+      const sc = scoreSheet(sh);
+      if (sc > bestSc) { bestSc = sc; bestIdx = idx; }
+    });
+
+    uploadSession = { fileName: file.name, sheets, sheetIdx: bestIdx };
+    openUploadModal();
+  } catch (err) {
+    alert("파일을 불러오지 못했습니다.\n\n" + (err.message || err));
+  }
+}
+
+function colLetter(idx) {
+  let s = "", n = idx + 1;
+  while (n > 0) {
+    const rem = (n - 1) % 26;
+    s = String.fromCharCode(65 + rem) + s;
+    n = Math.floor((n - 1) / 26);
+  }
+  return s;
+}
+
+function populateSheetControls(sheetIdx, overrideHeaderRow) {
+  const sh = uploadSession.sheets[sheetIdx];
+  const det = detectHeaderAndCols(sh.rows);
+  const hRow = (typeof overrideHeaderRow === "number" && overrideHeaderRow >= 0 && overrideHeaderRow < sh.rows.length)
+    ? overrideHeaderRow : det.headerRow;
+
+  document.getElementById("pvHeaderRow").value = hRow + 1;
+  document.getElementById("pvHeaderRow").max = Math.max(1, sh.rows.length);
+
+  const headers = sh.rows[hRow] || [];
+  const opts = headers.map((h, i) => `<option value="${i}">${colLetter(i)}열: ${escHtml(h || "(빈 제목)")}</option>`).join("");
+  document.getElementById("pvBranchCol").innerHTML = opts;
+  document.getElementById("pvCountCol").innerHTML = opts;
+  document.getElementById("pvNameCol").innerHTML = `<option value="-1">(선택 안 함)</option>` + opts;
+
+  document.getElementById("pvBranchCol").value = Math.min(det.branchCol, Math.max(0, headers.length - 1));
+  document.getElementById("pvCountCol").value = Math.min(det.countCol, Math.max(0, headers.length - 1));
+  document.getElementById("pvNameCol").value = det.nameCol >= 0 ? det.nameCol : -1;
+  document.getElementById("pvMode").value = det.mode;
+}
+
+function openUploadModal() {
+  document.getElementById("modalTitle").textContent = `엑셀 명부 업로드 미리보기 — ${uploadSession.fileName}`;
+  const sel = document.getElementById("pvSheet");
+  sel.innerHTML = uploadSession.sheets.map((s, i) => `<option value="${i}">${escHtml(s.name)} (${s.rows.length.toLocaleString()}행)</option>`).join("");
+  sel.value = uploadSession.sheetIdx;
+  populateSheetControls(uploadSession.sheetIdx);
+  document.getElementById("optResetExcl").checked = false;
+  document.getElementById("optRefitRatios").checked = false;
+  recomputeUploadPreview();
+  document.getElementById("uploadModal").classList.add("show");
+}
+
+function closeUploadModal() {
+  document.getElementById("uploadModal").classList.remove("show");
+  uploadSession = null;
+}
+
+function onSheetChange() {
+  uploadSession.sheetIdx = parseInt(document.getElementById("pvSheet").value, 10) || 0;
+  populateSheetControls(uploadSession.sheetIdx);
+  recomputeUploadPreview();
+}
+
+function onHeaderRowChange() {
+  const hr = Math.max(0, (parseInt(document.getElementById("pvHeaderRow").value, 10) || 1) - 1);
+  populateSheetControls(uploadSession.sheetIdx, hr);
+  recomputeUploadPreview();
+}
+
+function recomputeUploadPreview() {
+  if (!uploadSession) return;
+  const sh = uploadSession.sheets[uploadSession.sheetIdx];
+  const hRow = Math.max(0, (parseInt(document.getElementById("pvHeaderRow").value, 10) || 1) - 1);
+  const mode = document.getElementById("pvMode").value;
+  const branchCol = parseInt(document.getElementById("pvBranchCol").value, 10) || 0;
+  const countCol = parseInt(document.getElementById("pvCountCol").value, 10) || 0;
+  const nameCol = parseInt(document.getElementById("pvNameCol").value, 10);
+
+  document.getElementById("pvCountColWrap").style.display = mode === "aggregate" ? "block" : "none";
+  document.getElementById("pvNameColWrap").style.display = mode === "individual" ? "block" : "none";
+
+  const newCounts = {};
+  ALL_BRANCHES.forEach(b => newCounts[b] = 0);
+  const unrecognized = {};
+  const seenPairs = new Set();
+  let dupCount = 0;
+
+  sh.rows.slice(hRow + 1).forEach(rw => {
+    const res = normalizeBranch(rw[branchCol]);
+    if (res.skip) return;
+    if (!res.matched) {
+      unrecognized[res.rawLabel] = (unrecognized[res.rawLabel] || 0) + 1;
+      return;
+    }
+    if (mode === "individual") {
+      newCounts[res.matched] += 1;
+      if (nameCol >= 0) {
+        const nm = String(rw[nameCol] || "").trim();
+        if (nm) {
+          const key = `${res.matched}|${nm}`;
+          if (seenPairs.has(key)) dupCount++;
+          else seenPairs.add(key);
+        }
+      }
+    } else {
+      const nVal = parseFloat(String(rw[countCol] || "").replace(/[,명\s]/g, ""));
+      if (!isNaN(nVal) && nVal >= 0) newCounts[res.matched] += Math.round(nVal);
+    }
+  });
+
+  const oldTotal = ALL_BRANCHES.reduce((a, b) => a + (state.branchCounts[b] || 0), 0);
+  const newTotal = ALL_BRANCHES.reduce((a, b) => a + newCounts[b], 0);
+  const diffTotal = newTotal - oldTotal;
+  uploadSession.pendingCounts = newCounts;
+  uploadSession.pendingTotal = newTotal;
+  uploadSession.pendingModeLabel = mode === "individual" ? "개별 명부형" : "지부별 집계표형";
+  uploadSession.pendingDupCount = dupCount;
+
+  document.getElementById("pvSummary").innerHTML =
+    `매칭 총원: <span style="color:var(--steel)">${newTotal.toLocaleString()}명</span> (기존 ${oldTotal.toLocaleString()}명 / 변동 ${diffTotal >= 0 ? "+" : ""}${diffTotal.toLocaleString()}명)` +
+    (dupCount > 0 ? ` · <span class="badge badge-warn">동일(지부·성명) 중복 ${dupCount}건 — 행 수 그대로 집계</span>` : "");
+
+  const unrecKeys = Object.keys(unrecognized);
+  let warnHtml = "";
+  if (unrecKeys.length > 0) {
+    const listStr = unrecKeys.slice(0, 12).map(k => `${escHtml(k)}(${unrecognized[k]}건)`).join(", ") +
+      (unrecKeys.length > 12 ? ` 외 ${unrecKeys.length - 12}종` : "");
+    warnHtml += `<div class="warn-box"><strong>미매칭 지부명 ${unrecKeys.length}종 제외됨:</strong> ${listStr}<br />표준 21개 지부명(예: 대전동부, 대전지역본부 등)을 확인하거나 다른 시트/컬럼을 선택하세요.</div>`;
+  }
+  const zeroBranches = ALL_BRANCHES.filter(b => newCounts[b] === 0);
+  if (newTotal > 0 && zeroBranches.length > 0) {
+    warnHtml += `<div class="warn-box"><strong>0명 집계 지부 (${zeroBranches.length}곳):</strong> ${zeroBranches.join(", ")}</div>`;
+  }
+  document.getElementById("pvWarnings").innerHTML = warnHtml;
+
+  let diffHtml = "";
+  REGIONS_DEF.forEach(r => {
+    r.branches.forEach(b => {
+      const oldV = state.branchCounts[b] || 0;
+      const newV = newCounts[b];
+      const d = newV - oldV;
+      const dCls = d > 0 ? "diff-plus" : (d < 0 ? "diff-minus" : "");
+      diffHtml += `<tr>
+        <td class="c">${r.id}</td>
+        <td class="l"><strong>${b}</strong></td>
+        <td>${oldV.toLocaleString()}명</td>
+        <td class="final-cell">${newV.toLocaleString()}명</td>
+        <td class="${dCls}">${d > 0 ? "+" : ""}${d.toLocaleString()}명</td>
+        <td class="c">${newV === 0 ? `<span class="badge badge-warn">0명</span>` : (d === 0 ? "-" : "변동")}</td>
+      </tr>`;
+    });
+  });
+  diffHtml += `<tr class="total-row">
+    <td class="c" colspan="2">합계 (21개 지부)</td>
+    <td>${oldTotal.toLocaleString()}명</td>
+    <td>${newTotal.toLocaleString()}명</td>
+    <td>${diffTotal >= 0 ? "+" : ""}${diffTotal.toLocaleString()}명</td>
+    <td class="c">${newTotal > 0 ? "적용 가능" : "데이터 없음"}</td>
+  </tr>`;
+  document.getElementById("pvDiffBody").innerHTML = diffHtml;
+  document.getElementById("btnApplyUpload").disabled = newTotal <= 0;
+}
+
+function applyUpload() {
+  if (!uploadSession || uploadSession.pendingTotal <= 0) return;
+  state.branchCounts = { ...uploadSession.pendingCounts };
+
+  const resetExcl = document.getElementById("optResetExcl").checked;
+  ALL_BRANCHES.forEach(b => {
+    if (resetExcl) {
+      state.exclusions[b] = { retire: 0, leave: 0, preg: 0 };
+    } else {
+      // Cap existing exclusions so total never exceeds new branch headcount
+      let remain = state.branchCounts[b];
+      const ex = state.exclusions[b] || { retire: 0, leave: 0, preg: 0 };
+      const r = Math.min(remain, Number(ex.retire)||0); remain -= r;
+      const l = Math.min(remain, Number(ex.leave)||0); remain -= l;
+      const p = Math.min(remain, Number(ex.preg)||0);
+      state.exclusions[b] = { retire: r, leave: l, preg: p };
+    }
+  });
+
+  const now = new Date();
+  const stamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+  state.rosterMeta = {
+    source: "업로드 명부",
+    fileName: uploadSession.fileName,
+    uploadedAt: stamp,
+    modeLabel: uploadSession.pendingModeLabel,
+    dupCount: uploadSession.pendingDupCount
+  };
+
+  if (document.getElementById("optRefitRatios").checked) {
+    fitRatiosToCurrentRoster(true);
+  }
+  const appliedCount = uploadSession.pendingTotal;
+  closeUploadModal();
+  renderAll();
+  showToast(`새 명부(${appliedCount.toLocaleString()}명)를 적용해 전 시트를 갱신했습니다.`);
+}
+
+function resetDefaultRoster() {
+  if (!confirm("내장된 기본 명부(조합원명부.xlsx, 1,132명)로 복원할까요?")) return;
+  state.branchCounts = { ...DEFAULT_COUNTS };
+  state.rosterMeta = { source: "기본 명부", fileName: "조합원명부.xlsx (내장)", uploadedAt: "", modeLabel: "개별 명부형", dupCount: 7 };
+  renderAll();
+  showToast("기본 명부(1,132명)로 복원했습니다.");
+}
+
+// General Actions
+function setTarget(n) {
+  state.target = n;
+  document.getElementById("targetInput").value = n;
+  renderAll();
+}
+function updateRatio(regId, val) {
+  state.ratios[regId] = Math.max(0, Number(val) || 0);
+  renderAll();
+}
+function resetRatios() {
+  REGIONS_DEF.forEach(r => state.ratios[r.id] = r.defaultRatio);
+  renderAll();
+  showToast("제16조 확정 비율(30/43/15/12%)로 복원했습니다.");
+}
+function fitRatiosToCurrentRoster(silent) {
+  const data = getAvailData();
+  if (data.totalAvail <= 0) return;
+  const alloc = largestRemainder(100, data.regions.map(r => ({ weight: r.avail, tiebreak: r.avail })));
+  data.regions.forEach((r, idx) => state.ratios[r.id] = alloc[idx].final);
+  if (!silent) {
+    renderAll();
+    const summary = data.regions.map(r => `${r.id.replace("권역","")}${state.ratios[r.id]}`).join("/");
+    showToast(`현재 가용 인원 비중에 맞춰 비율(${summary}%)을 재산정했습니다.`);
+  }
+}
+function updateExcl(branch, field, val) {
+  const raw = state.branchCounts[branch] || 0;
+  state.exclusions[branch][field] = Math.max(0, Math.min(raw, Math.round(Number(val) || 0)));
+  renderAll();
+}
+function resetExclusions() {
+  ALL_BRANCHES.forEach(b => state.exclusions[b] = { retire: 0, leave: 0, preg: 0 });
+  renderAll();
+  showToast("제12조 제외 인원을 모두 0명으로 초기화했습니다.");
+}
+function updateRotation(branch, idx, val) {
+  state.rotation[branch][idx] = val === "" ? "" : Number(val);
+  renderAll();
+}
+function clearRotation() {
+  if (!confirm("윤번 관리 대장의 기록을 모두 초기화할까요?")) return;
+  ALL_BRANCHES.forEach(b => state.rotation[b] = Array(10).fill(""));
+  renderAll();
+  showToast("윤번 관리 대장을 초기화했습니다.");
+}
+function recordZeroRemainders() {
+  if (!lastComputed) return;
+  let recorded = 0;
+  lastComputed.calc.regionResults.forEach(r => {
+    r.branchResults.forEach(b => {
+      if (b.final === 0 && b.rem > 0) {
+        const arr = state.rotation[b.name];
+        const emptyIdx = arr.findIndex(v => v === "" || v === null);
+        if (emptyIdx !== -1) {
+          arr[emptyIdx] = Number(b.rem.toFixed(2));
+          recorded++;
+        }
+      }
+    });
+  });
+  renderAll();
+  showToast(recorded > 0 ? `0명 배정 지부 ${recorded}곳의 잔여소수를 윤번대장에 기록했습니다.` : "기록할 0명 배정 지부가 없거나 10회차가 모두 찼습니다.");
+}
+
+function copyAllocationText() {
+  if (!lastComputed) return;
+  const evTitle = document.getElementById("eventTitle").value;
+  const evType = document.getElementById("eventType").value;
+  const lines = [`[대전충남본부 행사동원 배정안] ${evTitle} (${evType}) - 총 ${state.target}명`];
+  lastComputed.calc.regionResults.forEach(r => {
+    lines.push(`■ ${r.id} (${r.final}명): ` + r.branchResults.map(b => `${b.name} ${b.final}명`).join(", "));
+  });
+  const text = lines.join("\n");
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast("권역·지부별 배정 결과를 클립보드에 복사했습니다."))
+      .catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.left = "-9999px";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    showToast("권역·지부별 배정 결과를 클립보드에 복사했습니다.");
+  } catch (e) {
+    alert(text);
+  }
+  document.body.removeChild(ta);
+}
+
+function downloadCSV(filename, rows) {
+  const csv = "\uFEFF" + rows.map(r => r.map(v => {
+    const s = String(v == null ? "" : v);
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function exportCSV() {
+  if (!lastComputed) return;
+  const rows = [["권역","지부명","가용조합원","권역내비중(%)","권역배정","정확배정","기본정수","잔여소수","추가배정","최종배정(명)"]];
+  lastComputed.calc.regionResults.forEach(r => {
+    r.branchResults.forEach(b => {
+      rows.push([r.id, b.name, b.avail, (b.regShare*100).toFixed(2), r.final, b.exact.toFixed(2), b.base, b.rem.toFixed(2), b.add, b.final]);
+    });
+  });
+  downloadCSV(`대전충남본부_동원배정_${state.target}명.csv`, rows);
+  showToast("배정 결과 CSV 파일을 다운로드했습니다.");
+}
+
+function exportBaseCSV() {
+  const data = getAvailData();
+  const rows = [["권역","지부명","명부조합원수","공로연수","휴직자","임산부","가용조합원수"]];
+  data.regions.forEach(r => {
+    r.branches.forEach(b => rows.push([r.id, b.name, b.raw, b.retire, b.leave, b.preg, b.avail]));
+  });
+  downloadCSV("대전충남본부_조합원현황_집계표.csv", rows);
+  showToast("현재 조합원 현황 CSV 파일을 다운로드했습니다.");
+}
+
+function downloadTemplateCSV() {
+  const rows = [["지부","성명"],["계룡","홍길동"],["대전동부","김철수"],["대전지역본부","이영희"],["천안","박민수"]];
+  downloadCSV("조합원명부_업로드샘플.csv", rows);
+  showToast("개별 명부 업로드 샘플(.csv)을 다운로드했습니다.");
+}
+
+// Init
+loadState();
+document.getElementById("targetInput").value = state.target;
+document.getElementById("targetInput").addEventListener("input", e => {
+  state.target = Number(e.target.value) || 1;
+  renderAll();
+});
+document.getElementById("eventType").addEventListener("change", renderAll);
+document.getElementById("rosterFileInput").addEventListener("change", e => handleRosterFile(e.target.files[0]));
+
+const dz = document.getElementById("dropzone");
+dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+dz.addEventListener("drop", e => {
+  e.preventDefault();
+  dz.classList.remove("dragover");
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) handleRosterFile(e.dataTransfer.files[0]);
+});
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+renderAll();
+</script>
+</body>
+</html>

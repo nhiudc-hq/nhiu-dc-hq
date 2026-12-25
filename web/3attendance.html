@@ -52,8 +52,9 @@
     .top-banner-right {
       display: flex;
       align-items: center;
+      justify-content: flex-end;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       flex-shrink: 0;
       margin-left: auto;
     }
@@ -120,14 +121,18 @@
     .top-sub-item strong { color: #ffffff; }
 
     .btn-nav-top {
+      height: 32px;
       background: #0f172a;
       color: #e2e8f0;
       border: 1px solid #475569;
-      padding: 5px 10px;
+      padding: 0 10px;
       border-radius: 7px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       white-space: nowrap;
       flex-shrink: 0;
       transition: all 0.15s ease;
@@ -137,29 +142,53 @@
       color: #ffffff;
     }
     .btn-admin-top {
+      height: 32px;
       background: #f59e0b;
       color: #0f172a;
       border: 1px solid #fbbf24;
-      padding: 9px 15px;
-      border-radius: 10px;
-      font-size: 0.88rem;
+      padding: 0 12px;
+      border-radius: 7px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 5px;
       white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25);
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.25);
       transition: background 0.15s ease, transform 0.1s ease;
     }
     .btn-admin-top:hover {
       background: #fbbf24;
     }
+    .btn-logout-top {
+      height: 32px;
+      background: rgba(239, 68, 68, 0.18);
+      color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      padding: 0 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-logout-top:hover {
+      background: rgba(239, 68, 68, 0.35);
+      color: #fff;
+    }
     .top-sync-pill {
+      height: 32px;
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 6px 11px;
+      padding: 0 11px;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
@@ -167,6 +196,7 @@
       border: 1px solid rgba(16, 185, 129, 0.35);
       color: #6ee7b7;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .top-sync-pill.error {
       background: rgba(239, 68, 68, 0.16);
@@ -725,6 +755,7 @@
       <button type="button" class="btn-nav-top" onclick="navigateToSystem('community')">💬 커뮤니티</button>
       <button type="button" class="btn-nav-top" onclick="navigateToSystem('docgen')">📝 문서작성</button>
       <span class="top-sync-pill" id="top-sync-pill">• 시트 연결 중...</span>
+      <button type="button" class="btn-logout-top" id="btn-admin-logout" onclick="adminLogout()">로그아웃</button>
       <button type="button" class="btn-admin-top" onclick="openAdminSettingsEntry()">⚙️ 관리자 설정</button>
     </div>
   </div>
@@ -1363,6 +1394,7 @@
   const ATTENDANCE_HANDOFF_KEY = 'nhis_dc_attendance_to_report_v1';
   const SCHEDULE_TO_MEETING_KEY = 'nhis_dc_schedule_to_meeting_v1';
   const ADMIN_PIN_STORAGE_KEY = 'nhis_dc_attendance_admin_pin_v1';
+  const ADMIN_SESSION_KEY = 'nhis_dc_attendance_admin_session_v1';
   const TRAVEL_CALC_MODE_KEY = 'nhis_dc_travel_calc_mode_v1';
   const MEMBER_ONEWAY_KM_KEY = 'nhis_dc_member_oneway_km_v1';
 
@@ -1657,7 +1689,9 @@
     cacheList: []
   };
   let IS_NEW_MEETING_MODE = false;
-  let isAdminAuthenticated = false;
+  let isAdminAuthenticated = (function() {
+    try { return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1'; } catch (e) { return false; }
+  })();
   let PENDING_NEW_MEETING_PREFILL = null;
   let PENDING_AFTER_AUTH_ACTION = 'settings';
   let isAdminSettingsMinimized = false;
@@ -1673,6 +1707,10 @@
   function applyAdminAccessUi() {
     const tabsBar = document.getElementById('main-tabs-bar');
     if (tabsBar) tabsBar.classList.toggle('admin-unlocked', Boolean(isAdminAuthenticated));
+
+    const logoutBtn = document.getElementById('btn-admin-logout');
+    if (logoutBtn) logoutBtn.style.display = isAdminAuthenticated ? 'inline-flex' : 'none';
+
     if (!isAdminAuthenticated && (
       document.getElementById('panel-members').classList.contains('active') ||
       document.getElementById('panel-sheet').classList.contains('active') ||
@@ -2569,6 +2607,7 @@
 
   function completeAdminLoginSuccess() {
     isAdminAuthenticated = true;
+    try { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); } catch (e) {}
     applyAdminAccessUi();
     closeAdminLoginModal();
     if (['members', 'sheet', 'stats'].includes(PENDING_AFTER_AUTH_ACTION)) {
@@ -2577,6 +2616,15 @@
       switchMainTab('members');
       openAdminSettingsModal();
     }
+  }
+
+  function adminLogout() {
+    if (!confirm('관리자 권한을 해제(로그아웃)하시겠습니까?')) return;
+    isAdminAuthenticated = false;
+    try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (e) {}
+    closeAdminSettingsModal();
+    applyAdminAccessUi();
+    switchMainTab('scan');
   }
 
   function submitAdminLogin() {

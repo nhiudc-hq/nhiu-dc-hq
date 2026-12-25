@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>공지문작성</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --nhiu-blue: #1E2878;
+            --nhiu-red: #D6001C;
+            --frame-w: 10px;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+
+        /* A4 규격 (210mm x 297mm = 1 : 1.4142) 유지 */
+        .infographic-paper {
+            aspect-ratio: 210 / 297;
+            width: 100%;
+            max-width: 720px;
+            background-color: #ffffff;
+            box-sizing: border-box;
+        }
+
+        /* 비대칭 청·적 테두리 프레임 */
+        .asymmetric-frame {
+            position: relative;
+        }
+
+        .frame-seg {
+            position: absolute;
+            pointer-events: none;
+            box-sizing: border-box;
+        }
+
+        /* 1. 상단 테두리 (좌 -> 우): 왼쪽 위 짧은 파랑 + 긴 빨강 */
+        .frame-top-blue {
+            top: 0;
+            left: 0;
+            width: 24%;
+            height: var(--frame-w);
+            background-color: var(--nhiu-blue);
+            z-index: 23;
+        }
+        .frame-top-red {
+            top: 0;
+            left: 24%;
+            width: 76%;
+            height: var(--frame-w);
+            background-color: var(--nhiu-red);
+            z-index: 21;
+        }
+
+        /* 2. 우측 테두리 (위 -> 아래): 긴 파랑 + 짧은 빨강 */
+        .frame-right-blue {
+            top: 0;
+            right: 0;
+            width: var(--frame-w);
+            height: 74%;
+            background-color: var(--nhiu-blue);
+            z-index: 22;
+        }
+        .frame-right-red {
+            top: 74%;
+            right: 0;
+            width: var(--frame-w);
+            height: 26%;
+            background-color: var(--nhiu-red);
+            z-index: 21;
+        }
+
+        /* 3. 하단 테두리 (오른쪽 -> 왼쪽): 긴 파랑 + 짧은 빨강 */
+        .frame-bottom-blue {
+            bottom: 0;
+            right: 0;
+            width: 74%;
+            height: var(--frame-w);
+            background-color: var(--nhiu-blue);
+            z-index: 22;
+        }
+        .frame-bottom-red {
+            bottom: 0;
+            left: 0;
+            width: 26%;
+            height: var(--frame-w);
+            background-color: var(--nhiu-red);
+            z-index: 21;
+        }
+
+        /* 4. 좌측 테두리 (아래 -> 위): 긴 파랑 + 짧은 빨강 */
+        .frame-left-blue {
+            bottom: 0;
+            left: 0;
+            width: var(--frame-w);
+            height: 74%;
+            background-color: var(--nhiu-blue);
+            z-index: 22;
+        }
+        .frame-left-red {
+            top: 0;
+            left: 0;
+            width: var(--frame-w);
+            height: 26%;
+            background-color: var(--nhiu-red);
+            z-index: 21;
+        }
+
+        /* 중앙 배경 워터마크: 색상을 연하게 뺀(탈색/그레이스케일 + 저투명도) 심볼을 텍스트·표 전면에 배치 */
+        .watermark-layer {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 20;
+            overflow: hidden;
+        }
+
+        .watermark-graphic {
+            width: 72%;
+            max-width: 490px;
+            opacity: 0.08;
+            filter: grayscale(100%) contrast(110%);
+            transform: translateY(8px);
+            user-select: none;
+        }
+
+        /* 인쇄 시 제어 패널 숨기고 공지문만 A4 규격(210mm x 297mm)에 맞춰 1페이지로 출력 */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+            body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-container {
+                width: 210mm !important;
+                height: 297mm !important;
+                max-width: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            #capture-area {
+                width: 210mm !important;
+                height: 297mm !important;
+                max-width: 210mm !important;
+                aspect-ratio: auto !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+            }
+        }
+    </style>
+    <script>
+        // 이미지 로드 실패 시 공식 본부 로고 SVG로 안전하게 대체하는 전역 함수
+        function fallbackBottomLogo() {
+            const img = document.getElementById('bottom-logo-img');
+            const svgFallback = document.getElementById('bottom-logo-svg');
+            if (img) img.style.display = 'none';
+            if (svgFallback) svgFallback.classList.remove('hidden');
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- 토스트 메시지 알림 영역 -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 상단 제어 바 -->
+    <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 class="text-lg sm:text-xl font-extrabold text-[#1E2878] tracking-tight">
+                    공지문작성
+                </h1>
+                <p class="text-xs text-slate-500">
+                    A4 규격(210×297mm) · 2줄 제목 지원 · 연한 심볼 배경 워터마크 · 안내 문구 버튼 토글
+                </p>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="doc-sync-badge" class="hidden px-2.5 py-1 text-xs font-bold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    ✓ 공문 연동됨
+                </span>
+                <button type="button" onclick="loadFromOfficialDoc(true)" class="px-3 py-2 text-xs sm:text-sm font-bold rounded-lg border border-emerald-600 text-emerald-700 hover:bg-emerald-50 transition cursor-pointer">
+                    📄 공문 불러오기
+                </button>
+                <button type="button" onclick="window.location.href='4docgen_3.html'" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+                    ← 공문작성
+                </button>
+                <button type="button" onclick="resetDefault()" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+                    초기화
+                </button>
+                <button type="button" onclick="downloadPNG()" class="px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg bg-[#1E2878] text-white hover:bg-[#151c57] transition shadow-sm cursor-pointer">
+                    PNG 저장
+                </button>
+                <button type="button" onclick="window.print()" class="px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg bg-[#D6001C] text-white hover:bg-[#b30017] transition shadow-sm cursor-pointer">
+                    인쇄 / PDF
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 워크스페이스 -->
+    <main class="print-container max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start flex-1">
+        <!-- 좌측 편집 제어 패널 (5칸) -->
+        <section class="no-print lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-5">
+            <!-- 1. 빠른 템플릿 불러오기 (총회 추가) -->
+            <div class="space-y-2">
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-[#1E2878]">
+                    1. 빠른 회의·교육·총회 템플릿
+                </label>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <button type="button" onclick="applyPreset('operations')" class="px-3 py-2 text-xs font-bold rounded-lg border border-slate-200 hover:border-[#1E2878] hover:bg-blue-50/50 text-slate-800 text-left transition cursor-pointer">
+                        본부운영위원회
+                    </button>
+                    <button type="button" onclick="applyPreset('executive')" class="px-3 py-2 text-xs font-bold rounded-lg border border-slate-200 hover:border-[#1E2878] hover:bg-blue-50/50 text-slate-800 text-left transition cursor-pointer">
+                        상무집행위원회
+                    </button>
+                    <button type="button" onclick="applyPreset('education')" class="px-3 py-2 text-xs font-bold rounded-lg border border-slate-200 hover:border-[#D6001C] hover:bg-red-50/50 text-slate-800 text-left transition cursor-pointer">
+                        조합원교육
+                    </button>
+                    <button type="button" onclick="applyPreset('branches')" class="px-3 py-2 text-xs font-bold rounded-lg border border-slate-200 hover:border-[#1E2878] hover:bg-blue-50/50 text-slate-800 text-left transition cursor-pointer">
+                        지부장단 회의
+                    </button>
+                    <button type="button" onclick="applyPreset('assembly')" class="px-3 py-2 text-xs font-extrabold rounded-lg border border-red-200 bg-red-50/40 hover:border-[#D6001C] hover:bg-red-50 text-[#D6001C] text-left transition cursor-pointer">
+                        조합원 총회
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. 회의 제목 및 크기 조절 (2줄 분리 가능) -->
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+                <div class="flex items-center justify-between">
+                    <label for="input-title" class="text-xs font-extrabold text-[#1E2878]">
+                        2. 공지 제목 (Enter 줄바꿈으로 2줄 분리 가능)
+                    </label>
+                    <span id="title-size-label" class="text-[11px] font-semibold text-slate-500">40px</span>
+                </div>
+                <textarea id="input-title" rows="2" oninput="updatePreview()" placeholder="제목을 입력하세요 (Enter로 2줄 분리)"
+                    class="w-full px-3 py-2 text-sm font-bold leading-snug border border-slate-300 rounded-lg focus:outline-none focus:border-[#1E2878] resize-none">2027년 제1차
+본부운영위원회 개최</textarea>
+                <input id="input-title-size" type="range" min="26" max="54" value="40" oninput="updatePreview()"
+                    class="w-full accent-[#1E2878] cursor-pointer">
+            </div>
+
+            <!-- 3. 일시 · 장소 · 참석대상 -->
+            <div class="space-y-3 pt-2 border-t border-slate-100">
+                <label class="block text-xs font-extrabold text-[#1E2878]">
+                    3. 핵심 안내 항목 (년·월·일 표기)
+                </label>
+                <div>
+                    <label for="input-date" class="block text-xs font-semibold text-slate-600 mb-1">일시</label>
+                    <input id="input-date" type="text" oninput="updatePreview()" value="2027년 1월 11일(월) 10:30"
+                        class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1E2878]">
+                </div>
+                <div>
+                    <label for="input-place" class="block text-xs font-semibold text-slate-600 mb-1">장소</label>
+                    <input id="input-place" type="text" oninput="updatePreview()" value="지역본부 7층 회의실"
+                        class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#D6001C]">
+                </div>
+                <div>
+                    <label for="input-target" class="block text-xs font-semibold text-slate-600 mb-1">대상</label>
+                    <input id="input-target" type="text" oninput="updatePreview()" value="대전충남본부 운영위원"
+                        class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1E2878]">
+                </div>
+            </div>
+
+            <!-- 4. 하단 안내 문구 (버튼 클릭 시 추가/삭제 토글 선택) -->
+            <div class="space-y-2.5 pt-2 border-t border-slate-100">
+                <div class="flex items-center justify-between">
+                    <label class="block text-xs font-extrabold text-[#1E2878]">
+                        4. 하단 안내 문구 (버튼 클릭으로 추가·삭제 선택)
+                    </label>
+                    <button type="button" onclick="clearAllNotices()" class="text-[11px] font-semibold text-slate-400 hover:text-[#D6001C] cursor-pointer">
+                        전체 지우기
+                    </button>
+                </div>
+                <div id="notice-toggle-buttons" class="flex flex-wrap gap-1.5">
+                    <button type="button" data-notice="※ 원활한 회의(교육) 진행을 위해 시간 엄수 부탁드립니다."
+                        onclick="toggleNoticeLine(this.dataset.notice)"
+                        class="notice-toggle-btn px-2.5 py-1.5 text-xs font-semibold rounded-md border transition cursor-pointer">
+                        시간 엄수 안내
+                    </button>
+                    <button type="button" data-notice="※ 투쟁복을 착용해주시기 바랍니다."
+                        onclick="toggleNoticeLine(this.dataset.notice)"
+                        class="notice-toggle-btn px-2.5 py-1.5 text-xs font-semibold rounded-md border transition cursor-pointer">
+                        투쟁복 착용 안내
+                    </button>
+                    <button type="button" data-notice="※ 총회 성원 확인을 위해 전원 필히 참석해주시기 바랍니다."
+                        onclick="toggleNoticeLine(this.dataset.notice)"
+                        class="notice-toggle-btn px-2.5 py-1.5 text-xs font-semibold rounded-md border transition cursor-pointer">
+                        총회 전원 참석 안내
+                    </button>
+                </div>
+                <textarea id="input-notices" rows="3" oninput="updatePreview()"
+                    class="w-full px-3 py-2 text-xs leading-relaxed border border-slate-300 rounded-lg focus:outline-none focus:border-[#1E2878]">※ 원활한 회의(교육) 진행을 위해 시간 엄수 부탁드립니다.
+※ 투쟁복을 착용해주시기 바랍니다.</textarea>
+                <div class="flex items-center gap-2">
+                    <input id="input-phrase-name" type="text" placeholder="문구 세트 이름 (예: 투쟁+시간엄수)"
+                        class="flex-1 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-[#1E2878]">
+                    <button type="button" onclick="savePhraseSet()"
+                        class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-white hover:bg-slate-900 transition cursor-pointer">
+                        문구 저장
+                    </button>
+                </div>
+                <div id="saved-phrases-list" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- 5. 공지일자 및 발신자 -->
+            <div class="space-y-2.5 pt-2 border-t border-slate-100">
+                <label class="block text-xs font-extrabold text-[#1E2878]">
+                    5. 공지일자 및 발신 명의
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label for="input-issue-date" class="block text-xs font-semibold text-slate-600 mb-1">공지일자 (년·월·일)</label>
+                        <input id="input-issue-date" type="text" oninput="updatePreview()" value="2027년 1월 5일"
+                            class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-[#1E2878]">
+                    </div>
+                    <div>
+                        <label for="input-sender" class="block text-xs font-semibold text-slate-600 mb-1">발신 명의</label>
+                        <input id="input-sender" type="text" oninput="updatePreview()" value="국민건강보험노동조합 대전충남본부장"
+                            class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-[#1E2878]">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. 사용자 양식 저장 및 배경/하단 로고 파일 선택 -->
+            <div class="space-y-2.5 pt-2 border-t border-slate-100">
+                <label class="block text-xs font-extrabold text-[#1E2878]">
+                    6. 내 공지 양식 저장 및 이미지 설정
+                </label>
+                <div class="flex items-center gap-2">
+                    <input id="input-notice-name" type="text" placeholder="양식 이름 (예: 1월 정기운영위)"
+                        class="flex-1 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-[#1E2878]">
+                    <button type="button" onclick="saveCurrentNotice()"
+                        class="px-3 py-1.5 text-xs font-bold rounded-lg bg-[#1E2878] text-white hover:bg-[#151c57] transition cursor-pointer">
+                        양식 저장
+                    </button>
+                </div>
+                <div id="saved-notices-list" class="space-y-1.5"></div>
+
+                <div class="pt-1 flex flex-col gap-1.5 text-xs text-slate-500">
+                    <div class="flex items-center justify-between">
+                        <span>배경 워터마크 투명도 조절:</span>
+                        <div class="flex items-center gap-2">
+                            <input id="input-watermark-opacity" type="range" min="0" max="20" value="8" oninput="updateWatermarkOpacity()" class="w-24 accent-[#1E2878] cursor-pointer">
+                            <span id="watermark-opacity-label" class="w-8 text-right font-semibold text-slate-600">8%</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span>하단 본부 로고(nhiudc.png) 변경:</span>
+                        <label class="text-[#1E2878] font-semibold underline cursor-pointer hover:text-[#D6001C]">
+                            이미지 파일 선택
+                            <input type="file" accept="image/*" onchange="replaceBottomLogo(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 우측 A4 미리보기 패널 (7칸) -->
+        <section class="lg:col-span-7 flex flex-col items-center">
+            <div id="capture-area" class="infographic-paper asymmetric-frame w-full max-w-[720px] bg-white shadow-lg relative overflow-hidden flex flex-col justify-between px-10 py-12 sm:px-14 sm:py-14">
+                <!-- 비대칭 청·적 프레임 8개 세그먼트 -->
+                <div class="frame-seg frame-top-blue"></div>
+                <div class="frame-seg frame-top-red"></div>
+                <div class="frame-seg frame-right-blue"></div>
+                <div class="frame-seg frame-right-red"></div>
+                <div class="frame-seg frame-bottom-blue"></div>
+                <div class="frame-seg frame-bottom-red"></div>
+                <div class="frame-seg frame-left-blue"></div>
+                <div class="frame-seg frame-left-red"></div>
+
+                <!-- 중앙 연한 심볼 배경 워터마크 (색감 제거 후 연하게 삽입) -->
+                <div class="watermark-layer" aria-hidden="true">
+                    <svg id="watermark-svg" class="watermark-graphic" viewBox="0 0 600 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 상단 원형 -->
+                        <circle cx="300" cy="72" r="52" fill="#475569"/>
+                        <!-- 좌측 날개 및 중앙 맞잡은 손 형상 -->
+                        <path d="M92 146H294L250 190H92C79.85 190 70 180.15 70 168C70 155.85 79.85 146 92 146Z" fill="#475569"/>
+                        <path d="M54 214H224L180 258H54C41.85 258 32 248.15 32 236C32 223.85 41.85 214 54 214Z" fill="#475569"/>
+                        <path d="M108 282H154L112 324H108C95.85 324 86 314.15 86 302C86 289.85 95.85 282 108 282Z" fill="#475569"/>
+                        <!-- 중앙 교차 아치 및 우측 날개 -->
+                        <path d="M312 146H508C520.15 146 530 155.85 530 168C530 180.15 520.15 190 508 190H342L272 260L238 226L312 146Z" fill="#1E293B"/>
+                        <path d="M376 214H546C558.15 214 568 223.85 568 236C568 248.15 558.15 258 546 258H420L376 214Z" fill="#1E293B"/>
+                        <path d="M446 282H492C504.15 282 514 289.85 514 302C514 314.15 504.15 324 492 324H488L446 282Z" fill="#1E293B"/>
+                        <!-- 하단 대각 기둥 및 맞잡은 팔 -->
+                        <path d="M226 238L260 272L294 238C303.5 228.5 319 228.5 328.5 238C338 247.5 338 263 328.5 272.5L221 380H116L226 238Z" fill="#1E293B"/>
+                        <path d="M364 266L478 380H344L296 332L364 266Z" fill="#475569"/>
+                    </svg>
+                </div>
+
+                <!-- 상단 대제목 영역 (2줄 분리 지원) -->
+                <div class="pt-5 pb-3 text-center relative z-10">
+                    <h2 id="preview-title" class="font-black text-[#1E2878] tracking-tight whitespace-pre-line break-keep" style="font-size: 40px; line-height: 1.28;">2027년 제1차
+본부운영위원회 개최</h2>
+                </div>
+
+                <!-- 중앙 핵심 항목 영역 (용지 가로 정중앙 정렬) -->
+                <div class="my-auto w-fit max-w-full mx-auto space-y-6 relative z-10">
+                    <!-- 일시 (청색) -->
+                    <div class="flex items-stretch overflow-hidden bg-transparent">
+                        <div class="w-32 sm:w-36 bg-[#1E2878] text-white font-extrabold text-lg sm:text-xl flex items-center justify-center shrink-0 py-4 rounded-xl">
+                            일 시
+                        </div>
+                        <div id="preview-date" class="px-6 py-4 flex items-center text-lg sm:text-2xl font-bold text-slate-900">
+                            2027년 1월 11일(월) 10:30
+                        </div>
+                    </div>
+
+                    <!-- 장소 (적색) -->
+                    <div class="flex items-stretch overflow-hidden bg-transparent">
+                        <div class="w-32 sm:w-36 bg-[#D6001C] text-white font-extrabold text-lg sm:text-xl flex items-center justify-center shrink-0 py-4 rounded-xl">
+                            장 소
+                        </div>
+                        <div id="preview-place" class="px-6 py-4 flex items-center text-lg sm:text-2xl font-bold text-slate-900">
+                            지역본부 7층 회의실
+                        </div>
+                    </div>
+
+                    <!-- 참석대상 (청색) -->
+                    <div class="flex items-stretch overflow-hidden bg-transparent">
+                        <div class="w-32 sm:w-36 bg-[#1E2878] text-white font-extrabold text-lg sm:text-xl flex items-center justify-center shrink-0 py-4 rounded-xl">
+                            대 상
+                        </div>
+                        <div id="preview-target" class="px-6 py-4 flex items-center text-lg sm:text-2xl font-bold text-slate-900">
+                            대전충남본부 운영위원
+                        </div>
+                    </div>
+
+                    <!-- 하단 안내 문구 목록 -->
+                    <div id="preview-notices" class="pt-4 px-1 space-y-2 text-base sm:text-lg font-bold text-slate-800"></div>
+                </div>
+
+                <!-- 하단 공지일자 · 본부장 · 로고 영역 -->
+                <div class="pt-6 pb-2 text-center space-y-4 relative z-10">
+                    <p id="preview-issue-date" class="text-lg sm:text-xl font-bold text-slate-800">
+                        2027년 1월 5일
+                    </p>
+                    <div class="flex items-center justify-center">
+                        <span id="preview-sender" class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                            국민건강보험노동조합 대전충남본부장
+                        </span>
+                    </div>
+
+                    <!-- 하단 본부 로고 -->
+                    <div class="pt-2 flex items-center justify-center">
+                        <img id="bottom-logo-img" src="nhiudc.png" alt="국민건강보험노동조합 대전충남본부 로고"
+                            onerror="fallbackBottomLogo()" class="h-16 sm:h-20 w-auto object-contain">
+                        <svg id="bottom-logo-svg" class="hidden h-16 sm:h-20 w-auto" viewBox="0 0 640 215" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="민주노총/공공운수노조 국민건강보험노동조합 대전충남본부">
+                            <!-- 우측 상단 깃발 3색 물결 및 민주노총/공공운수노조 -->
+                            <path d="M512 28C544 26 575 18 604 6C600 16 594 24 584 28C558 32 534 32 512 28Z" fill="#D6001C"/>
+                            <path d="M526 39C558 37 590 30 618 20C614 30 607 37 596 41C571 44 547 43 526 39Z" fill="#94A3B8"/>
+                            <path d="M510 54C554 50 596 42 634 32C629 44 620 53 606 57C572 60 538 59 510 54Z" fill="#0066B3"/>
+                            <!-- 민주노총 심볼 + 텍스트 -->
+                            <path d="M350 38L340 48L348 53L343 62L356 62L356 38H350Z" fill="#1E293B"/>
+                            <path d="M359 38H380L368 62H359V38Z" fill="#D6001C"/>
+                            <text x="386" y="57" fill="#111827" font-family="Noto Sans KR, sans-serif" font-size="22" font-weight="900" letter-spacing="-0.8">민주노총/공공운수노조</text>
+
+                            <!-- 좌측 건보노조 심볼 마크 -->
+                            <circle cx="98" cy="52" r="18" fill="#D6001C"/>
+                            <path d="M22 76H96L80 92H22C17.5 92 14 88.5 14 84C14 79.5 17.5 76 22 76Z" fill="#D6001C"/>
+                            <path d="M8 100H72L56 116H8C3.5 116 0 112.5 0 108C0 103.5 3.5 100 8 100Z" fill="#D6001C"/>
+                            <path d="M26 124H46L30 140H26C21.5 140 18 136.5 18 132C18 127.5 21.5 124 26 124Z" fill="#D6001C"/>
+
+                            <path d="M102 76H176C180.5 76 184 79.5 184 84C184 88.5 180.5 92 176 92H114L88 118L76 106L102 76Z" fill="#1E2878"/>
+                            <path d="M126 100H190C194.5 100 198 103.5 198 108C198 112.5 194.5 116 190 116H142L126 100Z" fill="#1E2878"/>
+                            <path d="M152 124H172C176.5 124 180 127.5 180 132C180 136.5 176.5 140 172 140H168L152 124Z" fill="#1E2878"/>
+
+                            <path d="M72 110L84 122L96 110C99.5 106.5 105 106.5 108.5 110C112 113.5 112 119 108.5 122.5L70 160H32L72 110Z" fill="#1E2878"/>
+                            <path d="M121 120L162 160H114L97 143L121 120Z" fill="#D6001C"/>
+
+                            <!-- 중앙 노조명 및 영문 표기 -->
+                            <text x="210" y="122" fill="#111827" font-family="Noto Sans KR, sans-serif" font-size="45" font-weight="900" letter-spacing="-1.5">국민건강보험노동조합</text>
+                            <text x="212" y="152" fill="#1F2937" font-family="Inter, sans-serif" font-size="18.5" font-weight="700" letter-spacing="0.3">National Health Insurance Trade Union</text>
+
+                            <!-- 하단 대전충남본부 -->
+                            <text x="14" y="202" fill="#0F172A" font-family="Noto Sans KR, sans-serif" font-size="38" font-weight="800" letter-spacing="52">대전충남본부</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const STORAGE_PHRASES_KEY = 'nhiu_saved_phrases_v2';
+        const STORAGE_NOTICES_KEY = 'nhiu_saved_notices_v2';
+
+        const PRESETS = {
+            operations: {
+                title: '2027년 제1차\n본부운영위원회 개최',
+                date: '2027년 1월 11일(월) 10:30',
+                place: '지역본부 7층 회의실',
+                target: '대전충남본부 운영위원',
+                notices: '※ 원활한 회의(교육) 진행을 위해 시간 엄수 부탁드립니다.'
+            },
+            executive: {
+                title: '2027년 제1차\n상무집행위원회 개최',
+                date: '2027년 1월 18일(월) 14:00',
+                place: '대전충남본부 회의실',
+                target: '대전충남본부 상무집행위원',
+                notices: '※ 원활한 회의(교육) 진행을 위해 시간 엄수 부탁드립니다.'
+            },
+            education: {
+                title: '2027년 상반기\n조합원교육 실시',
+                date: '2027년 2월 4일(목) 13:30',
+                place: '지역본부 대강당',
+                target: '대전충남본부 조합원',
+                notices: '※ 원활한 회의(교육) 진행을 위해 시간 엄수 부탁드립니다.'
+            },
+            branches: {
+                title: '2027년\n지부장단 회의 개최',
+                date: '2027년 2월 10일(수) 11:00',
+                place: '대전충남본부 중회의실',
+                target: '대전충남본부 각 지부장',
+                notices: '※ 원활한 회의(교육) 진행을 위해 시간 엄수 부탁드립니다.\n※ 투쟁복을 착용해주시기 바랍니다.'
+            },
+            assembly: {
+                title: '2027년\n대전충남본부 조합원 총회',
+                date: '2027년 2월 24일(수) 14:00',
+                place: '지역본부 1층 대강당',
+                target: '대전충남본부 전 조합원',
+                notices: '※ 총회 성원 확인을 위해 전원 필히 참석해주시기 바랍니다.\n※ 투쟁복을 착용해주시기 바랍니다.'
+            }
+        };
+
+        function showToast(message) {
+            const box = document.getElementById('toast-box');
+            if (!box) return;
+            const item = document.createElement('div');
+            item.className = 'px-4 py-2.5 rounded-lg bg-slate-900 text-white text-xs font-semibold shadow-lg';
+            item.textContent = message;
+            box.appendChild(item);
+            setTimeout(() => {
+                item.remove();
+            }, 2400);
+        }
+
+        function syncNoticeToggleButtons() {
+            const noticesEl = document.getElementById('input-notices');
+            const buttons = document.querySelectorAll('.notice-toggle-btn');
+            if (!noticesEl) return;
+
+            const currentLines = noticesEl.value
+                .split('\n')
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            buttons.forEach(btn => {
+                const targetLine = (btn.dataset.notice || '').trim();
+                const isActive = currentLines.includes(targetLine);
+                const isFight = targetLine.includes('투쟁복');
+
+                if (isActive) {
+                    btn.className = isFight
+                        ? 'notice-toggle-btn px-2.5 py-1.5 text-xs font-bold rounded-md border border-[#D6001C] bg-[#D6001C] text-white shadow-xs transition cursor-pointer'
+                        : 'notice-toggle-btn px-2.5 py-1.5 text-xs font-bold rounded-md border border-[#1E2878] bg-[#1E2878] text-white shadow-xs transition cursor-pointer';
+                    btn.textContent = `✓ ${btn.textContent.replace(/^[✓+]\s*/, '')}`;
+                } else {
+                    btn.className = 'notice-toggle-btn px-2.5 py-1.5 text-xs font-semibold rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition cursor-pointer';
+                    btn.textContent = `+ ${btn.textContent.replace(/^[✓+]\s*/, '')}`;
+                }
+            });
+        }
+
+        function updatePreview() {
+            const titleEl = document.getElementById('input-title');
+            const sizeEl = document.getElementById('input-title-size');
+            const dateEl = document.getElementById('input-date');
+            const placeEl = document.getElementById('input-place');
+            const targetEl = document.getElementById('input-target');
+            const noticesEl = document.getElementById('input-notices');
+            const issueDateEl = document.getElementById('input-issue-date');
+            const senderEl = document.getElementById('input-sender');
+
+            const previewTitle = document.getElementById('preview-title');
+            const sizeLabel = document.getElementById('title-size-label');
+            const previewDate = document.getElementById('preview-date');
+            const previewPlace = document.getElementById('preview-place');
+            const previewTarget = document.getElementById('preview-target');
+            const previewNotices = document.getElementById('preview-notices');
+            const previewIssueDate = document.getElementById('preview-issue-date');
+            const previewSender = document.getElementById('preview-sender');
+
+            if (titleEl && previewTitle) {
+                const rawLines = titleEl.value.split('\n').slice(0, 2);
+                const formatted = rawLines.join('\n').trim();
+                previewTitle.textContent = formatted || '공지 제목을 입력하세요';
+            }
+            if (sizeEl && previewTitle && sizeLabel) {
+                const px = Number(sizeEl.value) || 40;
+                previewTitle.style.fontSize = `${px}px`;
+                sizeLabel.textContent = `${px}px`;
+            }
+            if (dateEl && previewDate) previewDate.textContent = dateEl.value;
+            if (placeEl && previewPlace) previewPlace.textContent = placeEl.value;
+            if (targetEl && previewTarget) previewTarget.textContent = targetEl.value;
+            if (issueDateEl && previewIssueDate) previewIssueDate.textContent = issueDateEl.value;
+            if (senderEl && previewSender) previewSender.textContent = senderEl.value;
+
+            if (noticesEl && previewNotices) {
+                const lines = noticesEl.value
+                    .split('\n')
+                    .map(line => line.trim())
+                    .filter(Boolean);
+
+                previewNotices.innerHTML = '';
+                lines.forEach(line => {
+                    const p = document.createElement('p');
+                    const isFightWear = line.includes('투쟁복');
+                    p.className = isFightWear ? 'text-[#D6001C] font-extrabold' : 'text-slate-800 font-bold';
+                    p.textContent = line;
+                    previewNotices.appendChild(p);
+                });
+            }
+
+            syncNoticeToggleButtons();
+        }
+
+        function toggleNoticeLine(lineText) {
+            const noticesEl = document.getElementById('input-notices');
+            if (!noticesEl) return;
+            const currentLines = noticesEl.value
+                .split('\n')
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            const idx = currentLines.indexOf(lineText);
+            if (idx >= 0) {
+                currentLines.splice(idx, 1);
+                noticesEl.value = currentLines.join('\n');
+                updatePreview();
+                showToast('선택한 안내 문구가 삭제되었습니다.');
+            } else {
+                currentLines.push(lineText);
+                noticesEl.value = currentLines.join('\n');
+                updatePreview();
+                showToast('선택한 안내 문구가 추가되었습니다.');
+            }
+        }
+
+        function clearAllNotices() {
+            const noticesEl = document.getElementById('input-notices');
+            if (!noticesEl) return;
+            noticesEl.value = '';
+            updatePreview();
+            showToast('하단 안내 문구가 모두 삭제되었습니다.');
+        }
+
+        function updateWatermarkOpacity() {
+            const slider = document.getElementById('input-watermark-opacity');
+            const label = document.getElementById('watermark-opacity-label');
+            const svg = document.getElementById('watermark-svg');
+            if (!slider || !svg) return;
+            const val = Number(slider.value) || 0;
+            svg.style.opacity = (val / 100).toFixed(2);
+            if (label) label.textContent = `${val}%`;
+        }
+
+        function applyPreset(key) {
+            const preset = PRESETS[key];
+            if (!preset) return;
+            document.getElementById('input-title').value = preset.title;
+            document.getElementById('input-date').value = preset.date;
+            document.getElementById('input-place').value = preset.place;
+            document.getElementById('input-target').value = preset.target;
+            document.getElementById('input-notices').value = preset.notices;
+            updatePreview();
+            showToast('템플릿이 적용되었습니다.');
+        }
+
+        function resetDefault() {
+            applyPreset('operations');
+            document.getElementById('input-title-size').value = 40;
+            document.getElementById('input-issue-date').value = '2027년 1월 5일';
+            document.getElementById('input-sender').value = '국민건강보험노동조합 대전충남본부장';
+            document.getElementById('input-watermark-opacity').value = 8;
+            updateWatermarkOpacity();
+            updatePreview();
+            showToast('기본값으로 초기화되었습니다.');
+        }
+
+        function getSavedList(key) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function setSavedList(key, list) {
+            try {
+                localStorage.setItem(key, JSON.stringify(list));
+            } catch (e) {
+                showToast('브라우저 저장소 한도에 도달했습니다.');
+            }
+        }
+
+        function savePhraseSet() {
+            const nameInput = document.getElementById('input-phrase-name');
+            const noticesInput = document.getElementById('input-notices');
+            const text = noticesInput.value.trim();
+            if (!text) {
+                showToast('저장할 안내 문구를 입력해주세요.');
+                return;
+            }
+            const name = (nameInput.value || '').trim() || `문구 ${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}`;
+            const list = getSavedList(STORAGE_PHRASES_KEY);
+            list.unshift({ id: Date.now(), name, text });
+            setSavedList(STORAGE_PHRASES_KEY, list.slice(0, 12));
+            nameInput.value = '';
+            renderSavedPhrases();
+            showToast('안내 문구 세트가 저장되었습니다.');
+        }
+
+        function renderSavedPhrases() {
+            const container = document.getElementById('saved-phrases-list');
+            if (!container) return;
+            const list = getSavedList(STORAGE_PHRASES_KEY);
+            container.innerHTML = '';
+            list.forEach(item => {
+                const chip = document.createElement('div');
+                chip.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 text-xs font-semibold text-slate-700';
+
+                const applyBtn = document.createElement('button');
+                applyBtn.type = 'button';
+                applyBtn.className = 'hover:text-[#1E2878] cursor-pointer';
+                applyBtn.textContent = item.name;
+                applyBtn.onclick = () => {
+                    document.getElementById('input-notices').value = item.text;
+                    updatePreview();
+                    showToast(`"${item.name}" 문구를 불러왔습니다.`);
+                };
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'text-slate-400 hover:text-[#D6001C] ml-1 cursor-pointer';
+                delBtn.textContent = '×';
+                delBtn.onclick = () => {
+                    const updated = getSavedList(STORAGE_PHRASES_KEY).filter(x => x.id !== item.id);
+                    setSavedList(STORAGE_PHRASES_KEY, updated);
+                    renderSavedPhrases();
+                };
+
+                chip.appendChild(applyBtn);
+                chip.appendChild(delBtn);
+                container.appendChild(chip);
+            });
+        }
+
+        function saveCurrentNotice() {
+            const nameInput = document.getElementById('input-notice-name');
+            const name = (nameInput.value || '').trim() || document.getElementById('input-title').value.replace(/\n/g, ' ').trim() || '저장된 공지';
+            const data = {
+                id: Date.now(),
+                name,
+                title: document.getElementById('input-title').value,
+                titleSize: document.getElementById('input-title-size').value,
+                date: document.getElementById('input-date').value,
+                place: document.getElementById('input-place').value,
+                target: document.getElementById('input-target').value,
+                notices: document.getElementById('input-notices').value,
+                issueDate: document.getElementById('input-issue-date').value,
+                sender: document.getElementById('input-sender').value
+            };
+            const list = getSavedList(STORAGE_NOTICES_KEY);
+            list.unshift(data);
+            setSavedList(STORAGE_NOTICES_KEY, list.slice(0, 15));
+            nameInput.value = '';
+            renderSavedNotices();
+            showToast('현재 공지 양식이 저장되었습니다.');
+        }
+
+        function renderSavedNotices() {
+            const container = document.getElementById('saved-notices-list');
+            if (!container) return;
+            const list = getSavedList(STORAGE_NOTICES_KEY);
+            container.innerHTML = '';
+            list.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between px-3 py-1.5 rounded-lg border border-slate-200 text-xs';
+
+                const loadBtn = document.createElement('button');
+                loadBtn.type = 'button';
+                loadBtn.className = 'font-bold text-slate-800 hover:text-[#1E2878] text-left truncate flex-1 cursor-pointer';
+                loadBtn.textContent = item.name;
+                loadBtn.onclick = () => {
+                    document.getElementById('input-title').value = item.title || '';
+                    document.getElementById('input-title-size').value = item.titleSize || 40;
+                    document.getElementById('input-date').value = item.date || '';
+                    document.getElementById('input-place').value = item.place || '';
+                    document.getElementById('input-target').value = item.target || '';
+                    document.getElementById('input-notices').value = item.notices || '';
+                    document.getElementById('input-issue-date').value = item.issueDate || '';
+                    document.getElementById('input-sender').value = item.sender || '';
+                    updatePreview();
+                    showToast(`"${item.name}" 양식을 불러왔습니다.`);
+                };
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'text-slate-400 hover:text-[#D6001C] ml-2 font-bold cursor-pointer';
+                delBtn.textContent = '삭제';
+                delBtn.onclick = () => {
+                    const updated = getSavedList(STORAGE_NOTICES_KEY).filter(x => x.id !== item.id);
+                    setSavedList(STORAGE_NOTICES_KEY, updated);
+                    renderSavedNotices();
+                };
+
+                row.appendChild(loadBtn);
+                row.appendChild(delBtn);
+                container.appendChild(row);
+            });
+        }
+
+        function replaceBottomLogo(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('bottom-logo-img');
+                const svgFallback = document.getElementById('bottom-logo-svg');
+                if (img) {
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                }
+                if (svgFallback) {
+                    svgFallback.classList.add('hidden');
+                }
+                showToast('하단 로고 이미지가 변경되었습니다.');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function downloadPNG() {
+            const target = document.getElementById('capture-area');
+            if (!target || typeof html2canvas !== 'function') {
+                showToast('이미지 저장 도구를 불러오는 중입니다.');
+                return;
+            }
+            try {
+                showToast('PNG 이미지를 생성 중입니다...');
+                const canvas = await html2canvas(target, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: '#ffffff'
+                });
+                const link = document.createElement('a');
+                const titleText = (document.getElementById('input-title').value || '회의공지').replace(/\n/g, '_').trim().replace(/\s+/g, '_');
+                link.download = `${titleText}_A4.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('PNG 이미지가 저장되었습니다.');
+            } catch (err) {
+                showToast('PNG 저장 중 오류가 발생했습니다.');
+            }
+        }
+
+        /* ==========================================================================
+           공문 작성기(4docgen_3_v2.html) -> 공지 생성기 자동 연동 수신
+           ========================================================================== */
+        const NOTICE_BRIDGE_KEY = 'nhiu_dc_doc_to_notice_v1';
+
+        function applyDocPayloadToNotice(data, notify = false) {
+            if (!data || typeof data !== 'object') return false;
+            if (data.title !== undefined) document.getElementById('input-title').value = data.title;
+            if (data.date !== undefined) document.getElementById('input-date').value = data.date;
+            if (data.place !== undefined) document.getElementById('input-place').value = data.place;
+            if (data.target !== undefined) {
+                document.getElementById('input-target').value = String(data.target).replace(/\s*끝\.?\s*$/, '').trim();
+            }
+            if (data.notices !== undefined) {
+                const cleanedNotices = String(data.notices)
+                    .split('\n')
+                    .map(v => v.trim())
+                    .filter(v => v && !/^끝\.?$/.test(v) && !/^(※\s*)?붙임\s*[:：]?/.test(v))
+                    .join('\n');
+                document.getElementById('input-notices').value = cleanedNotices;
+            }
+            if (data.issueDate !== undefined) document.getElementById('input-issue-date').value = data.issueDate;
+            if (data.sender !== undefined) document.getElementById('input-sender').value = data.sender;
+
+            updatePreview();
+
+            const badge = document.getElementById('doc-sync-badge');
+            if (badge) {
+                badge.textContent = data.docNo ? `✓ 공문 연동됨 (${data.docNo})` : '✓ 공문 연동됨';
+                badge.classList.remove('hidden');
+            }
+            if (notify && typeof showToast === 'function') {
+                showToast(data.docNo ? `[${data.docNo}] 공문 내용을 공지에 반영했습니다.` : '공문 내용을 공지에 반영했습니다.');
+            }
+            return true;
+        }
+
+        function loadFromOfficialDoc(notify = false) {
+            // 1순위: URL 해시(#doc=...) 수신 (로컬 file:// 환경 포함 완벽 호환)
+            if (window.location.hash && window.location.hash.startsWith('#doc=')) {
+                try {
+                    const jsonStr = decodeURIComponent(window.location.hash.slice(5));
+                    const parsed = JSON.parse(jsonStr);
+                    if (applyDocPayloadToNotice(parsed, notify)) return true;
+                } catch (e) {}
+            }
+            // 2순위: localStorage 브릿지 수신
+            try {
+                const raw = localStorage.getItem(NOTICE_BRIDGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (applyDocPayloadToNotice(parsed, notify)) return true;
+                }
+            } catch (e) {}
+
+            if (notify && typeof showToast === 'function') {
+                showToast('연동된 공문 데이터가 없습니다. 공문 작성기에서 먼저 작성해 주세요.');
+            }
+            return false;
+        }
+
+        // 공문 작성기에서 내용을 수정하면 열려 있는 공지 생성기에도 실시간 자동 반영
+        window.addEventListener('storage', (e) => {
+            if (e.key === NOTICE_BRIDGE_KEY && e.newValue) {
+                try {
+                    applyDocPayloadToNotice(JSON.parse(e.newValue), true);
+                } catch (err) {}
+            }
+        });
+
+        window.addEventListener('hashchange', () => {
+            loadFromOfficialDoc(true);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updatePreview();
+            updateWatermarkOpacity();
+            renderSavedPhrases();
+            renderSavedNotices();
+            loadFromOfficialDoc(true);
+        });
+    </script>
+</body>
+</html>
