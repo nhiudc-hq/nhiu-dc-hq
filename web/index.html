@@ -338,7 +338,29 @@
         </ul>
       </div>
 
-      <!-- 그룹 3: 연동 확장 슬롯 -->
+      <!-- 그룹 3: 재정 · 동원 관리 -->
+      <div class="tree-group">
+        <button type="button" class="tree-group-btn" onclick="toggleGroup('grp-finance', this)">
+          <span>▾ 재정 · 동원 관리</span>
+          <span>3</span>
+        </button>
+        <ul id="grp-finance" class="tree-list">
+          <li class="tree-item" data-key="mobilization" data-url="집회 동원인원 자동 배정 계산기_2.html" data-title="집회 동원인원 계산기" onclick="selectMenu(this)">
+            <span class="tree-item-left"><span>👥</span><span class="tree-item-label">집회 동원인원 계산기</span></span>
+            <span class="tree-tag">동원</span>
+          </li>
+          <li class="tree-item" data-key="special_acct" data-url="특별회계관리_2.html" data-title="특별회계 관리" onclick="selectMenu(this)">
+            <span class="tree-item-left"><span>🧾</span><span class="tree-item-label">특별회계 관리</span></span>
+            <span class="tree-tag">특회</span>
+          </li>
+          <li class="tree-item" data-key="general_budget" data-url="일반회계 예산 계산기_2.html" data-title="일반회계 예산 계산기" onclick="selectMenu(this)">
+            <span class="tree-item-left"><span>📊</span><span class="tree-item-label">일반회계 예산 계산기</span></span>
+            <span class="tree-tag">예산</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- 그룹 4: 연동 확장 슬롯 -->
       <div class="tree-group">
         <button type="button" class="tree-group-btn" onclick="toggleGroup('grp-ext', this)">
           <span>▾ 운영 · 소통 (확장)</span>
