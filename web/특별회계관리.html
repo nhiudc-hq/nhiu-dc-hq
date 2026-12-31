@@ -485,6 +485,292 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
+  
+    /* === 회계감사 대조표 통합 뷰 전용 스타일 === */
+    .mode-switch-bar {
+      display: inline-flex;
+      background: #1e293b;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      gap: 4px;
+    }
+    .mode-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 7px;
+      color: #cbd5e1;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .mode-btn:hover {
+      color: #ffffff;
+      background: #334155;
+    }
+    .mode-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+    .mode-btn.active-audit {
+      background: #059669;
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+
+    #auditViewContainer {
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 16px 40px 16px;
+    }
+    .audit-filter-panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .audit-filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .audit-preset-btn {
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .audit-preset-btn:hover { background: #e2e8f0; }
+
+    .audit-sheet {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 24px 28px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+      color: #000000;
+    }
+    .audit-sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      gap: 20px;
+    }
+    .audit-doc-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #000000;
+    }
+    .audit-doc-meta {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #334155;
+      line-height: 1.55;
+    }
+    .audit-approval-table {
+      border-collapse: collapse;
+      border: 1.5px solid #000000;
+      width: 240px;
+      flex-shrink: 0;
+    }
+    .audit-approval-table th, .audit-approval-table td {
+      border: 1px solid #000000;
+      text-align: center;
+      font-size: 11px;
+    }
+    .audit-approval-table th {
+      background: #f1f5f9;
+      padding: 4px 6px;
+      font-weight: 700;
+    }
+    .audit-approval-table td.stamp-box {
+      height: 50px;
+      width: 72px;
+    }
+    .audit-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .audit-summary-card {
+      border: 1px solid #94a3b8;
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 6px;
+    }
+    .audit-summary-card .label {
+      font-size: 11px;
+      color: #475569;
+      font-weight: 600;
+    }
+    .audit-summary-card .value {
+      font-size: 15px;
+      font-weight: 800;
+      color: #000000;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .audit-summary-card .sub {
+      font-size: 10.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    table.audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1.5px solid #000000;
+      font-size: 11.5px;
+    }
+    table.audit-table th,
+    table.audit-table td {
+      border: 1px solid #64748b;
+      padding: 6px 6px;
+      vertical-align: middle;
+      word-break: keep-all;
+    }
+    table.audit-table thead th {
+      background: #e2e8f0;
+      color: #000000;
+      font-weight: 700;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+    table.audit-table thead tr.sub-header th {
+      background: #f1f5f9;
+      font-size: 10.5px;
+    }
+    table.audit-table tbody tr:nth-child(even) { background: #f8fafc; }
+    table.audit-table tbody tr.pending-row { background: #fffbeb; }
+    table.audit-table tbody tr.over-row { background: #fff1f2; }
+    table.audit-table tfoot td {
+      background: #e2e8f0;
+      font-weight: 800;
+      border-top: 1.5px solid #000000;
+      font-size: 11.5px;
+      padding: 8px 6px;
+    }
+    .audit-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .audit-badge-complete { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .audit-badge-interest { background: #e0e7ff; color: #3730a3; border-color: #a5b4fc; }
+    .audit-badge-resolved { background: #ccfbf1; color: #115e59; border-color: #5eead4; }
+    .audit-badge-pending { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .audit-badge-over { background: #ffe4e6; color: #9f1239; border-color: #fda4af; }
+    .audit-footer {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      font-size: 11.5px;
+    }
+    .audit-notes {
+      flex: 1;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 4px;
+      line-height: 1.55;
+      color: #334155;
+    }
+    .audit-sign-area {
+      text-align: right;
+      min-width: 280px;
+      line-height: 1.75;
+    }
+    .audit-sign-org {
+      font-size: 14px;
+      font-weight: 800;
+      color: #000000;
+      margin-top: 4px;
+    }
+
+    /* 감사 대조표 인쇄 전용 모드 (body.print-audit-mode) */
+    @media print {
+      body.print-audit-mode {
+        width: auto !important;
+        background: #ffffff !important;
+      }
+      body.print-audit-mode #printOnlyContainer {
+        display: none !important;
+      }
+      body.print-audit-mode #auditViewContainer {
+        display: block !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      body.print-audit-mode .audit-sheet {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      body.print-audit-mode table.audit-table thead th {
+        background: #e5e7eb !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body.print-audit-mode table.audit-table thead tr.sub-header th {
+        background: #f3f4f6 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body.print-audit-mode table.audit-table tbody tr:nth-child(even) {
+        background: #f9fafb !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body.print-audit-mode table.audit-table tfoot td {
+        background: #e5e7eb !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body.print-audit-mode .audit-summary-card {
+        background: #f9fafb !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body.print-audit-mode .audit-badge {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #000000 !important;
+      }
+      body.print-audit-mode tr {
+        page-break-inside: avoid;
+      }
+    }
+
   </style>
 <style>:focus-visible{outline:3px solid #f59e0b!important;outline-offset:2px}input,select,textarea,button{font-size:max(13px,1em)}thead th{position:sticky;top:0;z-index:2}@media print{@page{margin:12mm}}</style></head>
 <body class="min-h-screen flex flex-col">
@@ -500,6 +786,11 @@
           <h1 class="text-base sm:text-lg font-bold tracking-tight">국민건강보험노동조합 대전충남본부</h1>
           <p class="text-xs text-slate-300">특별회계 수입·지출 결의서 통합 관리 시스템</p>
         </div>
+      </div>
+
+      <div class="mode-switch-bar">
+        <button id="modeBtnEditor" onclick="switchAppMode('EDITOR')" class="mode-btn active">📝 수입·지출 결의서 관리</button>
+        <button id="modeBtnAudit" onclick="switchAppMode('AUDIT')" class="mode-btn">📊 회계감사 대조표 (기간별)</button>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -521,7 +812,7 @@
   </header>
 
   <!-- 요약 대시보드 바 (인쇄 시 숨김) -->
-  <section class="no-print bg-white border-b border-slate-200 px-4 py-3">
+  <section id="editorSummaryBar" class="no-print bg-white border-b border-slate-200 px-4 py-3">
     <div class="max-w-[1600px] mx-auto grid grid-cols-2 lg:grid-cols-5 gap-3">
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
         <div class="text-xs text-slate-500 font-medium">총 등록 건수 (수입 기준)</div>
@@ -547,7 +838,7 @@
   </section>
 
   <!-- 메인 작업 공간 -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+  <main id="editorWorkspaceMain" class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
 
     <!-- 좌측: 사건(사업) 목록 사이드바 (인쇄 시 숨김) -->
     <aside class="no-print xl:col-span-3 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
@@ -855,6 +1146,160 @@
       </div>
     </section>
   </main>
+
+  <!-- 회계감사 대조표 통합 뷰 (기간별 건별 수입=지출 총괄표) -->
+  <section id="auditViewContainer" class="hidden">
+    <!-- 기간 및 상태 필터 (인쇄 시 숨김) -->
+    <div class="audit-filter-panel no-print">
+      <div class="audit-filter-group">
+        <span class="font-bold text-slate-700">조회 기간(수입 회계일자 기준):</span>
+        <input type="date" id="auditStartDate" class="text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white" onchange="renderAuditReport()" />
+        <span>~</span>
+        <input type="date" id="auditEndDate" class="text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white" onchange="renderAuditReport()" />
+        <button type="button" class="audit-preset-btn" onclick="setAuditPeriodPreset('ALL')">전체</button>
+        <button type="button" class="audit-preset-btn" onclick="setAuditPeriodPreset('THIS_YEAR')">올해(2026)</button>
+        <button type="button" class="audit-preset-btn" onclick="setAuditPeriodPreset('H1')">상반기</button>
+        <button type="button" class="audit-preset-btn" onclick="setAuditPeriodPreset('H2')">하반기</button>
+      </div>
+
+      <div class="audit-filter-group">
+        <span class="font-bold text-slate-700">상태:</span>
+        <select id="auditStatusFilter" class="text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white" onchange="renderAuditReport()">
+          <option value="ALL">전체 보기</option>
+          <option value="COMPLETE">완료 건만 (일치·이자·의결)</option>
+          <option value="PENDING">조치필요 건만 (미지출·사유미입력·초과)</option>
+        </select>
+        <input type="text" id="auditKeywordInput" placeholder="사업명/문서번호 검색..." oninput="renderAuditReport()" class="text-xs px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white" style="width:160px;" />
+        <button type="button" onclick="exportAuditToCSV()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition">📊 엑셀(CSV) 다운로드</button>
+        <button type="button" onclick="printAuditReport()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition">🖨️ 회계감사 제출용 인쇄 (A4 가로)</button>
+      </div>
+    </div>
+
+    <div class="audit-sheet">
+      <!-- 양식 헤더 + 감사 확인란 -->
+      <div class="audit-sheet-header">
+        <div class="flex-1">
+          <div class="audit-doc-title">특별회계 건별 수입·지출 대조 총괄표 (회계감사 제출용)</div>
+          <div class="audit-doc-meta">
+            <div><strong>조회 기간:</strong> <span id="auditDisplayPeriod">전체 기간</span> &nbsp;|&nbsp; <strong>연동 상태:</strong> 결의서 관리 데이터 실시간 자동 연동</div>
+            <div><strong>확인 기준:</strong> 특별회계 건별 <strong>수입결의 금액 = 지출결의 금액</strong> 일치 여부 (예금이자 예외 및 차액 의결 사유 포함)</div>
+          </div>
+        </div>
+
+        <table class="audit-approval-table">
+          <tr>
+            <th rowspan="2" style="width:24px; line-height:1.3;">감<br/>사<br/>확<br/>인</th>
+            <th>사무국장</th>
+            <th>본부장</th>
+            <th>감사위원</th>
+          </tr>
+          <tr>
+            <td class="stamp-box"></td>
+            <td class="stamp-box"></td>
+            <td class="stamp-box"></td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- 핵심 요약 카드 -->
+      <div class="audit-summary-grid">
+        <div class="audit-summary-card">
+          <div class="label">조회 대상 건수</div>
+          <div class="value" id="auditSumCount">0건</div>
+          <div class="sub" id="auditSumCompleteSub">완료 0건 / 조치필요 0건</div>
+        </div>
+        <div class="audit-summary-card">
+          <div class="label">수입결의 합계 (A)</div>
+          <div class="value" id="auditSumIncome">0원</div>
+          <div class="sub">조회 기간 내 총 입금</div>
+        </div>
+        <div class="audit-summary-card">
+          <div class="label">지출결의 합계 (B)</div>
+          <div class="value" id="auditSumExpense">0원</div>
+          <div class="sub">조회 기간 내 총 집행</div>
+        </div>
+        <div class="audit-summary-card">
+          <div class="label">차액 합계 (A - B)</div>
+          <div class="value" id="auditSumDiff">0원</div>
+          <div class="sub">이자 및 집행잔액 포함</div>
+        </div>
+        <div class="audit-summary-card">
+          <div class="label">수입=지출 완결률</div>
+          <div class="value" id="auditSumRate">0%</div>
+          <div class="sub">예금이자·의결완료 포함</div>
+        </div>
+      </div>
+
+      <!-- 메인 대조 테이블 -->
+      <div class="overflow-x-auto">
+        <table class="audit-table">
+          <colgroup>
+            <col style="width: 4%;" />
+            <col style="width: 15%;" />
+            <col style="width: 8%;" />
+            <col style="width: 9%;" />
+            <col style="width: 9%;" />
+            <col style="width: 8%;" />
+            <col style="width: 9%;" />
+            <col style="width: 9%;" />
+            <col style="width: 8%;" />
+            <col style="width: 9%;" />
+            <col style="width: 12%;" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th rowspan="2">연번</th>
+              <th rowspan="2">사업명</th>
+              <th colspan="3">수입결의 내역 (A)</th>
+              <th colspan="3">지출결의 내역 (B)</th>
+              <th rowspan="2">차액<br/>(A - B)</th>
+              <th rowspan="2">일치·완료<br/>여부</th>
+              <th rowspan="2">비고 / 감사 참고<br/>(지출처·의결사유 등)</th>
+            </tr>
+            <tr class="sub-header">
+              <th>회계일자</th>
+              <th>문서번호</th>
+              <th>수입금액</th>
+              <th>회계일자</th>
+              <th>문서번호</th>
+              <th>지출금액</th>
+            </tr>
+          </thead>
+          <tbody id="auditTableBody">
+            <!-- JS 렌더링 -->
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4" class="text-center">조 회 기 간 &nbsp; 합 계</td>
+              <td class="text-right" id="auditFootIncome">0</td>
+              <td colspan="2" class="text-center">-</td>
+              <td class="text-right" id="auditFootExpense">0</td>
+              <td class="text-right" id="auditFootDiff">0</td>
+              <td class="text-center" id="auditFootStatus">-</td>
+              <td class="text-left" id="auditFootNote" style="font-weight:500; font-size:10.5px;"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- 하단 안내 및 서명란 -->
+      <div class="audit-footer">
+        <div class="audit-notes">
+          <strong>[회계감사 확인 기준 안내]</strong><br/>
+          1. <strong>일치(완료)</strong>: 해당 사업의 수입결의 금액(A)과 지출결의 금액(B)이 정확히 일치하여 차액이 0원인 건.<br/>
+          2. <strong>예금이자(완료)</strong>: 보통예금 결산이자 등 지출이 수반되지 않는 특별회계 예외 항목.<br/>
+          3. <strong>의결완료</strong>: 수입액보다 지출액이 적어 잔액이 발생했으나, 회의체(운영위원회 등) 의결 사유가 기재된 건.<br/>
+          4. <strong>사유미입력 / 지출대기 / 초과지출</strong>: 감사 전 증빙·결의 보완이 필요한 항목.
+        </div>
+        <div class="audit-sign-area">
+          <div>출력일자: <span id="auditPrintDateText"></span></div>
+          <div>위 특별회계 건별 수입·지출 대조 내역이 틀림없음을 확인합니다.</div>
+          <div class="audit-sign-org">국민건강보험노동조합 대전충남본부 (직인생략)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
 
   <!-- 인쇄 전용 컨테이너 (화면에서는 숨기고 인쇄 시에만 A4 원본 크기로 출력) -->
   <div id="printOnlyContainer" class="hidden print-only-container"></div>
@@ -2276,6 +2721,261 @@
       renderEditor();
       renderPreview();
     }
+
+
+    // === 회계감사 대조표 통합 기능 ===
+    let currentAppMode = 'EDITOR'; // 'EDITOR' | 'AUDIT'
+
+    function switchAppMode(mode) {
+      currentAppMode = mode;
+      const isAudit = mode === 'AUDIT';
+
+      document.getElementById('editorSummaryBar').classList.toggle('hidden', isAudit);
+      document.getElementById('editorWorkspaceMain').classList.toggle('hidden', isAudit);
+      document.getElementById('auditViewContainer').classList.toggle('hidden', !isAudit);
+
+      const btnEditor = document.getElementById('modeBtnEditor');
+      const btnAudit = document.getElementById('modeBtnAudit');
+      btnEditor.className = isAudit ? 'mode-btn' : 'mode-btn active';
+      btnAudit.className = isAudit ? 'mode-btn active-audit' : 'mode-btn';
+
+      if (isAudit) {
+        renderAuditReport();
+      } else {
+        adjustPreviewScale();
+      }
+    }
+
+    function setAuditPeriodPreset(type) {
+      const s = document.getElementById('auditStartDate');
+      const e = document.getElementById('auditEndDate');
+      if (type === 'ALL') {
+        s.value = ''; e.value = '';
+      } else if (type === 'THIS_YEAR') {
+        s.value = '2026-01-01'; e.value = '2026-12-31';
+      } else if (type === 'H1') {
+        s.value = '2026-01-01'; e.value = '2026-06-30';
+      } else if (type === 'H2') {
+        s.value = '2026-07-01'; e.value = '2026-12-31';
+      }
+      renderAuditReport();
+    }
+
+    function getAuditFilteredProjects() {
+      const start = document.getElementById('auditStartDate').value;
+      const end = document.getElementById('auditEndDate').value;
+      const statusFilter = document.getElementById('auditStatusFilter').value;
+      const keyword = (document.getElementById('auditKeywordInput').value || '').trim().toLowerCase();
+
+      return appState.projects
+        .filter(p => {
+          const accDate = (p.income && p.income.accDate) ? p.income.accDate : (p.createdAt || '');
+          if (start && accDate && accDate < start) return false;
+          if (end && accDate && accDate > end) return false;
+
+          const st = evaluateProjectStatus(p);
+          if (statusFilter === 'COMPLETE' && !st.isComplete) return false;
+          if (statusFilter === 'PENDING' && st.isComplete) return false;
+
+          if (keyword) {
+            const hay = `${p.income?.projectName || ''} ${p.income?.docNo || ''} ${p.expense?.docNo || ''} ${p.income?.summary || ''}`.toLowerCase();
+            if (!hay.includes(keyword)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          const da = (a.income?.accDate || a.createdAt || '');
+          const db = (b.income?.accDate || b.createdAt || '');
+          if (da !== db) return da.localeCompare(db);
+          return (a.income?.docNo || '').localeCompare(b.income?.docNo || '');
+        });
+    }
+
+    function getAuditStatusDetail(p) {
+      const st = evaluateProjectStatus(p);
+      let badgeClass = 'audit-badge-pending';
+      let rowClass = '';
+      let note = '';
+
+      if (st.code === 'INTEREST_COMPLETE') {
+        badgeClass = 'audit-badge-interest';
+        note = '이자 수입(지출 없음 예외)';
+      } else if (st.code === 'MATCHED') {
+        badgeClass = 'audit-badge-complete';
+        const expRows = (p.expense && Array.isArray(p.expense.rows)) ? p.expense.rows : [];
+        if (expRows.length === 1) {
+          note = expRows[0].target || '';
+        } else if (expRows.length > 1) {
+          note = `${expRows[0].target || ''} 외 ${expRows.length - 1}곳 (총 ${expRows.length}건 지출)`;
+        }
+      } else if (st.code === 'RESOLVED') {
+        badgeClass = 'audit-badge-resolved';
+        const res = p.resolution || {};
+        note = `[${res.meetingName}${res.meetingDate ? ' ' + res.meetingDate : ''}] ${res.reason}`;
+      } else if (st.code === 'PENDING_REASON') {
+        badgeClass = 'audit-badge-pending';
+        rowClass = 'pending-row';
+        note = st.expTotal === 0 ? '지출결의서 미작성' : `잔액 ${formatNumber(st.diff)}원 의결사유 필요`;
+      } else if (st.code === 'OVER_EXPENSE') {
+        badgeClass = 'audit-badge-over';
+        rowClass = 'over-row';
+        note = `수입 대비 ${formatNumber(Math.abs(st.diff))}원 초과 지출`;
+      } else {
+        badgeClass = 'audit-badge-pending';
+        rowClass = 'pending-row';
+        note = '금액 미입력';
+      }
+
+      return { ...st, badgeClass, rowClass, note };
+    }
+
+    function renderAuditReport() {
+      const now = new Date();
+      const dateEl = document.getElementById('auditPrintDateText');
+      if (dateEl) {
+        dateEl.textContent = `${now.getFullYear()}년 ${String(now.getMonth() + 1).padStart(2, '0')}월 ${String(now.getDate()).padStart(2, '0')}일`;
+      }
+
+      const start = document.getElementById('auditStartDate').value;
+      const end = document.getElementById('auditEndDate').value;
+      document.getElementById('auditDisplayPeriod').textContent =
+        (start || end) ? `${start || '처음'} ~ ${end || '현재'}` : '전체 기간';
+
+      const list = getAuditFilteredProjects();
+      const tbody = document.getElementById('auditTableBody');
+
+      let totalInc = 0, totalExp = 0, completeCnt = 0, pendingCnt = 0;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" class="text-center" style="padding:36px; color:#64748b;">선택한 기간 및 조건에 해당하는 특별회계 내역이 없습니다.</td></tr>`;
+      } else {
+        tbody.innerHTML = list.map((p, idx) => {
+          const d = getAuditStatusDetail(p);
+          totalInc += d.incTotal;
+          totalExp += d.expTotal;
+          if (d.isComplete) completeCnt++;
+          else pendingCnt++;
+
+          const incDate = p.income?.accDate || '-';
+          const incDoc = p.income?.docNo || '-';
+          const expDate = d.expTotal > 0 ? (p.expense?.accDate || '-') : '-';
+          const expDoc = d.expTotal > 0 ? (p.expense?.docNo || '-') : '-';
+
+          return `
+            <tr class="${d.rowClass}">
+              <td class="text-center">${idx + 1}</td>
+              <td class="text-left font-bold">${escapeHtml(p.income?.projectName || '(사업명 미입력)')}</td>
+              <td class="text-center whitespace-nowrap">${escapeHtml(incDate)}</td>
+              <td class="text-center whitespace-nowrap">${escapeHtml(incDoc)}</td>
+              <td class="text-right whitespace-nowrap">${formatNumber(d.incTotal)}</td>
+              <td class="text-center whitespace-nowrap">${escapeHtml(expDate)}</td>
+              <td class="text-center whitespace-nowrap">${escapeHtml(expDoc)}</td>
+              <td class="text-right whitespace-nowrap">${d.expTotal > 0 ? formatNumber(d.expTotal) : '-'}</td>
+              <td class="text-right whitespace-nowrap font-bold" style="color:${d.diff === 0 ? '#166534' : (d.diff > 0 ? '#92400e' : '#9f1239')};">${formatNumber(d.diff)}</td>
+              <td class="text-center"><span class="audit-badge ${d.badgeClass}">${d.label}</span></td>
+              <td class="text-left" style="font-size:10.5px; color:#334155;">${escapeHtml(d.note)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const totalDiff = totalInc - totalExp;
+      const rate = list.length > 0 ? Math.round((completeCnt / list.length) * 100) : 0;
+
+      document.getElementById('auditSumCount').textContent = `${list.length}건`;
+      document.getElementById('auditSumCompleteSub').textContent = `완료 ${completeCnt}건 / 조치필요 ${pendingCnt}건`;
+      document.getElementById('auditSumIncome').textContent = `${formatNumber(totalInc)}원`;
+      document.getElementById('auditSumExpense').textContent = `${formatNumber(totalExp)}원`;
+      document.getElementById('auditSumDiff').textContent = `${formatNumber(totalDiff)}원`;
+      document.getElementById('auditSumRate').textContent = `${rate}%`;
+
+      document.getElementById('auditFootIncome').textContent = formatNumber(totalInc);
+      document.getElementById('auditFootExpense').textContent = formatNumber(totalExp);
+      document.getElementById('auditFootDiff').textContent = formatNumber(totalDiff);
+      document.getElementById('auditFootStatus').textContent = pendingCnt === 0 && list.length > 0 ? '전체 완료' : `조치필요 ${pendingCnt}건`;
+      document.getElementById('auditFootNote').textContent = `총 ${list.length}건 (완결 ${completeCnt}건, 미완결 ${pendingCnt}건)`;
+    }
+
+    function exportAuditToCSV() {
+      const list = getAuditFilteredProjects();
+      if (list.length === 0) {
+        showToast('내보낼 데이터가 없습니다.');
+        return;
+      }
+
+      const headers = ['연번', '사업명', '수입회계일자', '수입문서번호', '수입금액(A)', '지출회계일자', '지출문서번호', '지출금액(B)', '차액(A-B)', '일치·완료여부', '비고/의결사유'];
+      const rows = list.map((p, idx) => {
+        const d = getAuditStatusDetail(p);
+        return [
+          idx + 1,
+          p.income?.projectName || '',
+          p.income?.accDate || '',
+          p.income?.docNo || '',
+          d.incTotal,
+          d.expTotal > 0 ? (p.expense?.accDate || '') : '',
+          d.expTotal > 0 ? (p.expense?.docNo || '') : '',
+          d.expTotal,
+          d.diff,
+          d.label,
+          d.note
+        ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+      });
+
+      const csv = '\uFEFF' + headers.join(',') + '\n' + rows.join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const today = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `건보노조_대전충남본부_특별회계_회계감사대조표_${today}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('엑셀(CSV) 파일이 다운로드되었습니다.');
+    }
+
+    // 회계감사 대조표 A4 가로 인쇄 (인쇄용 @page 스타일 동적 주입)
+    function printAuditReport() {
+      let styleEl = document.getElementById('dynamicPrintPageStyle');
+      if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = 'dynamicPrintPageStyle';
+        document.head.appendChild(styleEl);
+      }
+      styleEl.textContent = '@media print { @page { size: A4 landscape; margin: 10mm; } }';
+      document.body.classList.add('print-audit-mode');
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('print-audit-mode');
+        styleEl.textContent = '';
+      }, 500);
+    }
+
+    // 기존 결의서 인쇄 시에는 감사 모드 클래스 확실히 제거
+    const _origPrintSingle = printSingleCurrentDoc;
+    printSingleCurrentDoc = function() {
+      document.body.classList.remove('print-audit-mode');
+      const styleEl = document.getElementById('dynamicPrintPageStyle');
+      if (styleEl) styleEl.textContent = '';
+      _origPrintSingle();
+    };
+    const _origPrintBoth = printBothDocs;
+    printBothDocs = function() {
+      document.body.classList.remove('print-audit-mode');
+      const styleEl = document.getElementById('dynamicPrintPageStyle');
+      if (styleEl) styleEl.textContent = '';
+      _origPrintBoth();
+    };
+
+    // renderAll 호출 시 감사 대조표가 열려있으면 함께 갱신
+    const _origRenderAll = renderAll;
+    renderAll = function() {
+      _origRenderAll();
+      if (typeof currentAppMode !== 'undefined' && currentAppMode === 'AUDIT') {
+        renderAuditReport();
+      }
+    };
 
     // 초기화 및 창 리사이즈 대응
     window.addEventListener('resize', adjustPreviewScale);
