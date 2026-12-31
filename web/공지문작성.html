@@ -122,7 +122,7 @@
             align-items: center;
             justify-content: center;
             pointer-events: none;
-            z-index: 20;
+            z-index: 0;
             overflow: hidden;
         }
 
@@ -354,14 +354,14 @@
                     A4 규격(210×297mm) · 2줄 제목 지원 · 연한 심볼 배경 워터마크 · 안내 문구 버튼 토글
                 </p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <span id="doc-sync-badge" class="hidden px-2.5 py-1 text-xs font-bold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                     ✓ 공문 연동됨
                 </span>
                 <button type="button" onclick="loadFromOfficialDoc(true)" class="px-3 py-2 text-xs sm:text-sm font-bold rounded-lg border border-emerald-600 text-emerald-700 hover:bg-emerald-50 transition cursor-pointer">
                     📄 공문 불러오기
                 </button>
-                <button type="button" onclick="window.location.href='4docgen.html'" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+                <button type="button" onclick="goBackToDocgen()" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer">
                     ← 공문작성
                 </button>
                 <button type="button" onclick="resetDefault()" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer">
@@ -526,7 +526,7 @@
                         </div>
                     </div>
                     <div class="flex items-center justify-between">
-                        <span>하단 본부 로고(nhiudc.png) 변경:</span>
+                        <span>하단 본부 로고 이미지 변경:</span>
                         <label class="text-[#1E2878] font-semibold underline cursor-pointer hover:text-[#D6001C]">
                             이미지 파일 선택
                             <input type="file" accept="image/*" onchange="replaceBottomLogo(event)" class="hidden">
@@ -623,9 +623,9 @@
 
                     <!-- 하단 본부 로고 -->
                     <div class="pt-2 flex items-center justify-center">
-                        <img id="bottom-logo-img" src="nhiudc.png" alt="국민건강보험노동조합 대전충남본부 로고"
-                            onerror="fallbackBottomLogo()" class="h-16 sm:h-20 w-auto object-contain">
-                        <svg id="bottom-logo-svg" class="hidden h-16 sm:h-20 w-auto" viewBox="0 0 640 215" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="민주노총/공공운수노조 국민건강보험노동조합 대전충남본부">
+                        <img id="bottom-logo-img" alt="국민건강보험노동조합 대전충남본부 로고"
+                            style="display:none;" class="h-16 sm:h-20 w-auto object-contain">
+                        <svg id="bottom-logo-svg" class="h-16 sm:h-20 w-auto" viewBox="0 0 640 215" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="민주노총/공공운수노조 국민건강보험노동조합 대전충남본부">
                             <!-- 우측 상단 깃발 3색 물결 및 민주노총/공공운수노조 -->
                             <path d="M512 28C544 26 575 18 604 6C600 16 594 24 584 28C558 32 534 32 512 28Z" fill="#D6001C"/>
                             <path d="M526 39C558 37 590 30 618 20C614 30 607 37 596 41C571 44 547 43 526 39Z" fill="#94A3B8"/>
@@ -732,8 +732,8 @@
 
                 if (isActive) {
                     btn.className = isFight
-                        ? 'notice-toggle-btn px-2.5 py-1.5 text-xs font-bold rounded-md border border-[#D6001C] bg-[#D6001C] text-white shadow-xs transition cursor-pointer'
-                        : 'notice-toggle-btn px-2.5 py-1.5 text-xs font-bold rounded-md border border-[#1E2878] bg-[#1E2878] text-white shadow-xs transition cursor-pointer';
+                        ? 'notice-toggle-btn px-2.5 py-1.5 text-xs font-bold rounded-md border border-[#D6001C] bg-[#D6001C] text-white shadow-sm transition cursor-pointer'
+                        : 'notice-toggle-btn px-2.5 py-1.5 text-xs font-bold rounded-md border border-[#1E2878] bg-[#1E2878] text-white shadow-sm transition cursor-pointer';
                     btn.textContent = `✓ ${btn.textContent.replace(/^[✓+]\s*/, '')}`;
                 } else {
                     btn.className = 'notice-toggle-btn px-2.5 py-1.5 text-xs font-semibold rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition cursor-pointer';
@@ -762,9 +762,19 @@
             const previewSender = document.getElementById('preview-sender');
 
             if (titleEl && previewTitle) {
-                const rawLines = titleEl.value.split('\n').slice(0, 2);
+                const splitLines = titleEl.value.split('\n');
+                const rawLines = splitLines.slice(0, 2);
                 const formatted = rawLines.join('\n').trim();
                 previewTitle.textContent = formatted || '공지 제목을 입력하세요';
+                let titleWarn = document.getElementById('title-lines-warning');
+                if (!titleWarn && titleEl.parentNode) {
+                    titleWarn = document.createElement('p');
+                    titleWarn.id = 'title-lines-warning';
+                    titleWarn.className = 'text-xs font-semibold text-amber-700 mt-1 hidden';
+                    titleWarn.textContent = '제목은 2줄까지만 표시됩니다. 3번째 줄 이후는 잘립니다.';
+                    titleEl.parentNode.appendChild(titleWarn);
+                }
+                if (titleWarn) titleWarn.classList.toggle('hidden', splitLines.length <= 2);
             }
             if (sizeEl && previewTitle && sizeLabel) {
                 const px = Number(sizeEl.value) || 40;
@@ -941,6 +951,7 @@
                 target: document.getElementById('input-target').value,
                 notices: document.getElementById('input-notices').value,
                 issueDate: document.getElementById('input-issue-date').value,
+                watermarkOpacity: document.getElementById('input-watermark-opacity') ? document.getElementById('input-watermark-opacity').value : 8,
                 sender: document.getElementById('input-sender').value
             };
             const list = getSavedList(STORAGE_NOTICES_KEY);
@@ -973,15 +984,20 @@
                     document.getElementById('input-notices').value = item.notices || '';
                     document.getElementById('input-issue-date').value = item.issueDate || '';
                     document.getElementById('input-sender').value = item.sender || '';
+                    if (item.watermarkOpacity !== undefined && document.getElementById('input-watermark-opacity')) {
+                        document.getElementById('input-watermark-opacity').value = item.watermarkOpacity;
+                        updateWatermarkOpacity();
+                    }
                     updatePreview();
                     showToast(`"${item.name}" 양식을 불러왔습니다.`);
                 };
 
                 const delBtn = document.createElement('button');
                 delBtn.type = 'button';
-                delBtn.className = 'text-slate-400 hover:text-[#D6001C] ml-2 font-bold cursor-pointer';
+                delBtn.className = 'text-slate-600 hover:text-[#D6001C] ml-2 font-bold cursor-pointer';
                 delBtn.textContent = '삭제';
                 delBtn.onclick = () => {
+                    if (!confirm(`"${item.name}" 양식을 삭제하시겠습니까?`)) return;
                     const updated = getSavedList(STORAGE_NOTICES_KEY).filter(x => x.id !== item.id);
                     setSavedList(STORAGE_NOTICES_KEY, updated);
                     renderSavedNotices();
@@ -1010,12 +1026,40 @@
                 showToast('하단 로고 이미지가 변경되었습니다.');
             };
             reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function goBackToDocgen() {
+            if (window.self !== window.top) {
+                try {
+                    window.parent.postMessage({ type: 'NAVIGATE', url: '4docgen.html' }, '*');
+                    return;
+                } catch (e) {}
+            }
+            window.location.href = '4docgen.html';
+        }
+
+        function checkPaperOverflow() {
+            const area = document.getElementById('capture-area');
+            if (!area) return;
+            let warn = document.getElementById('paper-overflow-warning');
+            if (!warn && area.parentNode) {
+                warn = document.createElement('div');
+                warn.id = 'paper-overflow-warning';
+                warn.className = 'no-print hidden mb-2 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-800 text-xs font-bold';
+                warn.textContent = '⚠ 내용이 A4 1장을 넘칩니다. 글자 크기를 줄이거나 안내 문구를 정리해 주세요.';
+                area.parentNode.insertBefore(warn, area);
+            }
+            if (warn) {
+                const overflowing = area.scrollHeight > area.clientHeight + 4;
+                warn.classList.toggle('hidden', !overflowing);
+            }
         }
 
         async function downloadPNG() {
             const target = document.getElementById('capture-area');
             if (!target || typeof html2canvas !== 'function') {
-                showToast('이미지 저장 도구를 불러오는 중입니다.');
+                showToast('이미지 저장 도구를 사용할 수 없습니다. 인쇄 / PDF 저장을 이용해 주세요.');
                 return;
             }
             try {
@@ -1026,41 +1070,48 @@
                     backgroundColor: '#ffffff'
                 });
                 const link = document.createElement('a');
-                const titleText = (document.getElementById('input-title').value || '회의공지').replace(/\n/g, '_').trim().replace(/\s+/g, '_');
-                link.download = `${titleText}_A4.png`;
+                const safeTitle = (document.getElementById('input-title').value || '회의공지')
+                    .replace(/\n/g, '_')
+                    .replace(/[\\/:*?"<>|]/g, '')
+                    .trim()
+                    .replace(/\s+/g, '_') || '회의공지';
+                link.download = `${safeTitle}_A4.png`;
                 link.href = canvas.toDataURL('image/png');
+                document.body.appendChild(link);
                 link.click();
+                link.remove();
                 showToast('PNG 이미지가 저장되었습니다.');
             } catch (err) {
-                showToast('PNG 저장 중 오류가 발생했습니다.');
+                showToast('PNG 저장 중 오류가 발생했습니다. 인쇄 / PDF 기능을 이용해 주세요.');
             }
         }
 
         /* ==========================================================================
-           공문 작성기(4docgen_3_v2.html) -> 공지 생성기 자동 연동 수신
+           공문 작성기(4docgen.html) -> 공지 생성기 자동 연동 수신
            ========================================================================== */
         const NOTICE_BRIDGE_KEY = 'nhiu_dc_doc_to_notice_v1';
 
         function applyDocPayloadToNotice(data, notify = false) {
             if (!data || typeof data !== 'object') return false;
-            if (data.title !== undefined) document.getElementById('input-title').value = data.title;
-            if (data.date !== undefined) document.getElementById('input-date').value = data.date;
-            if (data.place !== undefined) document.getElementById('input-place').value = data.place;
-            if (data.target !== undefined) {
-                document.getElementById('input-target').value = String(data.target).replace(/\s*끝\.?\s*$/, '').trim();
+            if (typeof data.title === 'string') document.getElementById('input-title').value = data.title;
+            if (typeof data.date === 'string') document.getElementById('input-date').value = data.date;
+            if (typeof data.place === 'string') document.getElementById('input-place').value = data.place;
+            if (typeof data.target === 'string') {
+                document.getElementById('input-target').value = data.target.replace(/\s*끝\.?\s*$/, '').trim();
             }
-            if (data.notices !== undefined) {
-                const cleanedNotices = String(data.notices)
+            if (typeof data.notices === 'string') {
+                const cleanedNotices = data.notices
                     .split('\n')
                     .map(v => v.trim())
                     .filter(v => v && !/^끝\.?$/.test(v) && !/^(※\s*)?붙임\s*[:：]?/.test(v))
                     .join('\n');
                 document.getElementById('input-notices').value = cleanedNotices;
             }
-            if (data.issueDate !== undefined) document.getElementById('input-issue-date').value = data.issueDate;
-            if (data.sender !== undefined) document.getElementById('input-sender').value = data.sender;
+            if (typeof data.issueDate === 'string') document.getElementById('input-issue-date').value = data.issueDate;
+            if (typeof data.sender === 'string') document.getElementById('input-sender').value = data.sender;
 
             updatePreview();
+            checkPaperOverflow();
 
             const badge = document.getElementById('doc-sync-badge');
             if (badge) {
@@ -1074,22 +1125,38 @@
         }
 
         function loadFromOfficialDoc(notify = false) {
-            // 1순위: URL 해시(#doc=...) 수신 (로컬 file:// 환경 포함 완벽 호환)
+            let hashPayload = null;
+            let lsPayload = null;
+
             if (window.location.hash && window.location.hash.startsWith('#doc=')) {
                 try {
                     const jsonStr = decodeURIComponent(window.location.hash.slice(5));
                     const parsed = JSON.parse(jsonStr);
-                    if (applyDocPayloadToNotice(parsed, notify)) return true;
+                    if (parsed && typeof parsed === 'object') hashPayload = parsed;
                 } catch (e) {}
             }
-            // 2순위: localStorage 브릿지 수신
             try {
                 const raw = localStorage.getItem(NOTICE_BRIDGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (applyDocPayloadToNotice(parsed, notify)) return true;
+                    if (parsed && typeof parsed === 'object') lsPayload = parsed;
                 }
             } catch (e) {}
+
+            let chosen = null;
+            if (hashPayload && lsPayload) {
+                const hTs = Number(hashPayload.updatedAt) || 0;
+                const lTs = Number(lsPayload.updatedAt) || 0;
+                chosen = lTs >= hTs ? lsPayload : hashPayload;
+            } else {
+                chosen = hashPayload || lsPayload;
+            }
+
+            if (hashPayload) {
+                try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+            }
+
+            if (chosen && applyDocPayloadToNotice(chosen, notify)) return true;
 
             if (notify && typeof showToast === 'function') {
                 showToast('연동된 공문 데이터가 없습니다. 공문 작성기에서 먼저 작성해 주세요.');
@@ -1111,11 +1178,18 @@
         });
 
         document.addEventListener('DOMContentLoaded', () => {
+            const origUpdate = window.updatePreview;
+            if (typeof origUpdate === 'function') {
+                window.updatePreview = function() {
+                    origUpdate.apply(this, arguments);
+                    checkPaperOverflow();
+                };
+            }
             updatePreview();
             updateWatermarkOpacity();
             renderSavedPhrases();
             renderSavedNotices();
-            loadFromOfficialDoc(true);
+            loadFromOfficialDoc(false);
         });
     </script>
 </body>

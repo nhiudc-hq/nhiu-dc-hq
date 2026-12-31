@@ -31,10 +31,10 @@
       --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
     }
 
-    * { box-sizing: border-box; font-family: "Noto Sans KR", sans-serif; }
+    * { box-sizing: border-box; font-family: "Noto Sans KR", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif; }
     body {
       margin: 0;
-      font-family: "Noto Sans KR", sans-serif;
+      font-family: "Noto Sans KR", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif;
       background: var(--bg-page);
       color: var(--text-main);
       line-height: 1.5;
@@ -113,7 +113,7 @@
 
     .toolbar { padding: 13px 16px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .table-wrap { width: 100%; overflow-x: auto; }
-    .data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 1120px; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 960px; }
     .data-table th { background: #f1f5f9; font-weight: 700; padding: 9px 7px; border-bottom: 2px solid #cbd5e1; text-align: center; white-space: nowrap; }
     .data-table td { padding: 8px 7px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
     .data-table tbody tr:hover { background: #f8fafc; }
@@ -131,8 +131,8 @@
     .toast { background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; box-shadow: var(--shadow-md); }
 
     /* 인쇄 미리보기 시트 */
-    .print-stage { background: #cbd5e1; padding: 24px; border-radius: var(--radius); overflow-x: auto; display: flex; justify-content: center; }
-    .sheet { background: #fff; color: #000; box-shadow: 0 4px 16px rgba(0,0,0,0.18); padding: 14mm 12mm; }
+    .print-stage { background: #cbd5e1; padding: 24px; border-radius: var(--radius); overflow-x: auto; display: block; }
+    .sheet { background: #fff; color: #000; box-shadow: 0 4px 16px rgba(0,0,0,0.18); padding: 14mm 12mm; margin: 0 auto; }
     .sheet-landscape { width: 297mm; min-height: 210mm; }
     .sheet-portrait { width: 210mm; min-height: 297mm; display: flex; flex-direction: column; justify-content: space-between; }
     .cover-outer-border { border: 3px double #000; padding: 14mm 12mm; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
@@ -146,12 +146,14 @@
 
     .approval-table { border-collapse: collapse; border: 1.5px solid #000; font-size: 11px; text-align: center; flex-shrink: 0; }
     .approval-table th, .approval-table td { border: 1px solid #000; padding: 3px 10px; }
-    .approval-table th { background: #f3f4f6 !important; }
+    .official-table thead, .print-ledger-table thead { display: table-header-group; }
+    .approval-table th { background: #f3f4f6 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .approval-table .sign-cell { height: 15mm; width: 20mm; vertical-align: bottom; font-size: 10px; color: #444; }
 
     @media print {
       body { background: #fff !important; }
       .no-print { display: none !important; }
+      #tab-print { display: block !important; }
       .container, main, #tab-print, .print-stage { margin: 0 !important; padding: 0 !important; max-width: 100% !important; background: #fff !important; border: none !important; box-shadow: none !important; display: block !important; }
       .sheet { width: 100% !important; min-height: auto !important; padding: 0 !important; box-shadow: none !important; border: none !important; }
       .spine-sheet { margin: 0 auto !important; height: 265mm !important; }
@@ -440,6 +442,22 @@
       };
     }
 
+    function getLocalISODate(d = new Date()) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function compareRegNoDesc(a, b) {
+      const pa = String(a.regNo || '').split('-');
+      const pb = String(b.regNo || '').split('-');
+      const ya = parseInt(pa[0], 10) || 0;
+      const yb = parseInt(pb[0], 10) || 0;
+      if (ya !== yb) return yb - ya;
+      const na = parseInt(pa[1], 10) || 0;
+      const nb = parseInt(pb[1], 10) || 0;
+      if (na !== nb) return nb - na;
+      return String(b.date || '').localeCompare(String(a.date || ''));
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -455,40 +473,56 @@
           saveState(false);
         }
       } catch (e) {
+        try {
+          const broken = localStorage.getItem(STORAGE_KEY);
+          if (broken) localStorage.setItem(STORAGE_KEY + '_corrupt_backup', broken);
+        } catch (_) {}
         const s = getSampleData();
         state.binders = s.binders;
         state.docs = s.docs;
+        setTimeout(() => showToast('⚠ 저장된 데이터 손상이 감지되어 복구용 백업 후 샘플을 불러왔습니다.'), 100);
       }
     }
 
     function saveState(toast = true) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        settings: state.settings,
-        binders: state.binders,
-        docs: state.docs
-      }));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          settings: state.settings,
+          binders: state.binders,
+          docs: state.docs
+        }));
+      } catch (e) {
+        showToast('⚠ 저장 실패: 브라우저 저장 공간이 부족하거나 차단되었습니다. JSON 백업을 내려받으세요.');
+        return false;
+      }
       const b = document.getElementById('saveStatusBadge');
       if (b) {
         const now = new Date();
         b.textContent = `✓ 로컬 저장됨 (${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')})`;
       }
       if (toast) showToast('변경사항이 통합 대장에 저장되었습니다.');
+      return true;
     }
 
     // 다른 탭(4docgen.html)에서 문서 등록 시 실시간 자동 반영
     window.addEventListener('storage', (e) => {
-      if (e.key === STORAGE_KEY) {
+      if (e.key === STORAGE_KEY && e.newValue !== null) {
         loadState();
         populateBinderSelects();
         renderRegistry();
         renderBinders();
         renderPrintPreview();
-        showToast('4docgen에서 새 공문서가 자동 반영되었습니다!');
+        showToast('다른 탭의 공문서 변경사항이 자동 반영되었습니다.');
       }
     });
 
     function escapeHtml(str) {
-      return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      return String(str ?? '')
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;')
+        .replace(/'/g,'&#39;');
     }
     function showToast(msg) {
       const c = document.getElementById('toastContainer');
@@ -511,8 +545,11 @@
       let max = 0;
       state.docs.forEach(d => {
         if (d.regNo && d.regNo.startsWith(prefix)) {
-          const n = parseInt(d.regNo.slice(prefix.length), 10);
-          if (!isNaN(n) && n > max) max = n;
+          const tail = d.regNo.slice(prefix.length);
+          if (/^\d+$/.test(tail)) {
+            const n = parseInt(tail, 10);
+            if (n > max) max = n;
+          }
         }
       });
       return `${prefix}${String(max + 1).padStart(4, '0')}`;
@@ -532,7 +569,7 @@
       const opts = state.binders.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.title)} (${b.year})</option>`).join('');
       const f = document.getElementById('binderFilter');
       const fVal = f.value;
-      f.innerHTML = `<option value="">문서철: 전체</option>` + opts;
+      f.innerHTML = `<option value="">문서철: 전체</option><option value="__UNASSIGNED__">(미지정 문서철)</option>` + opts;
       f.value = fVal;
 
       const p = document.getElementById('printBinderSelect');
@@ -553,7 +590,8 @@
       const dTo = document.getElementById('dateTo').value;
 
       return state.docs.filter(d => {
-        if (bf && d.binderId !== bf) return false;
+        if (bf === '__UNASSIGNED__') { if (d.binderId) return false; }
+        else if (bf && d.binderId !== bf) return false;
         if (tf && d.type !== tf) return false;
         if (df && d.disclosure !== df) return false;
         if (dFrom && d.date < dFrom) return false;
@@ -563,7 +601,7 @@
           if (!hay.includes(q)) return false;
         }
         return true;
-      }).sort((a, b) => (b.regNo||'').localeCompare(a.regNo||'') || (b.date||'').localeCompare(a.date||''));
+      }).sort(compareRegNoDesc);
     }
 
     function resetFilters() {
@@ -640,13 +678,15 @@
         document.getElementById('docModalTitle').textContent = '새 문서 등록';
         document.getElementById('docId').value = '';
         document.getElementById('docRegNo').value = generateNextRegNo(state.settings.year);
-        document.getElementById('docDate').value = new Date().toISOString().slice(0,10);
+        document.getElementById('docDate').value = getLocalISODate();
         document.getElementById('docType').value = '생산';
         document.getElementById('docNo').value = state.settings.docPrefix || '';
         document.getElementById('docTitle').value = '';
         document.getElementById('docBinderId').value = state.binders[0]?.id || '';
         document.getElementById('docCounterparty').value = '';
         document.getElementById('docManager').value = '';
+        document.getElementById('docDisclosure').value = '공개';
+        document.getElementById('docRetention').value = '5년';
         document.getElementById('docPages').value = 1;
         document.getElementById('docNote').value = '';
       }
@@ -671,6 +711,10 @@
         pages: parseInt(document.getElementById('docPages').value,10) || 1,
         note: document.getElementById('docNote').value.trim()
       };
+      if (p.regNo && state.docs.some(x => x.id !== id && x.regNo === p.regNo)) {
+        showToast(`⚠ 중복된 등록번호(${p.regNo})입니다. 번호를 확인해 주세요.`);
+        return;
+      }
       if (id) {
         const idx = state.docs.findIndex(x => x.id === id);
         if (idx !== -1) state.docs[idx] = p;
@@ -722,7 +766,7 @@
             </div>
             <div class="flex justify-between items-center" style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border-light);">
               <div class="flex gap-1">
-                <button class="btn btn-primary btn-sm" onclick="document.getElementById('binderFilter').value='${escapeHtml(b.id)}';switchTab('registry');">문서 보기</button>
+                <button class="btn btn-primary btn-sm" onclick="resetFilters();document.getElementById('binderFilter').value='${escapeHtml(b.id)}';switchTab('registry');">문서 보기</button>
                 <button class="btn btn-secondary btn-sm" onclick="document.getElementById('printBinderSelect').value='${escapeHtml(b.id)}';switchTab('print');setPrintMode('cover');">표지/책등</button>
               </div>
               <div class="flex gap-1">
@@ -752,6 +796,7 @@
         document.getElementById('binderTitle').value = '';
         document.getElementById('binderDept').value = state.settings.deptName || '사무국';
         document.getElementById('binderYear').value = state.settings.year;
+        document.getElementById('binderRetention').value = '5년';
         document.getElementById('binderLocation').value = '';
         document.getElementById('binderNote').value = '';
       }
@@ -804,10 +849,10 @@
     function renderPrintPreview() {
       const container = document.getElementById('printPreviewContainer');
       const orient = document.getElementById('printOrientation').value;
-      const today = new Date().toISOString().slice(0,10);
+      const today = getLocalISODate();
 
       if (state.printMode === 'ledger') {
-        const list = [...getFilteredDocs()].sort((a,b) => (a.regNo||'').localeCompare(b.regNo||''));
+        const list = [...getFilteredDocs()].reverse();
         const showApp = document.getElementById('printShowApproval').checked;
         const appHtml = showApp ? `<table class="approval-table"><tr><th rowspan="2" style="writing-mode:vertical-rl;letter-spacing:0.2em;width:18px;">결재</th><th>담당</th><th>검토</th><th>결재</th></tr><tr><td class="sign-cell">(인)</td><td class="sign-cell">(인)</td><td class="sign-cell">(인)</td></tr></table>` : '';
         container.innerHTML = `
@@ -917,11 +962,16 @@
     }
 
     function exportJSON() {
-      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), ...state }, null, 2)], { type: 'application/json;charset=utf-8' });
+      const payload = { exportedAt: new Date().toISOString(), settings: state.settings, binders: state.binders, docs: state.docs };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `통합_문서등록대장_백업_${new Date().toISOString().slice(0,10)}.json`;
+      a.href = url;
+      a.download = `통합_문서등록대장_백업_${getLocalISODate()}.json`;
+      document.body.appendChild(a);
       a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
     function importJSON(e) {
       const f = e.target.files?.[0];
@@ -931,32 +981,55 @@
         try {
           const p = JSON.parse(ev.target.result);
           if (!Array.isArray(p.docs)) throw new Error('유효한 백업 파일이 아닙니다.');
-          if (p.settings) state.settings = p.settings;
+          if (!confirm(`현재 데이터를 백업 파일(문서 ${p.docs.length}건)로 덮어쓰시겠습니까?`)) return;
+          if (p.settings && typeof p.settings === 'object') state.settings = { ...state.settings, ...p.settings };
           if (Array.isArray(p.binders)) state.binders = p.binders;
           state.docs = p.docs;
           saveState();
           populateBinderSelects();
           renderRegistry();
           renderBinders();
+          renderPrintPreview();
           showToast('백업 복원 완료!');
         } catch (err) { showToast('복원 실패: ' + err.message); }
+        finally { e.target.value = ''; }
       };
       r.readAsText(f, 'utf-8');
     }
     function exportCSV() {
-      const list = [...getFilteredDocs()].sort((a,b) => (a.regNo||'').localeCompare(b.regNo||''));
+      const list = [...getFilteredDocs()].reverse();
       const headers = ['등록번호','등록일자','구분','문서번호','문서철','제목','수신/발신처','담당자','공개여부','보존기간','쪽수','비고'];
-      const esc = v => `"${String(v??'').replace(/"/g,'""')}"`;
+      const esc = v => {
+        let s = String(v ?? '');
+        if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g,'""')}"`;
+      };
+      const binderMap = new Map(state.binders.map(b => [b.id, b.title]));
       const rows = [headers.map(esc).join(','), ...list.map(d => {
-        const bt = state.binders.find(b => b.id === d.binderId)?.title || '';
+        const bt = binderMap.get(d.binderId) || '';
         return [d.regNo,d.date,d.type,d.docNo,bt,d.title,d.counterparty,d.manager||'',d.disclosure||'공개',d.retention||'5년',d.pages||1,d.note||''].map(esc).join(',');
       })];
       const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `통합_문서등록대장_${new Date().toISOString().slice(0,10)}.csv`;
+      a.href = url;
+      a.download = `통합_문서등록대장_${getLocalISODate()}.csv`;
+      document.body.appendChild(a);
       a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`CSV ${list.length}건을 내보냈습니다.`);
     }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDocModal();
+        closeBinderModal();
+      }
+    });
+    window.addEventListener('beforeprint', () => {
+      renderPrintPreview();
+    });
 
     window.addEventListener('DOMContentLoaded', () => {
       loadState();

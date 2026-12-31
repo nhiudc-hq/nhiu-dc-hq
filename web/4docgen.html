@@ -3772,7 +3772,62 @@
       const base = links[targetKey] || DEFAULT_SYSTEM_LINKS[targetKey];
       if (!base) return;
       const url = queryParams ? `${base}${base.includes('?') ? '&' : '?'}${queryParams}` : base;
+      if (window.self !== window.top) {
+        try {
+          window.parent.postMessage({ type: 'NAVIGATE', url: base, query: queryParams || '' }, '*');
+          return;
+        } catch (e) {}
+      }
       window.location.href = url;
+    }
+
+    if (window.self !== window.top) {
+      document.documentElement.classList.add('in-iframe');
+      const _ifStyle = document.createElement('style');
+      _ifStyle.textContent = '.in-iframe .sys-nav-btn[onclick*="navigateToSystem"], .in-iframe #moved-sys-nav-source { display: none !important; }';
+      document.head.appendChild(_ifStyle);
+    }
+
+    const UNIFIED_REGISTRY_KEY = 'unified_doc_registry_v1';
+    function syncDocToUnifiedRegistry(confirmedDoc, authorName) {
+      try {
+        const raw = localStorage.getItem(UNIFIED_REGISTRY_KEY);
+        const store = raw ? JSON.parse(raw) : { settings: { orgName: '국민건강보험노동조합 대전충남본부', deptName: '사무국', year: new Date().getFullYear(), docPrefix: '대전충남본부-' }, binders: [], docs: [] };
+        if (!Array.isArray(store.docs)) store.docs = [];
+        if (!Array.isArray(store.binders)) store.binders = [];
+        const d = confirmedDoc || APP_DATA.current || {};
+        const fullDocNo = d.fullDocNo || `${d.docPrefix || '대전충남본부'}-${d.docYear || new Date().getFullYear()}-${d.docSeq || '001'}`;
+        const existingIdx = store.docs.findIndex(x => x && x.docNo === fullDocNo && x.type === '생산');
+        const yearStr = String(d.docYear || new Date().getFullYear());
+        const nowLocal = new Date();
+        const localDate = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
+        let maxSeq = 0;
+        const prefix = `${yearStr}-`;
+        store.docs.forEach(x => {
+          if (x && typeof x.regNo === 'string' && x.regNo.startsWith(prefix)) {
+            const tail = x.regNo.slice(prefix.length);
+            if (/^\d+$/.test(tail)) maxSeq = Math.max(maxSeq, parseInt(tail, 10));
+          }
+        });
+        const regEntry = {
+          id: existingIdx >= 0 ? store.docs[existingIdx].id : `docgen_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          binderId: existingIdx >= 0 ? (store.docs[existingIdx].binderId || '') : (store.binders[0]?.id || ''),
+          regNo: existingIdx >= 0 ? store.docs[existingIdx].regNo : `${prefix}${String(maxSeq + 1).padStart(4, '0')}`,
+          date: d.docDate || localDate,
+          type: '생산',
+          docNo: fullDocNo,
+          title: String(d.subject || '(제목 없음)').trim(),
+          counterparty: String(d.recipientText || '-').trim(),
+          manager: String(authorName || d.app1Name || '').trim(),
+          disclosure: '공개',
+          retention: '5년',
+          pages: 1,
+          note: '4docgen 발송대장 자동 연동'
+        };
+        if (existingIdx >= 0) store.docs[existingIdx] = regEntry;
+        else store.docs.push(regEntry);
+        localStorage.setItem(UNIFIED_REGISTRY_KEY, JSON.stringify(store));
+      } catch (e) {}
     }
 
     function updateCentralCloudBadge(ok, text) {
@@ -3888,6 +3943,7 @@
         if (typeof saveCurrentDocToBox === 'function') {
           try { saveCurrentDocToBox(); } catch (e) {}
         }
+        syncDocToUnifiedRegistry(confirmed, payload.authorName);
 
         closeIssueModal();
         updateCentralCloudBadge(true, `● 시행 확정 (${confirmed.fullDocNo})`);
@@ -4049,7 +4105,7 @@
     });
   
     /* ==========================================================================
-       공문 -> 공지 생성기(notice.html) 연동 브릿지
+       공문 -> 공지 생성기(공지문작성.html) 연동 브릿지
        ========================================================================== */
     const NOTICE_BRIDGE_KEY = 'nhiu_dc_doc_to_notice_v1';
 
@@ -4146,7 +4202,14 @@
         localStorage.setItem(NOTICE_BRIDGE_KEY, JSON.stringify(payload));
       } catch (e) {}
       const encoded = encodeURIComponent(JSON.stringify(payload));
-      window.open(`notice_v3.html#doc=${encoded}`, 'nhiu_notice_win');
+      if (window.self !== window.top) {
+        try {
+          window.parent.postMessage({ type: 'NAVIGATE', url: '공지문작성.html', query: `#doc=${encoded}` }, '*');
+          if (typeof showToast === 'function') showToast('공문 내용이 반영된 공지문 작성 화면으로 이동했습니다.');
+          return;
+        } catch (e) {}
+      }
+      window.open(`공지문작성.html#doc=${encoded}`, 'nhiu_notice_win');
       if (typeof showToast === 'function') {
         showToast('공문 내용이 반영된 공지 생성기를 열었습니다.');
       }

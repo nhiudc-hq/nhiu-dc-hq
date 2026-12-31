@@ -297,6 +297,13 @@ th,td{padding:0}
       #printTableSection tfoot th,
       #printTableSection tfoot td {
         font-size: 8.5pt !important;
+        background: #e2e8f0 !important;
+        color: #0f172a !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #printTableSection tfoot td span {
+        color: #0f172a !important;
       }
       #printTableSection input,
       #printTableSection select {
@@ -611,10 +618,10 @@ th,td{padding:0}
 
     function normalizeBranches(list) {
       const cleaned = (Array.isArray(list) ? list : [])
-        .filter(b => b && normalizeBranchName(b.name) !== '대전대덕지부')
+        .filter(b => b && b.name && String(b.name).trim())
         .map((b, idx) => {
-          const female = Math.max(0, Number(b.female) || 0);
-          const male = Math.max(0, Number(b.male) || 0);
+          const female = Math.max(0, Math.round(Number(b.female) || 0));
+          const male = Math.max(0, Math.round(Number(b.male) || 0));
           const members = male + female;
           const override = b.hqDivisorOverride === null || b.hqDivisorOverride === undefined || b.hqDivisorOverride === ''
             ? null
@@ -667,12 +674,14 @@ th,td{padding:0}
       }
     }
 
+    let _toastTimer = null;
     function showToast(msg, type = 'info') {
       const box = document.getElementById('toastBox');
       const inner = document.getElementById('toastInner');
       const text = document.getElementById('toastText');
       if (!box || !inner || !text) return;
-      inner.className = 'rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3 ' + (
+      box.className = 'fixed bottom-5 right-5 z-50 w-[min(420px,calc(100vw-2rem))] no-print';
+      inner.className = 'rounded-xl px-4 py-3 text-sm font-medium border shadow-lg flex items-center justify-between gap-3 ' + (
         type === 'error'
           ? 'bg-red-50 text-red-900 border-red-200'
           : type === 'success'
@@ -681,6 +690,8 @@ th,td{padding:0}
       );
       text.textContent = msg;
       box.classList.remove('hidden');
+      clearTimeout(_toastTimer);
+      _toastTimer = setTimeout(() => box.classList.add('hidden'), 3500);
     }
 
     function hareNiemeyer(weights, totalSeats, minEach = 0) {
@@ -693,7 +704,6 @@ th,td{padding:0}
       }
       const sumW = weights.reduce((a, b) => a + b, 0);
       if (sumW <= 0) {
-        for (let i = 0; i < remaining; i++) base[i % n] += 1;
         return base;
       }
       const quotas = weights.map((w, idx) => {
@@ -734,24 +744,20 @@ th,td{padding:0}
       const baseTotal = baseCentralPerEligible * eligibleCount;
       const remainingCentralTotal = Math.max(0, state.centralTotalTarget - baseTotal);
 
-      // 기본 1명은 일반(남·여) 석으로 우선 배정하고, 잔여 중앙대의원 석을 일반/여성할당 비율로 배분
+      // 기본 1명은 일반(남·여) 석으로 우선 배정하고, 사용자가 입력한 일반/여성할당 목표치에 정확히 맞춰 잔여석 배분
       const baseCentralGen = eligibleFlags.map(f => (f ? baseCentralPerEligible : 0));
       const baseCentralFem = new Array(n).fill(0);
 
       let extraGeneralTarget = 0;
       let extraFemaleTarget = 0;
       if (state.centralTotalTarget >= baseTotal) {
-        const targetSum = state.centralGeneralTarget + state.centralFemaleTarget;
-        if (targetSum > 0) {
-          const femRatio = state.centralFemaleTarget / targetSum;
-          extraFemaleTarget = Math.min(remainingCentralTotal, Math.round(remainingCentralTotal * femRatio));
-          extraGeneralTarget = Math.max(0, remainingCentralTotal - extraFemaleTarget);
-        } else {
-          extraGeneralTarget = remainingCentralTotal;
-        }
+        extraGeneralTarget = Math.max(0, Math.min(remainingCentralTotal, Math.round(state.centralGeneralTarget - baseTotal)));
+        extraFemaleTarget = Math.max(0, Math.min(remainingCentralTotal - extraGeneralTarget, Math.round(state.centralFemaleTarget)));
+        const leftOver = remainingCentralTotal - (extraGeneralTarget + extraFemaleTarget);
+        if (leftOver > 0) extraGeneralTarget += leftOver;
       } else {
-        extraGeneralTarget = state.centralGeneralTarget;
-        extraFemaleTarget = state.centralFemaleTarget;
+        extraGeneralTarget = Math.max(0, Math.round(state.centralGeneralTarget));
+        extraFemaleTarget = Math.max(0, Math.round(state.centralFemaleTarget));
       }
 
       const extraGenAlloc = hareNiemeyer(eligibleWeightsMembers, extraGeneralTarget, 0);
@@ -760,7 +766,7 @@ th,td{padding:0}
       let hqTotal = 0;
       const rows = branches.map((b, idx) => {
         const effectiveHqDivisor = b.hqDivisorOverride || state.hqDivisor;
-        const hqSeats = Math.max(1, roundByMode(b.members / effectiveHqDivisor, state.hqRoundMode));
+        const hqSeats = b.members <= 0 ? 0 : Math.max(1, roundByMode(b.members / effectiveHqDivisor, state.hqRoundMode));
         const hqFem = Math.min(hqSeats, Math.max(0, Math.round(hqSeats * 0.3)));
         const hqGen = Math.max(0, hqSeats - hqFem);
         hqTotal += hqSeats;
@@ -1331,11 +1337,18 @@ th,td{padding:0}
 
       document.getElementById('addBranchForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        const name = document.getElementById('newBranchName').value.trim();
-        const male = Math.max(0, Number(document.getElementById('newBranchMale').value) || 0);
-        const female = Math.max(0, Number(document.getElementById('newBranchFemale').value) || 0);
+        const name = normalizeBranchName(document.getElementById('newBranchName').value.trim());
+        const male = Math.max(0, Math.round(Number(document.getElementById('newBranchMale').value) || 0));
+        const female = Math.max(0, Math.round(Number(document.getElementById('newBranchFemale').value) || 0));
         const members = male + female;
-        if (!name || name === '대전대덕지부') return;
+        if (!name) {
+          showToast('지부명을 입력해 주세요.', 'error');
+          return;
+        }
+        if (state.branches.some(b => normalizeBranchName(b.name) === name)) {
+          showToast(`'${name}' 지부가 이미 존재합니다.`, 'error');
+          return;
+        }
 
         state.branches = normalizeBranches([
           ...state.branches,
@@ -1372,8 +1385,11 @@ th,td{padding:0}
       });
 
       tbody.addEventListener('click', (e) => {
-        const delId = e.target.dataset.deleteId;
-        if (!delId) return;
+        const delBtn = e.target.closest('[data-delete-id]');
+        if (!delBtn) return;
+        const delId = delBtn.dataset.deleteId;
+        const targetB = state.branches.find(b => b.id === delId);
+        if (!confirm(`'${targetB ? targetB.name : '선택 지부'}'를 삭제하시겠습니까?`)) return;
         state.branches = state.branches.filter(b => b.id !== delId);
         saveState();
         render();
@@ -1381,6 +1397,7 @@ th,td{padding:0}
       });
 
       document.getElementById('btnSampleData').addEventListener('click', () => {
+        if (!confirm('기본 지부 데이터로 복원하시겠습니까? 현재 수정 내용은 덮어쓰여집니다.')) return;
         state.branches = normalizeBranches(DEFAULT_BRANCHES);
         saveState();
         render();
@@ -1412,22 +1429,29 @@ th,td{padding:0}
         showToast('CSV 파일이 다운로드되었습니다.', 'success');
       });
 
-      document.getElementById('btnCopySummary').addEventListener('click', () => {
+      document.getElementById('btnCopySummary').addEventListener('click', async () => {
         const m = computeModel();
         const text = [
           '[대전·충남본부 대의원 배정 요약]',
           `- 총 조합원: ${m.sumMembers}명 (남 ${m.sumMale}, 여 ${m.sumFemale})`,
-          `- 중앙대의원: 총 ${state.centralTotalTarget}명 (일반 ${state.centralGeneralTarget}, 여성할당 ${state.centralFemaleTarget})`,
+          `- 중앙대의원(실제 배정 합계): 총 ${m.sumCentralGen + m.sumCentralFem}명 (일반 ${m.sumCentralGen}, 여성할당 ${m.sumCentralFem})`,
           `- 본부대의원 합계: ${m.hqTotal}명 (일반 ${m.sumHqGen}, 여성할당 ${m.sumHqFem})`,
           `- 여성 30% 충족: ${m.met30Count}/${m.n}개 지부`
         ].join('\n');
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast('요약이 클립보드에 복사되었습니다.', 'success');
+            return;
+          }
+        } catch (e) {}
         const ta = document.createElement('textarea');
         ta.value = text;
         document.body.appendChild(ta);
         ta.select();
-        document.execCommand('copy');
+        const ok = document.execCommand('copy');
         document.body.removeChild(ta);
-        showToast('요약이 클립보드에 복사되었습니다.', 'success');
+        showToast(ok ? '요약이 클립보드에 복사되었습니다.' : '복사에 실패했습니다. 직접 선택해 복사해 주세요.', ok ? 'success' : 'error');
       });
 
       document.getElementById('btnPrint').addEventListener('click', () => {

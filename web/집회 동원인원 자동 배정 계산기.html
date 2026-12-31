@@ -463,10 +463,14 @@
   .toast.show { opacity: 1; }
 
   @media print {
-    header .header-actions, .tabs, .quick-btns, .no-print, .modal-backdrop { display: none !important; }
-    body { background: #fff; }
+    header .header-actions, .tabs, .quick-btns, .no-print, .modal-backdrop, .toast, #toast { display: none !important; }
+    body { background: #fff !important; color: #000 !important; }
     .container { max-width: 100%; margin: 0; padding: 0; }
     .card { box-shadow: none; break-inside: avoid; }
+    .table-wrap { overflow: visible !important; }
+    th { background: #e2e8f0 !important; color: #000 !important; position: static !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tr.subtotal-row td { background: #f1f5f9 !important; color: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tr.total-row td { background: #cbd5e1 !important; color: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     input, select { border: none !important; background: transparent !important; color: #000 !important; padding: 0 !important; height: auto !important; }
   }
 </style>
@@ -939,7 +943,7 @@ function computeAllocation(targetSeats, data) {
   );
   const regionResults = data.regions.map((r, ri) => {
     const alloc = regAlloc[ri];
-    const displayExact = ratioExact100 ? alloc.exact : targetSeats * (r.ratio / 100);
+    const displayExact = alloc.exact;
     const bAlloc = largestRemainder(
       alloc.final,
       r.branches.map(b => ({ weight: b.avail, tiebreak: b.avail }))
@@ -971,7 +975,7 @@ function renderAll() {
   state.target = target;
   const tInp = document.getElementById("targetInput");
   tInp.max = maxTarget;
-  if (Number(tInp.value) !== target) tInp.value = target;
+  if (document.activeElement !== tInp && Number(tInp.value) !== target) tInp.value = target;
   syncQuickChips(target);
 
   const meta = state.rosterMeta;
@@ -1008,7 +1012,12 @@ function renderCalcTab(data, calc, target) {
 
   const chkBox = document.getElementById("kpiCheckBox");
   chkBox.className = "kpi " + (allOk ? "status-ok" : "status-err");
-  document.getElementById("kpiCheckText").textContent = allOk ? "정상 (권역·지부 합계 100% 일치)" : "확인 필요 (배정 비율 합계 100% 점검)";
+  const zeroAvailErr = calc.ratioExact100 && branchFinalSum !== target;
+  document.getElementById("kpiCheckText").textContent = allOk
+    ? "정상 (권역·지부 합계 100% 일치)"
+    : zeroAvailErr
+      ? "확인 필요 (가용 조합원 0명인 권역 점검)"
+      : "확인 필요 (배정 비율 합계 100% 점검)";
   document.getElementById("kpiRatioSum").textContent = calc.ratioExact100
     ? `배정 비율 합계: ${calc.ratioSum.toFixed(1)}%`
     : `현재 비율 합계: ${calc.ratioSum.toFixed(1)}% (100%로 조정 필요)`;
@@ -1594,9 +1603,9 @@ function normalizeBranch(raw) {
   if (BRANCH_SET.has(s)) return { matched: s, skip: false };
   const noParen = s.replace(/\(.*?\)/g, "");
   if (BRANCH_SET.has(noParen)) return { matched: noParen, skip: false };
-  const stripped = noParen.replace(/지부$/, "");
+  const stripped = noParen.replace(/(지부|지사|출장소)$/, "");
   if (BRANCH_SET.has(stripped)) return { matched: stripped, skip: false };
-  if (stripped === "대전본부") return { matched: "대전지역본부", skip: false };
+  if (stripped === "대전본부" || stripped === "대전충남지역본부") return { matched: "대전지역본부", skip: false };
   return { matched: null, skip: false, rawLabel: s };
 }
 
@@ -1891,6 +1900,14 @@ function applyUpload() {
 function resetDefaultRoster() {
   if (!confirm("내장된 기본 명부(조합원명부.xlsx, 1,132명)로 복원할까요?")) return;
   state.branchCounts = { ...DEFAULT_COUNTS };
+  ALL_BRANCHES.forEach(b => {
+    const raw = state.branchCounts[b] || 0;
+    const ex = state.exclusions[b] || { retire: 0, leave: 0, preg: 0 };
+    const r1 = Math.min(raw, Math.max(0, Math.round(Number(ex.retire) || 0)));
+    const r2 = Math.min(Math.max(0, raw - r1), Math.max(0, Math.round(Number(ex.leave) || 0)));
+    const r3 = Math.min(Math.max(0, raw - r1 - r2), Math.max(0, Math.round(Number(ex.preg) || 0)));
+    state.exclusions[b] = { retire: r1, leave: r2, preg: r3 };
+  });
   state.rosterMeta = { source: "기본 명부", fileName: "조합원명부.xlsx (내장)", uploadedAt: "", modeLabel: "개별 명부형", dupCount: 7 };
   renderAll();
   showToast("기본 명부(1,132명)로 복원했습니다.");
@@ -1923,11 +1940,19 @@ function fitRatiosToCurrentRoster(silent) {
   }
 }
 function updateExcl(branch, field, val) {
-  const raw = state.branchCounts[branch] || 0;
-  state.exclusions[branch][field] = Math.max(0, Math.min(raw, Math.round(Number(val) || 0)));
+  const raw = Math.max(0, Math.round(Number(state.branchCounts[branch]) || 0));
+  const cur = state.exclusions[branch] || { retire: 0, leave: 0, preg: 0 };
+  const otherSum = Object.keys(cur).reduce((s, k) => k === field ? s : s + (Math.max(0, Math.round(Number(cur[k]) || 0))), 0);
+  const maxForField = Math.max(0, raw - otherSum);
+  const next = Math.max(0, Math.min(maxForField, Math.round(Number(val) || 0)));
+  if (Math.round(Number(val) || 0) > maxForField) {
+    showToast(`${branch}: 제외 인원 합계가 총원(${raw}명)을 넘을 수 없어 ${next}명으로 조정했습니다.`);
+  }
+  state.exclusions[branch][field] = next;
   renderAll();
 }
 function resetExclusions() {
+  if (!confirm("모든 지부의 제외 인원을 0명으로 초기화할까요?")) return;
   ALL_BRANCHES.forEach(b => state.exclusions[b] = { retire: 0, leave: 0, preg: 0 });
   renderAll();
   showToast("제12조 제외 인원을 모두 0명으로 초기화했습니다.");
@@ -2039,8 +2064,26 @@ function downloadTemplateCSV() {
 loadState();
 document.getElementById("targetInput").value = state.target;
 document.getElementById("targetInput").addEventListener("input", e => {
-  state.target = Number(e.target.value) || 1;
+  const raw = String(e.target.value || "").trim();
+  if (raw === "") return;
+  const num = Number(raw);
+  if (!Number.isFinite(num) || num <= 0) return;
+  state.target = num;
   renderAll();
+});
+document.getElementById("targetInput").addEventListener("blur", e => {
+  const data = getAvailData();
+  const maxTarget = Math.max(1, data.totalAvail);
+  const clamped = Math.max(1, Math.min(maxTarget, Math.round(Number(e.target.value) || state.target || 1)));
+  state.target = clamped;
+  e.target.value = clamped;
+  renderAll();
+});
+window.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    const m = document.getElementById("uploadModal");
+    if (m && m.classList.contains("show")) closeUploadModal();
+  }
 });
 document.getElementById("eventType").addEventListener("change", renderAll);
 document.getElementById("rosterFileInput").addEventListener("change", e => handleRosterFile(e.target.files[0]));
