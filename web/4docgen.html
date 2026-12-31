@@ -4062,15 +4062,15 @@
         localStorage.removeItem(DOCGEN_HANDOFF_KEY);
         if (!payload || typeof payload !== 'object') return;
 
-        if (payload.subject) APP_DATA.current.subject = payload.subject;
-        if (payload.docDate) APP_DATA.current.docDate = payload.docDate;
+        if (payload.subject || payload.title) APP_DATA.current.subject = payload.subject || payload.title;
+        if (payload.docDate || payload.date) APP_DATA.current.docDate = payload.docDate || payload.date;
         if (typeof payload.useMeetingInfo === 'boolean') APP_DATA.current.useMeetingInfo = payload.useMeetingInfo;
         if (Array.isArray(payload.meetingDates) && payload.meetingDates.length > 0) {
           APP_DATA.current.meetingDates = payload.meetingDates;
         }
-        if (payload.mtgPlace) APP_DATA.current.mtgPlace = payload.mtgPlace;
+        if (payload.mtgPlace || payload.location) APP_DATA.current.mtgPlace = payload.mtgPlace || payload.location;
         if (payload.mtgTarget) APP_DATA.current.mtgTarget = payload.mtgTarget;
-        if (payload.extraBody) APP_DATA.current.extraBody = payload.extraBody;
+        if (payload.extraBody || payload.body || payload.content) APP_DATA.current.extraBody = payload.extraBody || payload.body || payload.content;
 
         persistAppData();
         applyStateToForm(APP_DATA.current);

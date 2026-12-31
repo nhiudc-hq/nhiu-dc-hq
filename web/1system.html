@@ -195,7 +195,8 @@
       }
     }
     .report-a4-sheet {
-      width: 210mm;
+      width: 100%;
+      max-width: 210mm;
       min-height: 297mm;
       background: #ffffff;
       padding: 20mm 18mm 18mm 18mm;
@@ -744,7 +745,7 @@
           class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl transition whitespace-nowrap text-center" title="구글 시트와 동기화 및 오프라인 대기열 전송">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0"></i>
           <span>동기화</span>
-          <span id="queue-count-badge" class="hidden px-1.5 py-0.2 text-[10px] font-extrabold rounded-full bg-amber-500 text-slate-950">0</span>
+          <span id="queue-count-badge" class="hidden px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-amber-500 text-slate-950">0</span>
         </button>
 
         <div id="notif-wrapper" class="relative">
@@ -754,7 +755,7 @@
             <i data-lucide="bell" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-400 shrink-0"></i>
             <span>알림</span>
             <span id="notif-unread-badge"
-              class="hidden px-1.5 py-0.2 text-[10px] font-extrabold rounded-full bg-rose-500 text-white">
+              class="hidden px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-rose-500 text-white">
               0
             </span>
           </button>
@@ -809,35 +810,35 @@
             class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white transition shrink-0 whitespace-nowrap">
             <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
             <span>1. 활동보고</span>
-            <span id="badge-menu-report" class="px-1.5 py-0.2 text-[10px] rounded-full bg-blue-800 text-white">0</span>
+            <span id="badge-menu-report" class="px-1.5 py-0.5 text-[10px] rounded-full bg-blue-800 text-white">0</span>
           </button>
 
           <button type="button" onclick="switchMainMenu('debate')" id="menu-btn-debate"
             class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition shrink-0 whitespace-nowrap">
             <i data-lucide="messages-square" class="w-4 h-4 shrink-0"></i>
             <span>2. 토론합시다</span>
-            <span id="badge-menu-debate" class="px-1.5 py-0.2 text-[10px] rounded-full bg-slate-700 text-slate-300">0</span>
+            <span id="badge-menu-debate" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-700 text-slate-300">0</span>
           </button>
 
           <button type="button" onclick="switchMainMenu('suggestion')" id="menu-btn-suggestion"
             class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition shrink-0 whitespace-nowrap">
             <i data-lucide="lightbulb" class="w-4 h-4 shrink-0"></i>
             <span>3. 건의합니다</span>
-            <span id="badge-menu-suggestion" class="px-1.5 py-0.2 text-[10px] rounded-full bg-slate-700 text-slate-300">0</span>
+            <span id="badge-menu-suggestion" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-700 text-slate-300">0</span>
           </button>
 
           <button type="button" onclick="switchMainMenu('qna')" id="menu-btn-qna"
             class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition shrink-0 whitespace-nowrap">
             <i data-lucide="help-circle" class="w-4 h-4 shrink-0"></i>
             <span>4. Q&amp;A</span>
-            <span id="badge-menu-qna" class="px-1.5 py-0.2 text-[10px] rounded-full bg-slate-700 text-slate-300">0</span>
+            <span id="badge-menu-qna" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-700 text-slate-300">0</span>
           </button>
 
           <button type="button" onclick="switchMainMenu('schedule')" id="menu-btn-schedule"
             class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition shrink-0 whitespace-nowrap">
             <i data-lucide="calendar-days" class="w-4 h-4 text-emerald-400 shrink-0"></i>
             <span>5. 일정·캘린더</span>
-            <span id="badge-menu-schedule" class="px-1.5 py-0.2 text-[10px] rounded-full bg-slate-700 text-slate-300">0</span>
+            <span id="badge-menu-schedule" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-700 text-slate-300">0</span>
           </button>
         </nav>
 
@@ -1921,36 +1922,30 @@
       saveOfflineQueue();
     }
 
-    function flushOfflineQueue() {
+    let isFlushingOfflineQueue = false;
+    async function flushOfflineQueue() {
       const url = getCentralWebAppUrl();
-      if (!url || navigator.onLine === false || offlineQueue.length === 0) {
-        updateNetworkModeBadge();
-        return Promise.resolve(false);
-      }
-      const batch = offlineQueue.slice();
-      offlineQueue = [];
-      saveOfflineQueue();
-
-      return batch.reduce((chain, entry) => {
-        return chain.then(() => {
-          return fetch(url, {
-            method: 'POST',
-            redirect: 'follow',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(entry.payload)
-          })
-            .then(res => res.json())
-            .then(data => {
-              if (!data || !data.ok) enqueueOfflinePayload(entry.payload);
-            })
-            .catch(() => {
-              enqueueOfflinePayload(entry.payload);
-            });
-        });
-      }, Promise.resolve()).then(() => {
+      if (!url || navigator.onLine === false || offlineQueue.length === 0 || isFlushingOfflineQueue) {
         updateNetworkModeBadge();
         return offlineQueue.length === 0;
-      });
+      }
+      isFlushingOfflineQueue = true;
+      try {
+        while (offlineQueue.length > 0 && navigator.onLine !== false) {
+          const entry = offlineQueue[0];
+          const res = await fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(entry.payload) });
+          const data = await res.json().catch(() => null);
+          if (!data || !data.ok) break;
+          offlineQueue.shift();
+          saveOfflineQueue();
+        }
+      } catch (e) {
+        // 실패한 항목과 이후 항목은 대기열에 그대로 남긴다.
+      } finally {
+        isFlushingOfflineQueue = false;
+        updateNetworkModeBadge();
+      }
+      return offlineQueue.length === 0;
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -2479,10 +2474,15 @@
     }
 
     function logoutQrSession() {
-      try { sessionStorage.removeItem(SYSTEM_QR_AUTH_KEY); } catch (e) {}
+      try {
+        sessionStorage.removeItem(SYSTEM_QR_AUTH_KEY);
+        localStorage.removeItem(SYSTEM_QR_AUTH_KEY);
+        localStorage.removeItem(BAND_SESSION_KEY);
+        sessionStorage.removeItem(BAND_SESSION_KEY);
+      } catch (e) {}
+      pendingAuthCallback = null;
       updateAuthUi();
       showToast('로그아웃되었습니다. 자료 작성 시 QR 로그인이 필요합니다.', 'info');
-      openQrLoginModal();
     }
 
     function openQrLoginModal() {
@@ -2943,7 +2943,7 @@
       document.getElementById('report-tags').value = [payload.subtype, '성원보고', '여비정산'].filter(Boolean).join(', ');
       const commCheck = document.getElementById('report-publish-community');
       if (commCheck) {
-        commCheck.checked = true;
+        commCheck.checked = false;
         toggleReportCommunityOptions();
       }
       syncReportPreview();
@@ -3479,6 +3479,8 @@
       try {
         localStorage.setItem(DOCGEN_HANDOFF_KEY, JSON.stringify({
           title: r.title,
+          subject: r.title,
+          body: `[주요안건] ${r.agenda}\n\n[결과] ${r.result}\n\n[후속조치] ${r.followup}`,
           date: r.date,
           location: r.location,
           content: `[주요안건]
@@ -3491,16 +3493,21 @@ ${r.result}
 ${r.followup}`
         }));
       } catch (e) {}
-      navigateToSystem('docgen', `fromReport=1&title=${encodeURIComponent(r.title)}`);
+      navigateToSystem('docgen', `fromReport=1&subject=${encodeURIComponent(r.title)}&title=${encodeURIComponent(r.title)}`);
     }
 
     /* ==================== 토론합시다 ==================== */
     function handleDebateFileSelect(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-      pendingDebateAttachment = { name: file.name, size: file.size };
-      document.getElementById('debate-file-name').textContent = file.name;
-      document.getElementById('debate-file-preview').classList.remove('hidden');
+      if (file.size > 1024 * 1024 * 1.5) { showToast('첨부파일은 1.5MB 이하만 가능합니다.', 'error'); event.target.value=''; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingDebateAttachment = { name: file.name, size: file.size, type: file.type, dataUrl: reader.result };
+        document.getElementById('debate-file-name').textContent = file.name;
+        document.getElementById('debate-file-preview').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
     }
 
     function clearDebateFile() {
@@ -3936,7 +3943,7 @@ ${r.followup}`
       try {
         localStorage.setItem(SCHEDULE_TO_MEETING_KEY, JSON.stringify(s));
       } catch (e) {}
-      navigateToSystem('attendance', `fromSchedule=1&title=${encodeURIComponent(s.title)}&date=${encodeURIComponent(s.date)}`);
+      navigateToSystem('attendance', `newMeeting=1&fromSchedule=1&type=${encodeURIComponent(s.title)}&title=${encodeURIComponent(s.title)}&date=${encodeURIComponent(s.date)}&place=${encodeURIComponent(s.location || '')}`);
     }
 
     function exportSchedulesToICS() {
@@ -3964,6 +3971,7 @@ ${r.followup}`
       a.href = URL.createObjectURL(blob);
       a.download = 'nhis_dc_schedules.ics';
       a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
 
     function renderSchedules() {
@@ -4154,6 +4162,7 @@ ${r.followup}`
       a.href = URL.createObjectURL(blob);
       a.download = `1system_reports_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
 
     function exportBackupJSON() {
@@ -4163,6 +4172,7 @@ ${r.followup}`
       a.href = URL.createObjectURL(blob);
       a.download = `1system_backup_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
 
     function importBackupJSON(event) {
@@ -4446,6 +4456,7 @@ ${r.followup}`
       a.href = URL.createObjectURL(blob);
       a.download = `대충본부_보고서문서함_백업_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
 
     function importReportBoxBackup(event) {
@@ -4567,7 +4578,7 @@ ${r.followup}`
 
       const sectionXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <hs:sec xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph" xmlns:hs="http://www.hancom.co.kr/hwpml/2011/section">
-  ${paragraphsXml}
+  <hp:p paraPrIDRef="0" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="0"><hp:secPr id="" textDirection="HORIZONTAL" spaceColumns="1134" tabStop="8000" tabStopVal="4000" tabStopUnit="HWPUNIT" outlineShapeIDRef="0" memoShapeIDRef="0" textVerticalWidthHead="0" masterPageCnt="0"><hp:grid lineGrid="0" charGrid="0" wonggojiFormat="0"/><hp:startNum pageStartsOn="BOTH" page="0" pic="0" tbl="0" equation="0"/><hp:visibility hideFirstHeader="0" hideFirstFooter="0" hideFirstMasterPage="0" border="SHOW_ALL" fill="SHOW_ALL" hideFirstPageNum="0" hideFirstEmptyLine="0" showLineNumber="0"/><hp:lineNumberShape restartType="0" countBy="0" distance="0" startNumber="0"/><hp:pagePr landscape="WIDELY" width="59528" height="84186" gutterType="LEFT_ONLY"><hp:margin header="4252" footer="4252" gutter="0" left="8504" right="8504" top="5669" bottom="4252"/></hp:pagePr><hp:footNotePr><hp:autoNumFormat type="DIGIT" userChar="" prefixChar="" suffixChar=")" supscript="0"/><hp:noteLine length="-1" type="SOLID" width="0.12 mm" color="#000000"/><hp:noteSpacing betweenNotes="283" belowLine="567" aboveLine="850"/><hp:numbering type="CONTINUOUS" newNum="1"/><hp:placement place="EACH_COLUMN" beneathText="0"/></hp:footNotePr><hp:endNotePr><hp:autoNumFormat type="DIGIT" userChar="" prefixChar="" suffixChar=")" supscript="0"/><hp:noteLine length="-1" type="SOLID" width="0.12 mm" color="#000000"/><hp:noteSpacing betweenNotes="283" belowLine="567" aboveLine="850"/><hp:numbering type="CONTINUOUS" newNum="1"/><hp:placement place="END_OF_DOCUMENT" beneathText="0"/></hp:endNotePr><hp:pageBorderFill type="BOTH" borderFillIDRef="0" textBorder="PAPER" headerInside="0" footerInside="0" fillArea="PAPER"><hp:offset left="1417" right="1417" top="1417" bottom="1417"/></hp:pageBorderFill><hp:pageBorderFill type="EVEN" borderFillIDRef="0" textBorder="PAPER" headerInside="0" footerInside="0" fillArea="PAPER"><hp:offset left="1417" right="1417" top="1417" bottom="1417"/></hp:pageBorderFill><hp:pageBorderFill type="ODD" borderFillIDRef="0" textBorder="PAPER" headerInside="0" footerInside="0" fillArea="PAPER"><hp:offset left="1417" right="1417" top="1417" bottom="1417"/></hp:pageBorderFill></hp:secPr></hp:run></hp:p>${paragraphsXml}
 </hs:sec>`;
 
       const headerXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -4575,7 +4586,7 @@ ${r.followup}`
   <hh:beginNum page="1" footnote="1" endnote="1" pic="1" tbl="1" equation="1"/>
   <hh:refList>
     <hh:fontfaces itemCnt="1"><hh:fontface lang="HANGUL" fontCnt="1"><hh:font id="0" face="함초롬바탕" type="TTF"/></hh:fontface></hh:fontfaces>
-    <hh:charProperties itemCnt="1"><hh:charPr id="0" height="1100" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="0"/></hh:charProperties>
+    <hh:borderFills itemCnt="1"><hh:borderFill id="0" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0"><hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/><hh:leftBorder type="NONE" width="0.1 mm" color="#000000"/><hh:rightBorder type="NONE" width="0.1 mm" color="#000000"/><hh:topBorder type="NONE" width="0.1 mm" color="#000000"/><hh:bottomBorder type="NONE" width="0.1 mm" color="#000000"/><hh:diagonal type="SOLID" width="0.1 mm" color="#000000"/></hh:borderFill></hh:borderFills><hh:charProperties itemCnt="1"><hh:charPr id="0" height="1100" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="0"/></hh:charProperties>
     <hh:paraProperties itemCnt="1"><hh:paraPr id="0" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" checked="0"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hh:paraPr></hh:paraProperties>
     <hh:styles itemCnt="1"><hh:style id="0" type="PARA" name="바탕글" engName="Normal" paraPrIDRef="0" charPrIDRef="0" nextStyleIDRef="0"/></hh:styles>
   </hh:refList>
@@ -4612,6 +4623,7 @@ ${r.followup}`
       a.href = URL.createObjectURL(blob);
       a.download = `${s.date || new Date().toISOString().slice(0, 10)}_${safeTitle}.hwpx`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       showToast('HWPX 파일이 저장되었습니다.', 'success');
     }
 
