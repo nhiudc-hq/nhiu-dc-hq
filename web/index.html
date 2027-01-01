@@ -485,20 +485,12 @@
       <div class="tree-group">
         <button type="button" class="tree-group-btn" onclick="toggleGroup('grp-docs', this)">
           <span>▾ 문서 · 기록물 관리</span>
-          <span>4</span>
+          <span>2</span>
         </button>
         <ul id="grp-docs" class="tree-list">
-          <li class="tree-item" role="button" tabindex="0" data-key="docgen" data-url="4docgen.html" data-title="공문작성" data-cat="문서" data-desc="본부 공문 기안, HWPX 저장, 공지문·발송대장·문서등록대장 연동" onclick="selectMenu(this)" onkeydown="onTreeKey(event, this)">
-            <span class="tree-item-left"><span>📝</span><span class="tree-item-label">공문작성</span></span>
-            <span class="tree-tag">기안</span>
-          </li>
-          <li class="tree-item" role="button" tabindex="0" data-key="notice" data-url="공지문작성.html" data-title="공지문작성" data-cat="문서" data-desc="A4 회의 공지문 작성, 공문 연동, 이미지(PNG)·PDF 저장" onclick="selectMenu(this)" onkeydown="onTreeKey(event, this)">
-            <span class="tree-item-left"><span>📢</span><span class="tree-item-label">공지문작성</span></span>
-            <span class="tree-tag">공지</span>
-          </li>
-          <li class="tree-item" role="button" tabindex="0" data-key="system" data-url="1system.html" data-title="보고서작성" data-cat="문서" data-desc="활동 보고서 작성, 토론·건의·질의응답·일정 통합 관리" onclick="selectMenu(this)" onkeydown="onTreeKey(event, this)">
-            <span class="tree-item-left"><span>📋</span><span class="tree-item-label">보고서작성</span></span>
-            <span class="tree-tag">보고</span>
+          <li class="tree-item" role="button" tabindex="0" data-key="doc_mgmt" data-url="문서관리.html" data-title="문서관리" data-cat="문서" data-desc="공문·공지문·보고서 작성 및 통합 문서 관리 (문서관리.html)" onclick="selectMenu(this)" onkeydown="onTreeKey(event, this)">
+            <span class="tree-item-left"><span>📄</span><span class="tree-item-label">문서관리</span></span>
+            <span class="tree-tag">문서</span>
           </li>
           <li class="tree-item" role="button" tabindex="0" data-key="registry" data-url="통합_문서등록대장_기록물철관리.html" data-title="문서등록대장 · 기록물철" data-cat="문서" data-desc="문서번호 대장, 기록물철 편철, CSV/JSON 백업 및 인쇄" onclick="selectMenu(this)" onkeydown="onTreeKey(event, this)">
             <span class="tree-item-left"><span>🗂️</span><span class="tree-item-label">문서등록대장·기록물철</span></span>
@@ -529,16 +521,12 @@
       <div class="tree-group">
         <button type="button" class="tree-group-btn" onclick="toggleGroup('grp-org', this)">
           <span>▾ 조직 · 동원 · 규정</span>
-          <span>3</span>
+          <span>2</span>
         </button>
         <ul id="grp-org" class="tree-list">
           <li class="tree-item" role="button" tabindex="0" data-key="delegates" data-url="대의원배정 계산기.html" data-title="중앙·본부대의원 배정 계산기" data-cat="조직" data-desc="지부별 중앙·본부대의원 자동 배정, 여성할당 확인 및 내보내기" onclick="selectMenu(this)" onkeydown="onTreeKey(event, this)">
-            <span class="tree-item-left"><span>🧮</span><span class="tree-item-label">대의원배정 계산기</span></span>
+            <span class="tree-item-left"><span>🧮</span><span class="tree-item-label">중앙·본부대의원 배정 계산기</span></span>
             <span class="tree-tag">배정</span>
-          </li>
-          <li class="tree-item" role="button" tabindex="0" data-key="mobilization" data-url="집회 동원인원 자동 배정 계산기.html" data-title="집회 동원인원 계산기" data-cat="조직" data-desc="권역·지부별 집회 동원 인원 자동 배분 및 윤번 대장 관리" onclick="selectMenu(this)" onkeydown="onTreeKey(event, this)">
-            <span class="tree-item-left"><span>👥</span><span class="tree-item-label">집회 동원인원 계산기</span></span>
-            <span class="tree-tag">동원</span>
           </li>
           <li class="tree-item" role="button" tabindex="0" data-key="rules" data-url="규약규정검색.html" data-title="규약규정검색" data-cat="규정" data-desc="노조 규약·규정 통합 검색, 조문 상호 인용 및 별표 열람" onclick="selectMenu(this)" onkeydown="onTreeKey(event, this)">
             <span class="tree-item-left"><span>📖</span><span class="tree-item-label">규약규정검색</span></span>
@@ -738,11 +726,14 @@
     }
 
     function findMenuByUrl(rawUrl) {
-      const { base } = normalizeMenuUrl(rawUrl);
+      const { base, tail } = normalizeMenuUrl(rawUrl);
       if (!base) return null;
-      return Array.from(document.querySelectorAll('.tree-item[data-url]')).find(
-        item => item.getAttribute('data-url') === base
-      ) || null;
+      const items = Array.from(document.querySelectorAll('.tree-item[data-url]'));
+      if (tail) {
+        const exact = items.find(item => item.getAttribute('data-url') === (base + tail));
+        if (exact) return exact;
+      }
+      return items.find(item => normalizeMenuUrl(item.getAttribute('data-url')).base === base) || null;
     }
 
     function selectMenu(el, updateFrame = true, extraTail = '') {
@@ -752,7 +743,9 @@
         showHomePanel();
         return;
       }
-      const fullUrl = baseUrl + (extraTail || '');
+      const fullUrl = (extraTail && baseUrl.includes('?') && extraTail.startsWith('?'))
+        ? (baseUrl + '&' + extraTail.slice(1))
+        : (baseUrl + (extraTail || ''));
       const title = el.getAttribute('data-title') || el.textContent.trim();
 
       homePanel.classList.remove('show');

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>대충본부 문서함·발송대장 포털</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eef2f6; --card: #ffffff; --border: #cbd5e1; --border-light: #e2e8f0;
+      --text: #0f172a; --sub: #475569; --primary: #1d4ed8; --emerald: #059669;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Noto Sans KR', sans-serif; background: var(--bg); color: var(--text); }
+    header {
+      position: sticky; top: 0; z-index: 50; background: #0f172a; color: #f8fafc;
+      padding: 12px 20px; border-bottom: 1px solid #1e293b;
+    }
+    .header-inner {
+      max-width: 1320px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge { background: #1d4ed8; color: #fff; font-size: 11px; font-weight: 800; padding: 5px 8px; border-radius: 7px; }
+    .nav-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; border-radius: 8px;
+      padding: 7px 12px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-dark { background: #1e293b; color: #f8fafc; border-color: #475569; }
+    .btn-outline { background: #fff; color: #334155; border-color: var(--border); }
+    .btn-danger { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+
+    .container { max-width: 1320px; margin: 20px auto 60px; padding: 0 18px; display: flex; flex-direction: column; gap: 16px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border-light); border-radius: 12px; padding: 14px 16px; }
+    .stat-label { font-size: 12px; color: var(--sub); font-weight: 700; }
+    .stat-value { font-size: 24px; font-weight: 900; margin-top: 4px; color: #0f172a; }
+
+    .panel { background: var(--card); border: 1px solid var(--border-light); border-radius: 12px; padding: 16px; }
+    .filter-grid { display: grid; grid-template-columns: 120px 150px 1fr 150px auto; gap: 8px; align-items: center; }
+    input, select {
+      width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+      font-family: inherit; font-size: 13px; background: #fff; color: var(--text);
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab-btn {
+      border: 1px solid var(--border); background: #f8fafc; color: #334155; border-radius: 8px;
+      padding: 8px 14px; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border-light); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border-light); padding: 10px 11px; text-align: left; }
+    th { background: #f1f5f9; font-weight: 800; position: sticky; top: 0; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .pill-local { background: #dbeafe; color: #1d4ed8; }
+    .pill-cloud { background: #d1fae5; color: #047857; }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; display: none; z-index: 999;
+    }
+    .toast.show { display: block; }
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .filter-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        
+        <div>
+          <div style="font-size:17px; font-weight:900;">문서함·발송대장 검색·백업 포털</div>
+          <div style="font-size:11.5px; color:#94a3b8;">국민건강보험노동조합 대전충남본부 · 중앙 발송대장 &amp; 로컬 문서함 통합 관리</div>
+        </div>
+      </div>
+      <div class="nav-row">
+        <a class="btn btn-primary" href="index.html">✍️ 공문 작성기 (index.html)</a>
+        <button type="button" class="btn btn-emerald" onclick="exportFullJsonBackup()">📤 전체 JSON 백업</button>
+        <label class="btn btn-dark" style="cursor:pointer;">
+          📥 JSON 복원
+          <input type="file" accept=".json,application/json" style="display:none;" onchange="importJsonBackup(event)" />
+        </label>
+        <button type="button" class="btn btn-dark" onclick="syncCloudLedger()">☁️ 중앙 발송대장 동기화</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-grid">
+      <div class="stat-card"><div class="stat-label">로컬 임시저장 문서</div><div class="stat-value" id="stat-local-count">0</div></div>
+      <div class="stat-card"><div class="stat-label">중앙 발송대장 기록</div><div class="stat-value" id="stat-cloud-count">0</div></div>
+      <div class="stat-card"><div class="stat-label">검색·필터 결과</div><div class="stat-value" id="stat-filtered-count">0</div></div>
+      <div class="stat-card"><div class="stat-label">고정 기관·결재라인</div><div class="stat-value" style="font-size:15px; padding-top:6px;">박진우·이충구·강인규</div></div>
+    </section>
+
+    <section class="panel">
+      <div class="filter-grid">
+        <select id="flt-source" onchange="renderRows()">
+          <option value="all">전체 출처</option>
+          <option value="local">로컬 문서함</option>
+          <option value="cloud">중앙 발송대장</option>
+        </select>
+        <input type="text" id="flt-year" value="2027" placeholder="연도 (예: 2027)" oninput="renderRows()" />
+        <input type="text" id="flt-keyword" placeholder="문서번호, 제목, 수신자, 작성자 검색..." oninput="renderRows()" />
+        <select id="flt-band" onchange="renderRows()">
+          <option value="all">커뮤니티 전체</option>
+          <option value="yes">게시됨</option>
+          <option value="no">미게시</option>
+        </select>
+        <button type="button" class="btn btn-outline" onclick="resetFilters()">초기화</button>
+      </div>
+
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input type="text" id="cfg-webapp-url" style="flex:1; min-width:260px;" placeholder="Google Apps Script Web App URL" />
+        <button type="button" class="btn btn-primary btn-sm" onclick="saveWebAppUrl()">URL 저장 및 조회</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tab-all" onclick="setActiveTab('all')">통합 목록</button>
+        <button type="button" class="tab-btn" id="tab-local" onclick="setActiveTab('local')">로컬 문서함</button>
+        <button type="button" class="tab-btn" id="tab-cloud" onclick="setActiveTab('cloud')">중앙 발송대장</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:88px;">출처</th>
+              <th style="width:155px;">시행번호</th>
+              <th style="width:105px;">일자</th>
+              <th>공문 제목</th>
+              <th style="width:190px;">수신자</th>
+              <th style="width:90px;">게시</th>
+              <th style="width:185px;">작업</th>
+            </tr>
+          </thead>
+          <tbody id="archive-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'nhiu_dc_official_doc_state_v4';
+    const CENTRAL_WEBAPP_URL_KEY = 'nhis_dc_central_webapp_url_v1';
+    const DOCGEN_HANDOFF_KEY = 'nhis_dc_docgen_handoff_v1';
+    const DEFAULT_CENTRAL_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbx1ciEmpkNtpe1immcgbHHD2oXUyo9YL1bV69ObbtswEeW-ed3dcPuiuGsKSs60-eYi/exec';
+
+    let ACTIVE_TAB = 'all';
+    let LOCAL_DOCS = [];
+    let CLOUD_DOCS = [];
+
+    function getWebAppUrl() { return (localStorage.getItem(CENTRAL_WEBAPP_URL_KEY) || '').trim() || DEFAULT_CENTRAL_WEBAPP_URL; }
+    function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove('show'), 2600); }
+    function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+    function loadLocalDocs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        LOCAL_DOCS = Array.isArray(parsed.savedDocs) ? parsed.savedDocs : [];
+      } catch (e) { LOCAL_DOCS = []; }
+    }
+
+    async function syncCloudLedger() {
+      const url = getWebAppUrl();
+      const year = document.getElementById('flt-year').value.trim() || String(new Date().getFullYear());
+      if (!navigator.onLine) { showToast('오프라인 상태입니다. 로컬 문서함만 표시됩니다.'); renderRows(); return; }
+      try {
+        const res = await fetch(`${url}?action=get_doc_ledger&year=${encodeURIComponent(year)}`);
+        const json = await res.json();
+        CLOUD_DOCS = Array.isArray(json?.ledger) ? json.ledger : [];
+        showToast(`중앙 발송대장 ${CLOUD_DOCS.length}건 동기화 완료`);
+      } catch (e) {
+        showToast('중앙 발송대장 조회에 실패했습니다.');
+      }
+      renderRows();
+    }
+
+    function saveWebAppUrl() {
+      localStorage.setItem(CENTRAL_WEBAPP_URL_KEY, document.getElementById('cfg-webapp-url').value.trim());
+      syncCloudLedger();
+    }
+
+    function setActiveTab(tab) {
+      ACTIVE_TAB = tab;
+      ['all', 'local', 'cloud'].forEach(k => document.getElementById(`tab-${k}`).classList.toggle('active', k === tab));
+      document.getElementById('flt-source').value = tab;
+      renderRows();
+    }
+
+    function resetFilters() {
+      document.getElementById('flt-source').value = 'all';
+      document.getElementById('flt-year').value = '';
+      document.getElementById('flt-keyword').value = '';
+      document.getElementById('flt-band').value = 'all';
+      ACTIVE_TAB = 'all';
+      ['all', 'local', 'cloud'].forEach(k => document.getElementById(`tab-${k}`).classList.toggle('active', k === 'all'));
+      renderRows();
+    }
+
+    function renderRows() {
+      const srcFilter = document.getElementById('flt-source').value;
+      const yearFilter = document.getElementById('flt-year').value.trim();
+      const kw = document.getElementById('flt-keyword').value.trim().toLowerCase();
+      const bandFilter = document.getElementById('flt-band').value;
+
+      const unified = [];
+      LOCAL_DOCS.forEach((d, idx) => {
+        const snap = d.data || {};
+        unified.push({
+          source: 'local', idx,
+          docNo: d.docNumber || `${snap.docPrefix || '대전충남본부'} ${snap.docYear || ''}-${snap.docSeq || ''}`,
+          date: snap.docDate || d.savedAt || '',
+          subject: d.subject || snap.subject || '(제목 없음)',
+          recipient: d.recipient || snap.recipientText || '',
+          author: snap.app1Name || '',
+          published: false,
+          raw: snap
+        });
+      });
+      CLOUD_DOCS.forEach((d, idx) => {
+        unified.push({
+          source: 'cloud', idx,
+          docNo: d.fullDocNo || '-',
+          date: d.docDate || '',
+          subject: d.subject || '(제목 없음)',
+          recipient: d.recipientText || '',
+          author: d.authorName || '',
+          published: Boolean(d.publishedToBand),
+          raw: d
+        });
+      });
+
+      const filtered = unified.filter(item => {
+        if (srcFilter !== 'all' && item.source !== srcFilter) return false;
+        if (yearFilter && !String(item.docNo + item.date).includes(yearFilter)) return false;
+        if (bandFilter === 'yes' && !item.published) return false;
+        if (bandFilter === 'no' && item.published) return false;
+        if (kw) {
+          const hay = `${item.docNo} ${item.date} ${item.subject} ${item.recipient} ${item.author}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('stat-local-count').textContent = LOCAL_DOCS.length;
+      document.getElementById('stat-cloud-count').textContent = CLOUD_DOCS.length;
+      document.getElementById('stat-filtered-count').textContent = filtered.length;
+
+      const tbody = document.getElementById('archive-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:28px; color:#64748b;">조건에 맞는 문서가 없습니다.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr>
+          <td><span class="pill ${item.source === 'local' ? 'pill-local' : 'pill-cloud'}">${item.source === 'local' ? '로컬함' : '발송대장'}</span></td>
+          <td style="font-weight:700;">${esc(item.docNo)}</td>
+          <td>${esc(item.date)}</td>
+          <td><strong>${esc(item.subject)}</strong></td>
+          <td>${esc(item.recipient)}</td>
+          <td>${item.source === 'cloud' ? (item.published ? '게시됨' : '미게시') : '-'}</td>
+          <td>
+            <button type="button" class="btn btn-primary btn-sm" onclick='openInEditor(${JSON.stringify(item.raw).replace(/'/g, "&apos;")})'>작성기 열기</button>
+            ${item.source === 'local' ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteLocalDoc(${item.idx})">삭제</button>` : ''}
+          </td>
+        </tr>`).join('');
+    }
+
+    function openInEditor(docData) {
+      localStorage.setItem(DOCGEN_HANDOFF_KEY, JSON.stringify({ loadDocData: docData }));
+      window.location.href = 'index.html';
+    }
+
+    function deleteLocalDoc(idx) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : { savedDocs: [] };
+        parsed.savedDocs.splice(idx, 1);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        loadLocalDocs(); renderRows(); showToast('로컬 문서함에서 삭제했습니다.');
+      } catch (e) {}
+    }
+
+    function exportFullJsonBackup() {
+      let currentState = {};
+      try { currentState = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) {}
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        webappUrl: getWebAppUrl(),
+        localStorageState: currentState,
+        cloudLedgerCache: CLOUD_DOCS
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `대충본부_문서함_발송대장_전체백업_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast('전체 JSON 백업 파일이 저장되었습니다.');
+    }
+
+    function importJsonBackup(e) {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed.webappUrl) {
+            localStorage.setItem(CENTRAL_WEBAPP_URL_KEY, parsed.webappUrl);
+            document.getElementById('cfg-webapp-url').value = parsed.webappUrl;
+          }
+          if (parsed.localStorageState) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed.localStorageState));
+          } else if (parsed.data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed.data));
+          }
+          if (Array.isArray(parsed.cloudLedgerCache)) {
+            CLOUD_DOCS = parsed.cloudLedgerCache;
+          }
+          loadLocalDocs(); renderRows();
+          showToast('JSON 백업을 복원했습니다.');
+        } catch (err) {
+          showToast('올바른 JSON 백업 파일이 아닙니다.');
+        }
+      };
+      r.readAsText(f, 'utf-8');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('cfg-webapp-url').value = getWebAppUrl();
+      loadLocalDocs();
+      renderRows();
+      syncCloudLedger();
+    });
+  </script>
+</body>
+</html>

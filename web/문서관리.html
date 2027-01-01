@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>대전충남본부 문서관리 (통합)</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: #0f172a;
+    }
+
+    /* 통합 상단 탭 바 */
+    .unified-tabbar {
+      height: 48px;
+      background: #0f172a;
+      border-bottom: 1px solid #334155;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      z-index: 100;
+    }
+    .tabbar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .tab-brand {
+      color: #f8fafc;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding-right: 10px;
+      margin-right: 4px;
+      border-right: 1px solid #334155;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .doc-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .doc-tab-btn:hover {
+      background: #1e293b;
+      color: #ffffff;
+    }
+    .doc-tab-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #3b82f6;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+    }
+    .tabbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .tab-util-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-util-btn:hover {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    /* 탭 콘텐츠 영역 (3개 화면 상태 유지: display 전환) */
+    .tab-stage {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      min-height: 0;
+      background: #f1f5f9;
+    }
+    .tab-pane-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: none;
+      background: #ffffff;
+    }
+    .tab-pane-frame.active {
+      display: block;
+    }
+
+    @media print {
+      .unified-tabbar { display: none !important; }
+      .tab-stage, .tab-pane-frame.active {
+        position: static !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 통합 탭 내비게이션 -->
+  <header class="unified-tabbar" role="tablist" aria-label="문서관리 통합 탭">
+    <div class="tabbar-left">
+      <div class="tab-brand">
+        <span>📑</span>
+        <span>문서관리</span>
+      </div>
+      <button type="button" role="tab" aria-selected="true" class="doc-tab-btn active" id="tab-btn-docgen" data-tab="docgen" onclick="switchDocTab('docgen')">
+        <span>📝</span><span>공문작성</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" class="doc-tab-btn" id="tab-btn-notice" data-tab="notice" onclick="switchDocTab('notice')">
+        <span>📢</span><span>공지문작성</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" class="doc-tab-btn" id="tab-btn-system" data-tab="system" onclick="switchDocTab('system')">
+        <span>📋</span><span>보고서작성</span>
+      </button>
+    </div>
+    <div class="tabbar-right">
+      <button type="button" class="tab-util-btn" onclick="printActiveTab()" title="현재 활성 탭 인쇄">🖨 인쇄</button>
+      <button type="button" class="tab-util-btn" onclick="reloadActiveTab()" title="현재 활성 탭 새로고침">↻ 새로고침</button>
+    </div>
+  </header>
+
+  <!-- 3개 파일 고유 레이아웃·기능 독립 유지 영역 -->
+  <main class="tab-stage">
+    <iframe id="frame-docgen" class="tab-pane-frame active" src="4docgen.html" title="공문작성" allow="camera; microphone; clipboard-write"></iframe>
+    <iframe id="frame-notice" class="tab-pane-frame" src="공지문작성.html" title="공지문작성" allow="camera; microphone; clipboard-write"></iframe>
+    <iframe id="frame-system" class="tab-pane-frame" src="1system.html" title="보고서작성" allow="camera; microphone; clipboard-write"></iframe>
+  </main>
+
+  <script>
+    const TAB_META = {
+      docgen: { title: '공문작성', frameId: 'frame-docgen', btnId: 'tab-btn-docgen', file: '4docgen.html' },
+      notice: { title: '공지문작성', frameId: 'frame-notice', btnId: 'tab-btn-notice', file: '공지문작성.html' },
+      system: { title: '보고서작성', frameId: 'frame-system', btnId: 'tab-btn-system', file: '1system.html' }
+    };
+    const LAST_TAB_KEY = 'nhis_dc_doc_mgmt_last_tab';
+    let activeTab = 'docgen';
+
+    function switchDocTab(tabKey, skipSave = false) {
+      if (!TAB_META[tabKey]) tabKey = 'docgen';
+      activeTab = tabKey;
+
+      Object.keys(TAB_META).forEach(k => {
+        const meta = TAB_META[k];
+        const frame = document.getElementById(meta.frameId);
+        const btn = document.getElementById(meta.btnId);
+        const isCurrent = (k === tabKey);
+        if (frame) frame.classList.toggle('active', isCurrent);
+        if (btn) {
+          btn.classList.toggle('active', isCurrent);
+          btn.setAttribute('aria-selected', String(isCurrent));
+        }
+      });
+
+      if (!skipSave) {
+        try { localStorage.setItem(LAST_TAB_KEY, tabKey); } catch (e) {}
+      }
+
+      // 상위 index.html의 상단 타이틀 동기화
+      if (window.parent && window.parent !== window) {
+        try {
+          window.parent.postMessage({
+            type: 'TITLE',
+            title: '문서관리 · ' + TAB_META[tabKey].title
+          }, '*');
+        } catch (e) {}
+      }
+    }
+
+    function printActiveTab() {
+      const frame = document.getElementById(TAB_META[activeTab].frameId);
+      if (!frame) return;
+      try {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+      } catch (e) {
+        window.open(TAB_META[activeTab].file, '_blank', 'noopener');
+      }
+    }
+
+    function reloadActiveTab() {
+      const frame = document.getElementById(TAB_META[activeTab].frameId);
+      if (!frame) return;
+      try {
+        frame.contentWindow.location.reload();
+      } catch (e) {
+        frame.src = TAB_META[activeTab].file;
+      }
+    }
+
+    // 내부 iframe 간 이동 요청(예: 공지문작성에서 '← 공문작성' 클릭 시)을 탭 전환으로 가로채기
+    window.addEventListener('message', (event) => {
+      const data = event.data;
+      if (!data || typeof data !== 'object') return;
+      if (data.type === 'NAVIGATE' && data.url) {
+        const url = String(data.url);
+        if (url.includes('4docgen.html')) {
+          switchDocTab('docgen');
+        } else if (url.includes('공지문작성.html')) {
+          switchDocTab('notice');
+        } else if (url.includes('1system.html')) {
+          switchDocTab('system');
+        } else if (window.parent && window.parent !== window) {
+          // 그 외 시스템(커뮤니티, 전자서명부 등) 이동 요청은 상위 index.html로 전달
+          window.parent.postMessage(data, '*');
+        }
+      }
+    });
+
+    // 초기 진입 탭 결정 (?tab= 파라미터 -> 마지막 탭 -> 기본 docgen)
+    window.addEventListener('DOMContentLoaded', () => {
+      let targetTab = '';
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const tabParam = sp.get('tab');
+        if (tabParam && TAB_META[tabParam]) {
+          targetTab = tabParam;
+        } else {
+          const saved = localStorage.getItem(LAST_TAB_KEY);
+          if (saved && TAB_META[saved]) targetTab = saved;
+        }
+      } catch (e) {}
+      switchDocTab(targetTab || 'docgen', true);
+    });
+  </script>
+</body>
+</html>

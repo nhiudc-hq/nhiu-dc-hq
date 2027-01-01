@@ -1414,7 +1414,7 @@
       .sys-nav-strip, .central-modal-backdrop { display: none !important; }
     }
   </style>
-<style>:focus-visible{outline:3px solid #f59e0b!important;outline-offset:2px}input,select,textarea,button{font-size:max(13px,1em)}thead th{position:sticky;top:0;z-index:2}@media print{@page{margin:12mm}}</style></head>
+<style>:focus-visible{outline:3px solid #f59e0b!important;outline-offset:2px}input,select,textarea,button{font-size:max(13px,1em)}thead th{position:sticky;top:0;z-index:2}</style></head>
 <body>
 
   <!-- 상단 툴바 -->
@@ -1423,7 +1423,7 @@
       <!-- 1행: 좌측 [건보노조 대충본부 · 공문작성] / 우측 [시스템 전환 버튼 + 구글 시트 연동] -->
       <div style="display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:16px; width:100%; flex-wrap:wrap;">
         <div class="brand-area" style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
-          <span class="brand-badge" aria-label="건보노조 대충본부"><span>건보노조</span><span>대충본부</span></span>
+          
           <div class="brand-title">문서작성</div>
         </div>
         <div class="topbar-upper-row" style="display:flex; flex-direction:row; align-items:center; justify-content:flex-end; gap:18px; width:auto; min-height:auto; flex-wrap:wrap;">
@@ -3407,7 +3407,8 @@
       document.getElementById('saved-doc-count').textContent = APP_DATA.savedDocs.length;
     }
 
-    function saveCurrentDocToBox() {
+    function saveCurrentDocToBox(options = {}) {
+      const skipIncrement = Boolean(options && options.skipIncrement);
       const snapshot = JSON.parse(JSON.stringify(APP_DATA.current));
       const record = {
         id: 'DOC_' + Date.now(),
@@ -3418,14 +3419,16 @@
         data: snapshot
       };
       APP_DATA.savedDocs.unshift(record);
-      if (APP_DATA.current.autoIncrement) {
+      if (APP_DATA.current.autoIncrement && !skipIncrement) {
         incrementDocSeq(true);
       } else {
         persistAppData();
       }
       updateSavedDocCount();
       renderSavedDocsList();
-      showToast('현재 공문이 브라우저 문서함에 저장되었습니다.');
+      if (!options.silent) {
+        showToast('현재 공문이 브라우저 문서함에 저장되었습니다.');
+      }
     }
 
     function openDocBoxModal() {
@@ -3883,7 +3886,7 @@
       document.getElementById('issue-preview-subject').textContent = st.subject || '(제목 미입력)';
       const authorEl = document.getElementById('issue-author-name');
       if (authorEl && !authorEl.value) {
-        authorEl.value = st.app1Name ? `${st.app1Title || '담당'} ${st.app1Name}` : '대전충남본부';
+        authorEl.value = st.app1Name ? `${st.app1Role || '담당'} ${st.app1Name}` : '대전충남본부';
       }
       toggleIssueBandOptions();
       document.getElementById('central-issue-modal').classList.add('open');
@@ -3907,7 +3910,7 @@
         const st = Object.assign({}, APP_DATA.current);
         const plainSummary = [
           st.greeting || '',
-          st.useMeetingInfo ? `• 일시: ${(st.meetingDates || []).map(d => `${d.date} ${d.startTime || ''}`).join(', ')}\n• 장소: ${st.mtgPlace || ''}\n• 대상: ${st.mtgTarget || ''}` : '',
+          st.useMeetingInfo ? `• 일시: ${(st.mtgDates || []).map(d => `${d.date} ${d.startTime || ''}`).join(', ')}\n• 장소: ${st.mtgPlace || ''}\n• 대상: ${st.mtgTarget || ''}` : '',
           st.extraBody || ''
         ].filter(Boolean).join('\n\n').slice(0, 1500);
 
@@ -3941,7 +3944,7 @@
         persistAppData();
         renderPreview();
         if (typeof saveCurrentDocToBox === 'function') {
-          try { saveCurrentDocToBox(); } catch (e) {}
+          try { saveCurrentDocToBox({ skipIncrement: true, silent: true }); } catch (e) {}
         }
         syncDocToUnifiedRegistry(confirmed, payload.authorName);
 
@@ -4065,8 +4068,9 @@
         if (payload.subject || payload.title) APP_DATA.current.subject = payload.subject || payload.title;
         if (payload.docDate || payload.date) APP_DATA.current.docDate = payload.docDate || payload.date;
         if (typeof payload.useMeetingInfo === 'boolean') APP_DATA.current.useMeetingInfo = payload.useMeetingInfo;
-        if (Array.isArray(payload.meetingDates) && payload.meetingDates.length > 0) {
-          APP_DATA.current.meetingDates = payload.meetingDates;
+        const incomingDates = Array.isArray(payload.mtgDates) ? payload.mtgDates : (Array.isArray(payload.meetingDates) ? payload.meetingDates : null);
+        if (incomingDates && incomingDates.length > 0) {
+          APP_DATA.current.mtgDates = incomingDates;
         }
         if (payload.mtgPlace || payload.location) APP_DATA.current.mtgPlace = payload.mtgPlace || payload.location;
         if (payload.mtgTarget) APP_DATA.current.mtgTarget = payload.mtgTarget;

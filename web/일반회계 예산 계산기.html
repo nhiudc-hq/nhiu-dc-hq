@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>대충본부 예산서 자동계산 (기준단가·수식 연동)</title>
+  <title>일반회계 예산 계산기</title>
   <meta name="theme-color" content="#0f172a" />
   <style>
     :root {
@@ -750,19 +750,59 @@
       }
     }
   </style>
-<style>:focus-visible{outline:3px solid #f59e0b!important;outline-offset:2px}input,select,textarea,button{font-size:max(13px,1em)}thead th{position:sticky;top:0;z-index:2}@media print{@page{margin:12mm}}</style></head>
+<style>:focus-visible{outline:3px solid #f59e0b!important;outline-offset:2px}input,select,textarea,button{font-size:max(13px,1em)}thead th{position:sticky;top:0;z-index:2}@media print{@page{margin:12mm}}</style>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    .drop-active { outline: 2px dashed #0284c7 !important; background: #e0f2fe !important; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.52);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 120; padding: 16px;
+    }
+    .modal-card {
+      background: #fff; border-radius: 14px; border: 1px solid #cbd5e1;
+      max-width: 560px; width: 100%; padding: 20px; box-shadow: 0 20px 45px rgba(15,23,42,0.28);
+    }
+    .dropzone-box {
+      border: 2px dashed #94a3b8; border-radius: 12px; padding: 24px 16px;
+      text-align: center; background: #f8fafc; cursor: pointer; transition: all 0.15s;
+    }
+    .dropzone-box:hover { border-color: #0284c7; background: #f0f9ff; }
+    .badge-bal { display:inline-block; padding:1px 7px; border-radius:999px; font-size:0.7rem; font-weight:800; margin-left:6px; }
+    .badge-bal.ok { background:#dcfce7; color:#166534; }
+    .badge-bal.surplus { background:#dbeafe; color:#1e40af; }
+    .badge-bal.deficit { background:#fee2e2; color:#991b1b; }
+    .year-chip {
+      display:inline-flex; align-items:center; gap:6px;
+      background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.22);
+      border-radius:8px; padding:3px 8px; font-size:0.78rem; color:#f8fafc;
+    }
+    .year-chip input {
+      width:58px; border:none; border-radius:5px; padding:2px 5px;
+      font-weight:800; text-align:center; color:#0f172a; background:#fff;
+    }
+  </style>
+
+</head>
 <body>
 
   <!-- 상단 고정 헤더 -->
   <header class="top-banner no-print">
     <div class="top-inner">
       <div class="brand-group">
-        <span class="badge-brand">건보노조 대충본부</span>
+        
         <h1 class="app-title" id="headerTitle">일반회계 예산서</h1>
       </div>
       <div class="status-group">
         <span id="netBadge" class="pill online"><span class="dot"></span><span id="netText">온라인</span></span>
         <span id="syncBadge" class="pill">로컬 저장됨</span>
+        <span class="year-chip" title="전년도/당해 연도 자동 동기화">
+          <span>연도</span>
+          <input id="headerYearInput" type="number" min="2000" max="2100" value="2026" onchange="setTargetYear(this.value)" />
+          <span id="headerPrevYearLabel" style="color:#cbd5e1;">(전 2025)</span>
+        </span>
+        <button class="btn btn-sm" style="background:#0284c7;color:#fff;border-color:#0284c7;" onclick="openExcelUploadModal()" title="전년도 예산 엑셀(.xlsx/.xls/.csv) 업로드">엑셀 업로드</button>
+        <button class="btn btn-sm" style="background:#1d4ed8;color:#fff;border-color:#1d4ed8;" onclick="exportXLSX()" title="다중 시트 엑셀(.xlsx) 다운로드">엑셀(.xlsx)</button>
         <button class="btn btn-sm" style="background:#1e293b;color:#f8fafc;border-color:#475569;" onclick="exportJSON()" title="JSON 백업 다운로드">백업(.json)</button>
         <label class="print-opt-top" title="체크 해제 시 화면에서는 흐리게 표시되며 인쇄/PDF에서 제외됩니다.">
           <input type="checkbox" id="chkPrintApprovalTop" checked onchange="togglePrintApproval(this.checked)" />
@@ -1163,6 +1203,8 @@
             <input id="cfgOrg" class="ctrl-input" type="text" value="국민건강보험노동조합 대충본부" onchange="updateMeta()" />
           </div>
           <div class="flex-row" style="margin-top:12px;">
+            <button class="btn btn-primary" onclick="exportXLSX()">엑셀(.xlsx) 다운로드</button>
+            <button class="btn" onclick="openExcelUploadModal()">엑셀 업로드</button>
             <button class="btn btn-navy" onclick="exportJSON()">JSON 백업 저장</button>
             <label class="btn" style="cursor:pointer;">
               JSON 불러오기
@@ -1582,8 +1624,10 @@ if (body.action === 'saveBudget') {
           parsed.variables = buildDefaultVariables();
         }
         if (!parsed.meta) {
-          parsed.meta = { year: '2026', orgName: '국민건강보험노동조합 대충본부', subtitle: '예산산출내역 현황 · 단위: 원', updatedAt: '' };
+          parsed.meta = { year: '2026', orgName: '국민건강보험노동조합 대충본부', subtitle: '예산산출내역 현황 · 단위: 원', updatedAt: '', sourceLabel: '기본 2026 원본 데이터' };
         }
+        if (parsed.targetYear && !parsed.meta.year) parsed.meta.year = String(parsed.targetYear);
+        if (!parsed.meta.sourceLabel) parsed.meta.sourceLabel = parsed.sourceLabel || '기본 2026 원본 데이터';
         return parsed;
       }
 
@@ -1993,7 +2037,7 @@ if (body.action === 'saveBudget') {
       }
 
       function renderMeta() {
-        var title = (state.meta.year || '2026') + '년도 일반회계 예산서 자동계산 시스템';
+        var title = (state.meta.year || '2026') + '년도 일반회계 예산 산출기';
         document.getElementById('headerTitle').textContent = title;
         document.getElementById('reportDocTitle').textContent =
           (state.meta.orgName || '국민건강보험노동조합 대충본부') + ' ' + (state.meta.year || '2026') + '년도 예산서';
@@ -2001,6 +2045,11 @@ if (body.action === 'saveBudget') {
         document.getElementById('cfgYear').value = state.meta.year || '2026';
         document.getElementById('cfgOrg').value = state.meta.orgName || '';
         document.getElementById('cfgGasUrl').value = localStorage.getItem(GAS_URL_KEY) || '';
+        var yrNum = parseInt(state.meta.year, 10) || 2026;
+        var hy = document.getElementById('headerYearInput');
+        var hp = document.getElementById('headerPrevYearLabel');
+        if (hy) hy.value = yrNum;
+        if (hp) hp.textContent = '(전 ' + (yrNum - 1) + ')';
       }
 
       function renderKPIs(inT, outT) {
@@ -2021,7 +2070,11 @@ if (body.action === 'saveBudget') {
           + '<div class="kpi-card ' + (isOk ? 'ok' : 'warn') + '">'
           + '  <div class="kpi-label">수입 − 지출 차액</div>'
           + '  <div class="kpi-value">' + fmtDiff(balance) + '원</div>'
-          + '  <div class="kpi-sub">' + (isOk ? '✓ 수입과 지출이 일치합니다' : '⚠ 예산 균형이 맞지 않습니다') + '</div>'
+          + '  <div class="kpi-sub">'
+          + (isOk ? '<span class="badge-bal ok">균형</span> 수입과 지출이 일치합니다'
+                  : (balance > 0 ? '<span class="badge-bal surplus">흑자</span> 수입이 지출보다 많습니다'
+                                 : '<span class="badge-bal deficit">적자</span> 지출이 수입보다 많습니다'))
+          + '</div>'
           + '</div>'
           + '<div class="kpi-card ' + (fxErrs > 0 ? 'warn' : '') + '">'
           + '  <div class="kpi-label">과목 구성 / 수식 연동</div>'
@@ -3051,6 +3104,281 @@ if (body.action === 'saveBudget') {
       });
       window.addEventListener('offline', updateNetworkUI);
 
+
+      /* ===== 범용 예산서 작성 시스템 연동 기능: 연도 동기화 · 엑셀 업로드/파싱 · XLSX 다중시트 내보내기 ===== */
+      var pendingExcelImport = null;
+
+      window.setTargetYear = function (val) {
+        var yr = parseInt(val, 10);
+        if (!yr || yr < 2000 || yr > 2100) {
+          renderMeta();
+          return;
+        }
+        state.meta.year = String(yr);
+        saveState(true);
+        refreshAll();
+        showToast('회계연도가 ' + yr + '년(전년도 ' + (yr - 1) + '년)으로 설정되었습니다.');
+      };
+
+      window.openExcelUploadModal = function () {
+        var m = document.getElementById('excelUploadModal');
+        if (m) m.classList.remove('hidden');
+      };
+
+      window.closeExcelUploadModal = function () {
+        var m = document.getElementById('excelUploadModal');
+        if (m) m.classList.add('hidden');
+      };
+
+      window.closeExcelPreviewModal = function () {
+        var m = document.getElementById('excelPreviewModal');
+        if (m) m.classList.add('hidden');
+        pendingExcelImport = null;
+      };
+
+      function detectYearFromFileName(name) {
+        var m = String(name || '').match(/(20\d{2})/);
+        if (!m) return null;
+        var prevY = parseInt(m[1], 10);
+        return (prevY >= 2000 && prevY <= 2099) ? prevY : null;
+      }
+
+      function parseNumLoose(v) {
+        if (typeof v === 'number') return isFinite(v) ? v : 0;
+        if (!v) return 0;
+        var n = parseFloat(String(v).replace(/[^0-9.-]/g, ''));
+        return isFinite(n) ? n : 0;
+      }
+
+      function insertParsedRowToTree(tree, gwanName, hangName, mokName, prevAmt, basisText, amtVal) {
+        var g = null, h = null, m = null;
+        for (var i = 0; i < tree.length; i++) {
+          if (tree[i].name === gwanName) { g = tree[i]; break; }
+        }
+        if (!g) {
+          g = { id: 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: gwanName, collapsed: false, hangs: [] };
+          tree.push(g);
+        }
+        for (var j = 0; j < g.hangs.length; j++) {
+          if (g.hangs[j].name === hangName) { h = g.hangs[j]; break; }
+        }
+        if (!h) {
+          h = { id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: hangName, collapsed: false, moks: [] };
+          g.hangs.push(h);
+        }
+        for (var k = 0; k < h.moks.length; k++) {
+          if (h.moks[k].name === mokName) { m = h.moks[k]; break; }
+        }
+        if (!m) {
+          m = { id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: mokName, prev: Number(prevAmt || 0), collapsed: false, items: [] };
+          h.moks.push(m);
+        } else if (prevAmt) {
+          m.prev += Number(prevAmt || 0);
+        }
+        var unitAmt = amtVal || prevAmt || 0;
+        m.items.push({
+          id: 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: basisText || (mokName + ' 산출내역'),
+          unitPrice: unitAmt,
+          qty: '',
+          qtyUnit: '',
+          count: '',
+          countUnit: ''
+        });
+      }
+
+      window.handleExcelUploadFile = function (file) {
+        if (!file) return;
+        if (typeof XLSX === 'undefined') {
+          alert('오프라인 환경에서는 SheetJS 라이브러리가 로드되지 않아 엑셀 파싱이 제한됩니다. JSON 백업 또는 CSV를 이용해 주세요.');
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            var data = new Uint8Array(e.target.result);
+            var wb = XLSX.read(data, { type: 'array' });
+            var incTree = [];
+            var expTree = [];
+            var incCount = 0, expCount = 0, incSum = 0, expSum = 0;
+
+            wb.SheetNames.forEach(function (sheetName) {
+              var ws = wb.Sheets[sheetName];
+              var rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+              if (rows.length < 2) return;
+
+              var headerIdx = -1;
+              var col = { type: -1, subject: -1, gwan: -1, hang: -1, mok: -1, amount: -1, prev: -1, basis: -1 };
+              for (var i = 0; i < Math.min(rows.length, 15); i++) {
+                var rStr = rows[i].map(function (c) { return String(c).replace(/\s+/g, '').toLowerCase(); });
+                if (rStr.some(function (c) { return c.indexOf('예산과목') >= 0 || c.indexOf('편성총액') >= 0 || c.indexOf('전년도예산') >= 0 || c.indexOf('산출기초') >= 0 || c === '구분'; })) {
+                  headerIdx = i;
+                  rStr.forEach(function (cell, idx) {
+                    if (col.type < 0 && (cell === '구분' || cell.indexOf('수입지출') >= 0)) col.type = idx;
+                    if (col.subject < 0 && cell.indexOf('예산과목') >= 0) col.subject = idx;
+                    if (col.gwan < 0 && (cell === '관' || cell.indexOf('관(') >= 0)) col.gwan = idx;
+                    if (col.hang < 0 && (cell === '항' || cell.indexOf('항(') >= 0)) col.hang = idx;
+                    if (col.mok < 0 && (cell === '목' || cell.indexOf('목(') >= 0)) col.mok = idx;
+                    if (col.amount < 0 && (cell.indexOf('편성총액') >= 0 || cell.indexOf('예산액') >= 0)) col.amount = idx;
+                    if (col.prev < 0 && cell.indexOf('전년도') >= 0) col.prev = idx;
+                    if (col.basis < 0 && (cell.indexOf('산출기초') >= 0 || cell.indexOf('산출내역') >= 0)) col.basis = idx;
+                  });
+                  break;
+                }
+              }
+              if (headerIdx < 0) return;
+
+              var lastType = sheetName.indexOf('수입') >= 0 ? 'income' : (sheetName.indexOf('지출') >= 0 ? 'expense' : '');
+              var lastGwan = '', lastHang = '';
+
+              for (var r = headerIdx + 1; r < rows.length; r++) {
+                var row = rows[r];
+                if (!row || row.every(function (c) { return String(c).trim() === ''; })) continue;
+                var rawType = col.type >= 0 ? String(row[col.type]).trim() : '';
+                if (rawType.indexOf('수입') >= 0) lastType = 'income';
+                else if (rawType.indexOf('지출') >= 0) lastType = 'expense';
+
+                var gwan = col.gwan >= 0 ? String(row[col.gwan]).trim() : lastGwan;
+                var hang = col.hang >= 0 ? String(row[col.hang]).trim() : lastHang;
+                var mok = col.mok >= 0 ? String(row[col.mok]).trim() : '';
+                if (!mok && col.subject >= 0) {
+                  var parts = String(row[col.subject]).trim().split(/[>\/|\-]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+                  if (parts.length >= 3) { gwan = parts[0]; hang = parts[1]; mok = parts.slice(2).join(' '); }
+                  else if (parts.length === 2) { gwan = parts[0]; hang = parts[0]; mok = parts[1]; }
+                  else if (parts.length === 1) { mok = parts[0]; }
+                }
+                if (!mok || /^(합계|총계|소계|누계)/.test(mok)) continue;
+                if (gwan) lastGwan = gwan;
+                if (hang) lastHang = hang;
+                gwan = gwan || lastGwan || '기타';
+                hang = hang || lastHang || gwan;
+
+                var amtVal = col.amount >= 0 ? parseNumLoose(row[col.amount]) : 0;
+                var prevVal = col.prev >= 0 ? parseNumLoose(row[col.prev]) : amtVal;
+                var basisText = col.basis >= 0 ? String(row[col.basis]).trim() : '';
+                var side = lastType || 'expense';
+
+                if (side === 'income') {
+                  insertParsedRowToTree(incTree, gwan, hang, mok, prevVal, basisText, amtVal);
+                  incCount++; incSum += amtVal;
+                } else {
+                  insertParsedRowToTree(expTree, gwan, hang, mok, prevVal, basisText, amtVal);
+                  expCount++; expSum += amtVal;
+                }
+              }
+            });
+
+            if (incCount === 0 && expCount === 0) {
+              showToast('인식 가능한 예산 항목을 찾지 못했습니다.');
+              return;
+            }
+
+            var detectedPrev = detectYearFromFileName(file.name);
+            var nextYear = detectedPrev ? (detectedPrev + 1) : (parseInt(state.meta.year, 10) || 2026);
+            pendingExcelImport = {
+              fileName: file.name,
+              year: String(nextYear),
+              detectedPrev: detectedPrev,
+              income: incTree,
+              expense: expTree
+            };
+
+            closeExcelUploadModal();
+            document.getElementById('excelPreviewSummary').innerHTML =
+              '<div><strong>파일명:</strong> ' + esc(file.name) + '</div>'
+              + '<div><strong>연도 감지:</strong> ' + (detectedPrev ? ('전년도 ' + detectedPrev + '년 → 당해 연도 ' + nextYear + '년') : ('현재 설정 유지 (' + nextYear + '년)')) + '</div>'
+              + '<div><strong>수입 파싱:</strong> ' + incCount + '건 (합계 ' + fmt(incSum) + '원)</div>'
+              + '<div><strong>지출 파싱:</strong> ' + expCount + '건 (합계 ' + fmt(expSum) + '원)</div>';
+            document.getElementById('excelPreviewModal').classList.remove('hidden');
+          } catch (err) {
+            showToast('엑셀 파일 파싱 오류: ' + err.message);
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      };
+
+      window.applyExcelImport = function () {
+        if (!pendingExcelImport) return;
+        state.meta.year = pendingExcelImport.year;
+        state.meta.sourceLabel = '업로드: ' + pendingExcelImport.fileName;
+        state.income = pendingExcelImport.income.length ? pendingExcelImport.income : state.income;
+        state.expense = pendingExcelImport.expense.length ? pendingExcelImport.expense : state.expense;
+        saveState(true);
+        closeExcelPreviewModal();
+        refreshAll();
+        showToast(state.meta.year + '년 예산서로 엑셀 데이터를 반영했습니다.');
+      };
+
+      window.exportXLSX = function () {
+        if (typeof XLSX === 'undefined') {
+          alert('오프라인 환경에서는 SheetJS가 로드되지 않아 .xlsx 생성이 불가합니다. CSV 또는 JSON 백업을 이용해 주세요.');
+          return;
+        }
+        var yr = parseInt(state.meta.year, 10) || 2026;
+        var prevY = yr - 1;
+        var vMap = buildVarMap();
+        var inT = computeTotals(state.income);
+        var outT = computeTotals(state.expense);
+        var wb = XLSX.utils.book_new();
+
+        var sumRows = [
+          [state.meta.orgName + ' ' + yr + '년 예산서 요약'],
+          ['구분', '전년도(' + prevY + ') 예산', yr + '년 편성총액', '증감', '증감률(%)'],
+          ['수입', inT.prev, inT.total, inT.diff, inT.prev ? Number((inT.diff / inT.prev * 100).toFixed(1)) : 0],
+          ['지출', outT.prev, outT.total, outT.diff, outT.prev ? Number((outT.diff / outT.prev * 100).toFixed(1)) : 0],
+          ['수지차액', inT.prev - outT.prev, inT.total - outT.total, (inT.total - outT.total) - (inT.prev - outT.prev), '']
+        ];
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sumRows), '요약');
+
+        function buildSideSheet(tree, sheetTitle) {
+          var rows = [['관', '항', '목', '전년도(' + prevY + ') 예산', yr + '년 편성총액', '증감', '구성비(%)']];
+          tree.gwans.forEach(function (g) {
+            g.hangs.forEach(function (h) {
+              h.moks.forEach(function (m) {
+                rows.push([g.ref.name, h.ref.name, m.ref.name, m.prev, m.amt, m.diff, tree.total ? Number((m.amt / tree.total * 100).toFixed(1)) : 0]);
+              });
+            });
+          });
+          rows.push(['합계', '', '', tree.prev, tree.total, tree.diff, 100]);
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), sheetTitle);
+        }
+        buildSideSheet(inT, '수입_' + yr + '예산서');
+        buildSideSheet(outT, '지출_' + yr + '예산서');
+
+        var detRows = [['구분', '관', '항', '목', '세부내역', '단가원문', '수량원문', '횟수원문', '산출금액', '산출기초']];
+        [['수입', state.income], ['지출', state.expense]].forEach(function (pair) {
+          pair[1].forEach(function (g) {
+            g.hangs.forEach(function (h) {
+              h.moks.forEach(function (m) {
+                m.items.forEach(function (d) {
+                  detRows.push([pair[0], g.name, h.name, m.name, d.name, d.unitPrice, d.qty, d.count, calcDetailAmount(d, vMap), calcBasis(d, vMap)]);
+                });
+              });
+            });
+          });
+        });
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(detRows), '세부산출내역');
+
+        var fname = '대충본부_' + yr + '년_예산서_통합.xlsx';
+        XLSX.writeFile(wb, fname);
+        showToast(fname + ' 다운로드 완료');
+      };
+
+      (function bindExcelDropzone() {
+        var dz = document.getElementById('excelDropzone');
+        if (!dz) return;
+        ['dragenter', 'dragover'].forEach(function (ev) {
+          dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('drop-active'); });
+        });
+        ['dragleave', 'drop'].forEach(function (ev) {
+          dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove('drop-active'); });
+        });
+        dz.addEventListener('drop', function (e) {
+          var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (f) handleExcelUploadFile(f);
+        });
+      })();
+
       // 초기화 실행
       document.body.classList.toggle('editor-wide', currentTab === 'income' || currentTab === 'expense');
       syncApprovalPrintUI();
@@ -3059,5 +3387,40 @@ if (body.action === 'saveBudget') {
       refreshAll();
     })();
   </script>
+
+  <input id="excelUploadInput" type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelUploadFile(this.files && this.files[0]); this.value='';" />
+
+  <!-- 전년도 엑셀 업로드 모달 -->
+  <div id="excelUploadModal" class="modal-backdrop hidden no-print" onclick="if(event.target===this)closeExcelUploadModal()">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:1.05rem;font-weight:800;color:#1f3864;">전년도 예산산출내역 엑셀(.xlsx / .xls / .csv) 업로드</h3>
+        <button class="btn btn-sm" onclick="closeExcelUploadModal()">✕</button>
+      </div>
+      <div id="excelDropzone" class="dropzone-box" onclick="document.getElementById('excelUploadInput').click()">
+        <div style="font-weight:800;color:#0f172a;margin-bottom:4px;">엑셀 파일을 여기에 끌어다 놓거나 클릭하여 선택</div>
+        <div class="muted" style="font-size:0.8rem;">파일명에 4자리 연도(예: <code>2026예산산출내역 현황.xlsx</code>)가 있으면 전년도→당해 연도를 자동 감지합니다.</div>
+      </div>
+      <div class="info-box" style="margin-top:12px;margin-bottom:0;">
+        <strong>자동 인식 규칙:</strong> 구분(수입/지출), 관·항·목(또는 예산과목), 편성총액/전년도예산액, 산출기초 컬럼을 자동 파싱해 현재 계층형 예산서 구조로 변환합니다.
+      </div>
+    </div>
+  </div>
+
+  <!-- 엑셀 파싱 미리보기 모달 -->
+  <div id="excelPreviewModal" class="modal-backdrop hidden no-print" onclick="if(event.target===this)closeExcelPreviewModal()">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:1.05rem;font-weight:800;color:#1f3864;">엑셀 파싱 결과 미리보기</h3>
+        <button class="btn btn-sm" onclick="closeExcelPreviewModal()">✕</button>
+      </div>
+      <div id="excelPreviewSummary" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px;font-size:0.84rem;line-height:1.7;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button class="btn" onclick="closeExcelPreviewModal()">취소</button>
+        <button class="btn btn-primary" onclick="applyExcelImport()">현재 예산서에 반영</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
