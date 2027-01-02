@@ -443,7 +443,6 @@
   <aside id="sidebar" class="sidebar" aria-label="업무 메뉴">
     <div class="sidebar-header">
       <div class="brand-wrap">
-        <span class="brand-badge">건보노조</span>
         <div class="brand-text">
           <span class="brand-name">대충본부 통합앱</span>
           <span class="brand-sub">대전충남본부 업무 포털</span>
@@ -494,6 +493,10 @@
           </li>
           <li class="tree-item" role="button" tabindex="0" data-key="registry" data-url="통합_문서등록대장_기록물철관리.html" data-title="문서대장 · 기록물철" data-cat="문서" data-desc="문서번호 대장, 기록물철 편철, CSV/JSON 백업 및 인쇄" onclick="selectMenu(this)" onkeydown="onTreeKey(event, this)">
             <span class="tree-item-left"><span>🗂️</span><span class="tree-item-label">문서대장·기록물철</span></span>
+            <span class="tree-tag">대장</span>
+          </li>
+          <li class="tree-item" role="button" tabindex="0" data-key="doc_archive" data-url="index_archive.html" data-title="문서함 · 발송대장" data-cat="문서" data-desc="문서함·발송대장 검색 및 백업 (index_archive.html)" onclick="selectMenu(this)" onkeydown="onTreeKey(event, this)">
+            <span class="tree-item-left"><span>🗂️</span><span class="tree-item-label">문서함 · 발송대장</span></span>
             <span class="tree-tag">대장</span>
           </li>
         </ul>
@@ -948,5 +951,20 @@
       showHomePanel();
     });
   </script>
+<style id="dc-theme">
+[data-dc-light]:hover,[data-dc-light]:hover *{color:#1e3a8a!important}
+[data-dc-light]:hover{background-color:#bfdbfe!important}
+body,button,input,select,textarea{font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.btn-primary{background-color:#2563eb;border-color:#2563eb;border-radius:8px}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+header *,.app-header *,.app-topbar *,.top-banner *,.unified-tabbar *,.app-nav *,.nav-bar *{transition:none!important}
+</style>
+<style id="dc-index">
+:root{--sidebar-bg:#eef4ff;--sidebar-border:#c7d9f8;--sidebar-text:#1e293b;--sidebar-muted:#52627a;--sidebar-hover:#dbeafe;--accent-soft:#bfdbfe}
+.menu-search{background:#fff;border-color:#bfdbfe;color:#1e293b}
+.menu-search::placeholder{color:#64748b}
+.tree-group-btn:hover,.tree-item.active{color:#1e3a8a}
+.tree-tag,.tree-item.active .tree-tag{background:rgba(37,99,235,.12);color:#1e3a8a}
+</style>
 </body>
 </html>

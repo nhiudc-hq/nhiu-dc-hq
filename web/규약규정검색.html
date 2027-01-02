@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html data-theme="light" lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>규약규정검색</title>
 <meta name="description" content="국민건강보험노동조합 규약과 규정 전체를 검색하는 도구입니다. 단어로 조문을 찾고, 조문 속 ‘제○○조’ 인용을 눌러 바로 이동하며, 이 조문을 인용한 다른 조문과 최근 개정된 조문을 볼 수 있습니다.">
 <style>
@@ -146,4 +146,51 @@ addEventListener('keydown',e=>{const tag=(document.activeElement||{}).tagName;if
 $('#homeLink').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();goHome()});
 document.addEventListener('click',e=>{const docLink=e.target.closest('a[data-doc]');if(docLink&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.button===0){e.preventDefault();const di=+docLink.dataset.doc,hadFocus=document.activeElement===docLink;if(openDoc===di){openDoc=-1;nav()}else{openDoc=di;if(cur!==di){render(di);$('#view').scrollTop=0;document.body.classList.add('sel');if(location.hash!=='#d'+di)history.pushState(null,'','#d'+di)}nav()}const el=$('#nav').querySelector(`a[data-doc="${di}"]`);if(el){el.scrollIntoView({block:'nearest'});if(hadFocus)el.focus({preventScroll:true})}return}const b=e.target.closest('[data-q]');if(b){$('#q').value=b.dataset.q;search()}if(e.target.id=='back'){document.body.classList.remove('sel');history.replaceState(null,'',location.pathname+location.search);cur=-1;openDoc=-1;nav()}});
 addEventListener('hashchange',route);route();
-</script></body></html>
+</script><style id="dc-theme">
+[data-dc-light]:hover,[data-dc-light]:hover *{color:#1e3a8a!important}
+[data-dc-light]:hover{background-color:#bfdbfe!important}
+body,button,input,select,textarea{font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.btn-primary{background-color:#2563eb;border-color:#2563eb;border-radius:8px}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+header *,.app-header *,.app-topbar *,.top-banner *,.unified-tabbar *,.app-nav *,.nav-bar *{transition:none!important}
+</style>
+<style>:root:not([data-theme=dark]){--pri:#1d4ed8;--tint:#dbeafe;--line:#c7d9f8}</style>
+<script id="dc-theme-js">
+(function(){
+var SEL='header,.app-header,.app-topbar,.top-banner,.unified-tabbar,.app-nav,.nav-bar';
+function rgb(s){var m=(s||'').match(/[\d.]+/g);return m?{r:+m[0],g:+m[1],b:+m[2],a:m.length>3?+m[3]:1}:null}
+function lum(c){return (0.299*c.r+0.587*c.g+0.114*c.b)/255}
+function neutralDark(c){var mx=Math.max(c.r,c.g,c.b),mn=Math.min(c.r,c.g,c.b);return lum(c)<0.35&&(mx-mn<70||lum(c)<0.2)}
+var touched=[],marked=[];
+function set(e,p,v){e.style.setProperty(p,v,'important');touched.push([e,p])}
+function apply(){
+ touched.forEach(function(t){t[0].style.removeProperty(t[1])});touched=[];marked.forEach(function(m){m.removeAttribute('data-dc-light')});marked=[];
+ document.querySelectorAll(SEL).forEach(function(h){
+  var s=getComputedStyle(h),c=rgb(s.backgroundColor);
+  var dark=(c&&c.a>0.5&&lum(c)<0.45)||/gradient/.test(s.backgroundImage);
+  if(!dark)return;
+  set(h,'background-image','none');set(h,'background-color','#dbeafe');
+  set(h,'border-bottom','1px solid #bfdbfe');set(h,'color','#1e293b');
+  h.querySelectorAll('*').forEach(function(e){
+   var st=getComputedStyle(e),b=rgb(st.backgroundColor),solid=false;
+   if(/gradient/.test(st.backgroundImage)){solid=true}
+   else if(b&&b.a>0){
+    if(b.a<0.9||neutralDark(b)){set(e,'background-color','#ffffff');set(e,'border-color','#bfdbfe')}
+    else if(lum(b)<0.65)solid=true;
+   }
+   for(var p=e.parentElement;!solid&&p&&p!==h;p=p.parentElement){var q=rgb(getComputedStyle(p).backgroundColor);if(q&&q.a>0.9&&lum(q)<0.65)solid=true}
+   var f=rgb(getComputedStyle(e).color);
+   if(!solid&&f&&lum(f)>0.45)set(e,'color','#1e293b');
+   if(!solid&&/^(BUTTON|A)$/.test(e.tagName)){e.setAttribute('data-dc-light','');marked.push(e)}
+  });
+ });
+}
+var t;function later(){clearTimeout(t);t=setTimeout(apply,30)}
+addEventListener('DOMContentLoaded',apply);
+addEventListener('load',function(){apply();setTimeout(apply,600)});
+document.addEventListener('click',later);
+new MutationObserver(later).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+<style>:root[data-theme=light]{--bg:#f1f5f9;color-scheme:light}#q,button,select,.chip,dialog{background:#fff}</style>
+</body></html>

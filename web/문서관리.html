@@ -146,6 +146,9 @@
       <button type="button" role="tab" aria-selected="false" class="doc-tab-btn" id="tab-btn-system" data-tab="system" onclick="switchDocTab('system')">
         <span>📋</span><span>보고서작성</span>
       </button>
+      <button type="button" role="tab" aria-selected="false" class="doc-tab-btn" id="tab-btn-schedule" data-tab="schedule" onclick="switchDocTab('schedule')">
+        <span>📅</span><span>본부일정</span>
+      </button>
     </div>
     <div class="tabbar-right">
       <button type="button" class="tab-util-btn" onclick="printActiveTab()" title="현재 활성 탭 인쇄">🖨 인쇄</button>
@@ -158,13 +161,15 @@
     <iframe id="frame-docgen" class="tab-pane-frame active" src="4docgen.html" title="공문작성" allow="camera; microphone; clipboard-write"></iframe>
     <iframe id="frame-notice" class="tab-pane-frame" src="공지문작성.html" title="공지문작성" allow="camera; microphone; clipboard-write"></iframe>
     <iframe id="frame-system" class="tab-pane-frame" src="1system.html" title="보고서작성" allow="camera; microphone; clipboard-write"></iframe>
+    <iframe id="frame-schedule" class="tab-pane-frame" src="2community.html?view=schedule" title="본부일정"></iframe>
   </main>
 
   <script>
     const TAB_META = {
       docgen: { title: '공문작성', frameId: 'frame-docgen', btnId: 'tab-btn-docgen', file: '4docgen.html' },
       notice: { title: '공지문작성', frameId: 'frame-notice', btnId: 'tab-btn-notice', file: '공지문작성.html' },
-      system: { title: '보고서작성', frameId: 'frame-system', btnId: 'tab-btn-system', file: '1system.html' }
+      system: { title: '보고서작성', frameId: 'frame-system', btnId: 'tab-btn-system', file: '1system.html' },
+      schedule: { title: '본부일정', frameId: 'frame-schedule', btnId: 'tab-btn-schedule', file: '2community.html?view=schedule' }
     };
     const LAST_TAB_KEY = 'nhis_dc_doc_mgmt_last_tab';
     let activeTab = 'docgen';
@@ -256,5 +261,50 @@
       switchDocTab(targetTab || 'docgen', true);
     });
   </script>
+<style id="dc-theme">
+[data-dc-light]:hover,[data-dc-light]:hover *{color:#1e3a8a!important}
+[data-dc-light]:hover{background-color:#bfdbfe!important}
+body,button,input,select,textarea{font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.btn-primary{background-color:#2563eb;border-color:#2563eb;border-radius:8px}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+header *,.app-header *,.app-topbar *,.top-banner *,.unified-tabbar *,.app-nav *,.nav-bar *{transition:none!important}
+</style>
+<script id="dc-theme-js">
+(function(){
+var SEL='header,.app-header,.app-topbar,.top-banner,.unified-tabbar,.app-nav,.nav-bar';
+function rgb(s){var m=(s||'').match(/[\d.]+/g);return m?{r:+m[0],g:+m[1],b:+m[2],a:m.length>3?+m[3]:1}:null}
+function lum(c){return (0.299*c.r+0.587*c.g+0.114*c.b)/255}
+function neutralDark(c){var mx=Math.max(c.r,c.g,c.b),mn=Math.min(c.r,c.g,c.b);return lum(c)<0.35&&(mx-mn<70||lum(c)<0.2)}
+var touched=[],marked=[];
+function set(e,p,v){e.style.setProperty(p,v,'important');touched.push([e,p])}
+function apply(){
+ touched.forEach(function(t){t[0].style.removeProperty(t[1])});touched=[];marked.forEach(function(m){m.removeAttribute('data-dc-light')});marked=[];
+ document.querySelectorAll(SEL).forEach(function(h){
+  var s=getComputedStyle(h),c=rgb(s.backgroundColor);
+  var dark=(c&&c.a>0.5&&lum(c)<0.45)||/gradient/.test(s.backgroundImage);
+  if(!dark)return;
+  set(h,'background-image','none');set(h,'background-color','#dbeafe');
+  set(h,'border-bottom','1px solid #bfdbfe');set(h,'color','#1e293b');
+  h.querySelectorAll('*').forEach(function(e){
+   var st=getComputedStyle(e),b=rgb(st.backgroundColor),solid=false;
+   if(/gradient/.test(st.backgroundImage)){solid=true}
+   else if(b&&b.a>0){
+    if(b.a<0.9||neutralDark(b)){set(e,'background-color','#ffffff');set(e,'border-color','#bfdbfe')}
+    else if(lum(b)<0.65)solid=true;
+   }
+   for(var p=e.parentElement;!solid&&p&&p!==h;p=p.parentElement){var q=rgb(getComputedStyle(p).backgroundColor);if(q&&q.a>0.9&&lum(q)<0.65)solid=true}
+   var f=rgb(getComputedStyle(e).color);
+   if(!solid&&f&&lum(f)>0.45)set(e,'color','#1e293b');
+   if(!solid&&/^(BUTTON|A)$/.test(e.tagName)){e.setAttribute('data-dc-light','');marked.push(e)}
+  });
+ });
+}
+var t;function later(){clearTimeout(t);t=setTimeout(apply,30)}
+addEventListener('DOMContentLoaded',apply);
+addEventListener('load',function(){apply();setTimeout(apply,600)});
+document.addEventListener('click',later);
+new MutationObserver(later).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
